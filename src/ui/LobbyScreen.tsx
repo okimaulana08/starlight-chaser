@@ -15,6 +15,10 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import {
+  getCommanderFrameById,
+  getCommanderTitleById,
+} from '../data/commanderProfile';
 import { DAILY_DUNGEON_FREE_ENTRIES, DUNGEONS } from '../data/dungeons';
 import { ENEMIES } from '../data/enemies';
 import { HEROES, HERO_MAP, resolveHeroVisuals } from '../data/heroes';
@@ -45,13 +49,14 @@ import { useSettingsStore } from '../store/useSettingsStore';
 import type { DungeonId, Faction, ScreenId } from '../types/game';
 import { ArtImage } from './ArtImage';
 import { CheckInModal } from './CheckInModal';
+import { CommanderProfileModal } from './CommanderProfileModal';
 import { CommissionsModal } from './CommissionsModal';
 import { GameIcon } from './GameIcon';
 import { Live2DLobbyStage } from './Live2DLobbyStage';
 import { PartyManagerModal } from './PartyManagerModal';
 import { RarityCrest, RoleBadge } from './RoleBadge';
 import { SettingsModal } from './SettingsModal';
-import { StarlightBackdrop } from './StarlightBackdrop';
+import { StarlightBackdrop, type LobbyAtmosphereMode } from './StarlightBackdrop';
 import { WorldMapOverlay } from './WorldMapOverlay';
 
 interface LobbyScreenProps {
@@ -86,6 +91,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 }) => {
   const {
     commanderName,
+    commanderAvatarHeroId,
+    commanderFrameId,
+    commanderTitleId,
     favoriteHeroId,
     setFavoriteHero,
     gold,
@@ -126,6 +134,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   const [showCommissions, setShowCommissions] = useState(false);
   const [showCheckIn, setShowCheckIn] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const [showDialogue, setShowDialogue] = useState(true);
   const [lineIndex, setLineIndex] = useState(0);
   const [tapPulseKey, setTapPulseKey] = useState(0);
@@ -274,6 +283,35 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   const activeLobbyScene =
     lobbySceneOptions.find((o) => o.id === lobbySceneId) ?? lobbySceneOptions[0];
 
+  const activeAtmosphereMode: LobbyAtmosphereMode = useMemo(() => {
+    const id = activeLobbyScene.id;
+    if (id === 'CITADEL') return 'SUNBEAMS';
+    const ch =
+      id === 'AUTO_CHAPTER'
+        ? selectedRegion.chapter
+        : Number(id.replace('region_', '')) || selectedRegion.chapter;
+    if (ch === 3 || ch === 7) return 'PETALS';
+    if (ch === 4 || ch === 8 || ch === 9) return 'EMBERS';
+    if (ch === 5 || ch === 6) return 'FROST';
+    if (ch === 1) return 'SUNBEAMS';
+    return 'STARLIGHT';
+  }, [activeLobbyScene.id, selectedRegion.chapter]);
+
+  const [touchRipples, setTouchRipples] = useState<
+    Array<{ id: number; x: number; y: number; color: string }>
+  >([]);
+
+  const spawnLobbyTouchRipple = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, input, a')) return;
+    const rid = Date.now() + Math.random();
+    const color = displayHero.themeColor || '#38e8ff';
+    setTouchRipples((prev) => [...prev.slice(-4), { id: rid, x: e.clientX, y: e.clientY, color }]);
+    window.setTimeout(() => {
+      setTouchRipples((prev) => prev.filter((r) => r.id !== rid));
+    }, 680);
+  };
+
   const cycleLobbyScene = () => {
     const idx = lobbySceneOptions.findIndex((o) => o.id === activeLobbyScene.id);
     const next = lobbySceneOptions[(idx + 1) % lobbySceneOptions.length];
@@ -327,15 +365,56 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   return (
     <div
       onMouseMove={handleMouseMove}
+      onPointerDown={spawnLobbyTouchRipple}
       className="relative w-full h-full overflow-hidden select-none"
     >
-      {/* LAYER 0: Dynamic Chapter / Citadel Sky Terrace + Biome-Matched Animated Embers */}
+      {/* LAYER 0: Dynamic Chapter / Citadel Sky Terrace + Biome-Matched Animated Weather */}
       <StarlightBackdrop
         variant="LOBBY"
         accentColor={displayHero.themeColor}
         bgAsset={activeLobbyScene.bgAsset}
         moteColors={activeLobbyScene.motes}
+        atmosphereMode={activeAtmosphereMode}
       />
+
+      {/* INTERACTIVE LOBBY TOUCH STARLIGHT RIPPLE & SPARKLE LAYER */}
+      <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+        <AnimatePresence>
+          {touchRipples.map((r) => (
+            <motion.div
+              key={r.id}
+              initial={{ opacity: 0.95, scale: 0.25 }}
+              animate={{ opacity: 0, scale: 1.9 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.62, ease: 'easeOut' }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border-2"
+              style={{
+                left: r.x,
+                top: r.y,
+                borderColor: r.color,
+                boxShadow: `0 0 22px ${r.color}aa, inset 0 0 12px ${r.color}66`,
+              }}
+            >
+              <span
+                className="absolute -top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: '#fde047', boxShadow: '0 0 8px #fde047' }}
+              />
+              <span
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: r.color, boxShadow: `0 0 8px ${r.color}` }}
+              />
+              <span
+                className="absolute top-1/2 -left-2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: '#ffffff', boxShadow: '0 0 8px #ffffff' }}
+              />
+              <span
+                className="absolute top-1/2 -right-2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: r.color, boxShadow: `0 0 8px ${r.color}` }}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
 
       {/* LAYER 1: Full-Height Interactive Standing Anime Champion (Tap for Reaction & Voice Lines!) */}
       {displayHero.assets.standing.includes('/assets/standing/') ? (
@@ -487,22 +566,73 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       <div className="relative z-20 w-full h-full flex flex-col justify-between safe-area-pad sm:p-3 md:p-5 ls-compact-pad pointer-events-none">
         {/* TOP FLOATING CORNERS */}
         <div className="flex items-start justify-between gap-2">
-          {/* Top-Left: Commander Crest */}
-          <div className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rpg-panel-subtle px-2.5 sm:px-3.5 py-1 sm:py-1.5 border-l-4 border-l-amber-400 min-w-0">
-            <GameIcon name="summon" className="w-6 h-6 sm:w-8 sm:h-8" />
-            <div className="pl-0.5 min-w-0">
-              <div className="font-display text-xs sm:text-sm md:text-base font-extrabold tracking-[0.12em] sm:tracking-[0.16em] text-white text-glow-gold leading-none truncate">
-                STARLIGHT CHASERS
-              </div>
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-300 mt-0.5">
-                <span className="font-bold text-amber-300 hidden md:inline">{commanderName}</span>
-                <span className="text-slate-500 hidden md:inline">◆</span>
-                <span className="font-mono text-cyan-300 font-bold">
-                  PWR {squadPower.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Top-Left: Interactive Commander Profile Crest & Avatar Frame */}
+          {(() => {
+            const profHeroId =
+              commanderAvatarHeroId && roster[commanderAvatarHeroId]
+                ? commanderAvatarHeroId
+                : displayHero.id;
+            const profHero = HERO_MAP[profHeroId] ?? displayHero;
+            const profVis = resolveHeroVisuals(profHero, roster[profHeroId]);
+            const activeFrame = getCommanderFrameById(commanderFrameId);
+            const activeTitle = getCommanderTitleById(commanderTitleId);
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  audioManager.playSfx('button');
+                  setShowProfile(true);
+                }}
+                title="Open Commander Profile, Avatar Frames & Account Stats"
+                className="pointer-events-auto group flex items-center gap-2 sm:gap-2.5 rpg-panel-subtle hover:border-amber-300/80 px-2 sm:px-3 py-1 sm:py-1.5 min-w-0 text-left transition"
+                style={{ borderLeft: `4px solid ${activeFrame.borderColor}` }}
+              >
+                <div
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl p-[2px] shrink-0 transition-transform group-hover:scale-105"
+                  style={{
+                    background: activeFrame.ringGradient,
+                    boxShadow: `0 0 14px ${activeFrame.glowColor}`,
+                  }}
+                >
+                  <div className="w-full h-full rounded-[9px] overflow-hidden bg-slate-950">
+                    <ArtImage
+                      kind="HERO"
+                      id={profHero.id}
+                      src={profVis.card}
+                      alt={profHero.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <div className="pl-0.5 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-display text-xs sm:text-sm font-extrabold tracking-[0.08em] text-white group-hover:text-amber-200 leading-none truncate transition">
+                      {commanderName}
+                    </span>
+                    <span
+                      className="hidden lg:inline px-1.5 py-0.5 rounded-full text-[8px] font-display font-black uppercase tracking-wider border shrink-0"
+                      style={{
+                        backgroundColor: `${activeTitle.color}1a`,
+                        borderColor: `${activeTitle.color}55`,
+                        color: activeTitle.color,
+                      }}
+                    >
+                      {activeTitle.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-300 mt-0.5">
+                    <span className="font-mono text-cyan-300 font-bold">
+                      PWR {squadPower.toLocaleString()}
+                    </span>
+                    <span className="text-slate-500 hidden sm:inline">•</span>
+                    <span className="text-[9px] text-amber-200/85 hidden sm:inline uppercase font-display font-bold tracking-wider">
+                      Profile →
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })()}
 
           {/* Top-Right: Resource Capsules + PWA Install + Audio */}
           <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
@@ -1034,7 +1164,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     RAID &amp; RIFT
                   </div>
                   <div className="hidden sm:block ls-hide text-[9px] md:text-[10px] font-bold text-rose-100/85 mt-0.5 truncate">
-                    World Boss • Labyrinth • Lab
+                    Arena 4v4 • Boss • Labyrinth • Lab
                   </div>
                 </div>
               </div>
@@ -1118,6 +1248,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       <CommissionsModal open={showCommissions} onClose={() => setShowCommissions(false)} />
       <CheckInModal open={showCheckIn} onClose={() => setShowCheckIn(false)} />
       <SettingsModal open={showSettings} onClose={() => setShowSettings(false)} />
+      <CommanderProfileModal
+        open={showProfile}
+        squadPower={squadPower}
+        onClose={() => setShowProfile(false)}
+        onOpenSettings={() => setShowSettings(true)}
+      />
 
       {showMap && (
         <WorldMapOverlay

@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
 import { ENEMY_ATTACK_SPRITES, HERO_ATTACK_SPRITES } from '../data/attackSprites';
 import { buildBossBanter } from '../data/bossBanter';
+import { COLOSSEUM_BASE_RATING, resolveArenaHeroEnemyDef } from '../data/colosseum';
 import { resolveAnyStageDef } from '../data/dungeons';
 import { ENEMY_MAP } from '../data/enemies';
 import { generateEquipment } from '../data/equipment';
@@ -866,7 +867,12 @@ export class CombatEngine {
     const petColor = hexToNum(pet.def.themeColor);
     this.pool.spawnRingWave(pet.x, pet.y - 52, 95, petColor, 0.45);
     this.pool.spawnBurst(pet.x, pet.y - 68, petColor, 14, 42);
-    audioManager.playSfx(pet.def.activeSkill.kind === 'HEAL_SP' ? 'heal' : 'ult_chime', 0.14);
+    audioManager.playSfx(
+      pet.def.activeSkill.kind === 'HEAL_SP' || pet.def.activeSkill.kind === 'VERDANT_BLOSSOM'
+        ? 'heal'
+        : 'ult_chime',
+      0.14,
+    );
 
     if (pet.def.activeSkill.kind === 'HEAL_SP') {
       // Lumina: Starlight Dew — heals lowest HP ally + restores +0.5 Squad SP
@@ -945,6 +951,97 @@ export class CombatEngine {
       }
       this.ctx.addUltGauge(10);
       this.pool.spawnFloatingText(pet.x, pet.y - 104, '🐾 ASTRAL DECREE! +10 ULT', 0xfde047, true);
+    } else if (pet.def.activeSkill.kind === 'VERDANT_BLOSSOM') {
+      // Sylphira SSR: Emerald Gale Blossom — Team Heal + Team Barrier + +0.9 SP + Emerald AoE
+      for (const ally of this.ctx.heroes) {
+        if (!ally.alive) continue;
+        const healAmt = Math.round(ally.maxHp * 0.15 * pet.skillPowerMult);
+        const shieldAmt = Math.round(ally.maxHp * 0.12 * pet.skillPowerMult);
+        this.handleHealHero(lead, ally, healAmt, false);
+        this.handleGrantShield(lead, ally, shieldAmt, false);
+        this.pool.spawnRingWave(ally.x, ally.y, 105, 0x34d399, 0.45);
+        this.pool.spawnBurst(ally.x, ally.y - 32, 0x6ee7b7, 10, 34);
+      }
+      const focus = aliveEnemies.find((e) => e.def.isBoss) ?? aliveEnemies[0];
+      if (focus) {
+        this.pool.spawnRingWave(focus.x, focus.y, 170, 0x10b981, 0.5);
+        this.pool.spawnBurst(focus.x, focus.y - 30, 0x6ee7b7, 18, 52);
+        for (const e of aliveEnemies) {
+          if (Math.hypot(e.x - focus.x, e.y - focus.y) <= 190 + e.def.radius) {
+            this.handleDamageEnemy(lead, e, {
+              multiplier: 1.4 * pet.skillPowerMult,
+              isSkill: true,
+              breakDamage: 14,
+            });
+          }
+        }
+      }
+      this.ctx.addSp(0.9);
+      this.pool.spawnFloatingText(pet.x, pet.y - 104, '🐾 EMERALD BLOSSOM! +0.9 SP', 0x6ee7b7, true);
+    } else if (pet.def.activeSkill.kind === 'ECLIPSE_TALON') {
+      // Umbrax SSR: Eclipse Rift Talons — 4 Void Slashes + 30 Boss Break + 20% DEF Shred + Burn
+      const focus = aliveEnemies.find((e) => e.def.isBoss) ?? aliveEnemies[0];
+      if (focus) {
+        this.pool.spawnSkyPillar(focus.x, focus.y, 135, 0xa855f7, false);
+        this.pool.spawnRingWave(focus.x, focus.y, 195, 0xc084fc, 0.55);
+        this.pool.spawnBurst(focus.x, focus.y - 36, 0xe879f9, 24, 62);
+        for (let s = 0; s < 4; s++) {
+          this.ctx.delayedStrikes.push({
+            delay: s * 0.08,
+            fn: () => {
+              const curAlive = this.ctx.enemies.filter((e) => e.alive);
+              for (const e of curAlive) {
+                if (Math.hypot(e.x - focus.x, e.y - focus.y) <= 200 + e.def.radius) {
+                  if (s === 0) {
+                    e.defShredTimer = Math.max(e.defShredTimer, 6.0);
+                    e.defShredValue = Math.max(e.defShredValue, 0.2);
+                    e.burnStacks = Math.min(5, e.burnStacks + 3);
+                    e.burnTimer = 6.0;
+                    e.burnSourceAtk = Math.max(e.burnSourceAtk, lead.stats.atk);
+                  }
+                  this.handleDamageEnemy(lead, e, {
+                    multiplier: 0.64 * pet.skillPowerMult,
+                    isSkill: true,
+                    hitShieldHits: 1,
+                    breakDamage: 7.5,
+                  });
+                }
+              }
+            },
+          });
+        }
+      }
+      this.pool.spawnFloatingText(pet.x, pet.y - 104, '🐾 ECLIPSE TALONS! DEF -20%', 0xc084fc, true);
+    } else if (pet.def.activeSkill.kind === 'SOLARIS_REBIRTH') {
+      // Solvyrn UR: Solaris Rebirth Nova — Prismatic Supernova AoE + Team Heal + Team Shield + +14 Ult Gauge!
+      const focus = aliveEnemies.find((e) => e.def.isBoss) ?? aliveEnemies[0];
+      if (focus) {
+        this.pool.spawnBeam(pet.x, pet.y - 74, focus.x, focus.y - 38, 0xfde047, 20);
+        this.pool.spawnSkyPillar(focus.x, focus.y, 165, 0xfde047, true);
+        this.pool.spawnRingWave(focus.x, focus.y, 230, 0xf43f5e, 0.6);
+        this.pool.spawnRingWave(focus.x, focus.y, 175, 0x38e8ff, 0.5);
+        this.pool.spawnBurst(focus.x, focus.y - 40, 0xfde047, 28, 72);
+        for (const e of aliveEnemies) {
+          if (Math.hypot(e.x - focus.x, e.y - focus.y) <= 240 + e.def.radius) {
+            this.handleDamageEnemy(lead, e, {
+              multiplier: 3.1 * pet.skillPowerMult,
+              isSkill: true,
+              hitShieldHits: 4,
+              breakDamage: 32,
+            });
+          }
+        }
+      }
+      for (const ally of this.ctx.heroes) {
+        if (!ally.alive) continue;
+        const healAmt = Math.round(ally.maxHp * 0.14 * pet.skillPowerMult);
+        const shieldAmt = Math.round(ally.maxHp * 0.12 * pet.skillPowerMult);
+        this.handleHealHero(lead, ally, healAmt, false);
+        this.handleGrantShield(lead, ally, shieldAmt, false);
+        this.pool.spawnRingWave(ally.x, ally.y, 96, 0xfde047, 0.42);
+      }
+      this.ctx.addUltGauge(14);
+      this.pool.spawnFloatingText(pet.x, pet.y - 108, '✦ SOLARIS REBIRTH NOVA! +14 ULT', 0xfde047, true);
     }
   }
 
@@ -965,7 +1062,7 @@ export class CombatEngine {
     let hasBoss = false;
 
     for (const group of wave.spawns) {
-      const def = ENEMY_MAP[group.enemyId];
+      const def = ENEMY_MAP[group.enemyId] ?? resolveArenaHeroEnemyDef(group.enemyId);
       if (!def) continue;
       if (def.isBoss) hasBoss = true;
 
@@ -1188,13 +1285,18 @@ export class CombatEngine {
           tryLoadPixiTexture(enemySpriteUrl).then((loaded) => {
             if (!loaded || this.destroyed || liveMesh.mesh.destroyed) return;
             liveMesh.setTexture(loaded, 0.95);
+            const isArenaRival = def.id.startsWith('arena_hero__');
             const targetSize = def.isBoss
               ? 285
-              : def.isMiniBoss
-                ? 186
-                : def.attackRange > 100
-                  ? 136
-                  : 126;
+              : isArenaRival
+                ? def.isMiniBoss
+                  ? 162
+                  : 148
+                : def.isMiniBoss
+                  ? 186
+                  : def.attackRange > 100
+                    ? 136
+                    : 126;
             const sc = targetSize / Math.max(1, loaded.height);
             liveMesh.mesh.scale.set(sc);
             castShadowSprite.texture = loaded;
@@ -3713,7 +3815,8 @@ export class CombatEngine {
         !stage.isDungeon &&
         !stage.isSpire &&
         !stage.isWorldBoss &&
-        !stage.isLabyrinth,
+        !stage.isLabyrinth &&
+        !stage.isColosseum,
     );
     const sweepTicketsEarned = !isManualCampaignStage
       ? 0
@@ -3726,6 +3829,23 @@ export class CombatEngine {
           : Math.random() < (stage.difficulty === 'NORMAL' || !stage.difficulty ? 0.45 : 0.65)
             ? 1
             : 0;
+    const isColosseum = Boolean(stage.isColosseum);
+    const curArenaRating = player.colosseumRating ?? COLOSSEUM_BASE_RATING;
+    const curArenaStreak = player.colosseumStreak ?? 0;
+    const colosseumRatingDelta = isColosseum
+      ? victory
+        ? (stage.colosseumWinPts ?? 25) + Math.min(12, curArenaStreak * 3)
+        : -Math.min(12, Math.max(0, curArenaRating - COLOSSEUM_BASE_RATING))
+      : undefined;
+    const colosseumNewRating =
+      isColosseum && colosseumRatingDelta !== undefined
+        ? Math.max(COLOSSEUM_BASE_RATING, curArenaRating + colosseumRatingDelta)
+        : undefined;
+    const colosseumCoinsEarned = isColosseum
+      ? victory
+        ? (stage.colosseumWinCoins ?? 50) + Math.min(20, curArenaStreak * 5)
+        : 18
+      : undefined;
     const trialCrystals =
       stage.isTrial && victory && isFirstClear ? HERO_TRIAL_FIRST_CLEAR_CRYSTALS : 0;
     const summary: CombatLootSummary = {
@@ -3750,7 +3870,7 @@ export class CombatEngine {
       goldEarned: victory && !isZeroLootMode ? randBetween(stage.rewards.gold) : 0,
       crystalsEarned: stage.isTrial
         ? trialCrystals
-        : stage.isDungeon || stage.isWorldBoss || stage.isLabyrinth || stage.isSandbox
+        : stage.isDungeon || stage.isWorldBoss || stage.isLabyrinth || stage.isSandbox || stage.isColosseum
           ? 0
           : isFirstClear
             ? stage.firstClearCrystals
@@ -3795,12 +3915,21 @@ export class CombatEngine {
       isSandbox: stage.isSandbox,
       isTrial: stage.isTrial,
       trialHeroId: stage.trialHeroId,
+      isColosseum: stage.isColosseum,
+      colosseumOpponentName: stage.colosseumOpponentName,
+      colosseumRatingDelta,
+      colosseumNewRating,
+      colosseumCoinsEarned,
       starsEarned,
       droppedEquipment: isZeroLootMode ? [] : droppedEquipment,
       droppedRelics: isZeroLootMode ? [] : droppedRelics,
     };
 
-    if (victory && (!isZeroLootMode || stage.isTrial)) {
+    if (stage.isColosseum) {
+      player.applyCombatRewards(summary);
+      audioManager.setBossEnrage(false);
+      if (victory) audioManager.playSfx('victory', 0);
+    } else if (victory && (!isZeroLootMode || stage.isTrial)) {
       player.applyCombatRewards(summary);
       audioManager.setBossEnrage(false);
       audioManager.playSfx('victory', 0);

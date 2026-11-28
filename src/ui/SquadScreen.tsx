@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowLeftRight,
   Bookmark,
   Crown,
+  Filter,
   Heart,
   Lock,
   RefreshCw,
@@ -15,6 +17,7 @@ import {
   Unlock,
   Users,
   Wand2,
+  X,
 } from 'lucide-react';
 import {
   MAX_CONSTELLATION_LEVEL,
@@ -137,6 +140,11 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   const [showTranscendModal, setShowTranscendModal] = useState(false);
   const [showConstellationModal, setShowConstellationModal] = useState(false);
   const [reforgeTargetUid, setReforgeTargetUid] = useState<string | null>(null);
+  const [gearRarityFilter, setGearRarityFilter] = useState<'ALL' | 'LEGENDARY' | 'EPIC' | 'RARE' | 'COMMON'>('ALL');
+  const [gearSetFilter, setGearSetFilter] = useState<'ALL' | string>('ALL');
+  const [gearEquipFilter, setGearEquipFilter] = useState<'ALL' | 'FREE' | 'USED'>('ALL');
+  const [gearSortBy, setGearSortBy] = useState<'RARITY' | 'LEVEL' | 'STAT'>('RARITY');
+  const [compareGearUid, setCompareGearUid] = useState<string | null>(null);
 
   const showNotice = (text: string, tone: 'ok' | 'warn' = 'ok') => {
     setStatusMessage({ text, tone });
@@ -187,12 +195,68 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   const equippedUidForSlot = ownedHero.equippedGear[activeSlot];
   const equippedItemForSlot =
     equipmentInventory.find((e) => e.uid === equippedUidForSlot) ?? null;
-  const candidateGear = equipmentInventory
-    .filter((e) => e.slot === activeSlot)
-    .sort((a, b) => {
-      const rank = { LEGENDARY: 4, EPIC: 3, RARE: 2, COMMON: 1 };
-      return rank[b.rarity] - rank[a.rarity] || b.enhanceLevel - a.enhanceLevel;
-    });
+  const allSlotGearCount = useMemo(
+    () => equipmentInventory.filter((e) => e.slot === activeSlot).length,
+    [equipmentInventory, activeSlot],
+  );
+  const candidateGear = useMemo(() => {
+    const rank = { LEGENDARY: 4, EPIC: 3, RARE: 2, COMMON: 1 };
+    return equipmentInventory
+      .filter((e) => {
+        if (e.slot !== activeSlot) return false;
+        if (gearRarityFilter !== 'ALL' && e.rarity !== gearRarityFilter) return false;
+        if (gearSetFilter !== 'ALL' && e.setId !== gearSetFilter) return false;
+        if (gearEquipFilter === 'FREE' && e.equippedHeroId) return false;
+        if (gearEquipFilter === 'USED' && !e.equippedHeroId) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (gearSortBy === 'LEVEL') {
+          return b.enhanceLevel - a.enhanceLevel || rank[b.rarity] - rank[a.rarity];
+        }
+        if (gearSortBy === 'STAT') {
+          return (
+            getEnhancedMainStatValue(b) - getEnhancedMainStatValue(a) ||
+            rank[b.rarity] - rank[a.rarity]
+          );
+        }
+        return (
+          rank[b.rarity] - rank[a.rarity] ||
+          b.enhanceLevel - a.enhanceLevel ||
+          getEnhancedMainStatValue(b) - getEnhancedMainStatValue(a)
+        );
+      });
+  }, [equipmentInventory, activeSlot, gearRarityFilter, gearSetFilter, gearEquipFilter, gearSortBy]);
+
+  const comparedGear = useMemo(() => {
+    if (!compareGearUid) return null;
+    const found = equipmentInventory.find((e) => e.uid === compareGearUid && e.slot === activeSlot);
+    if (!found || found.uid === equippedUidForSlot) return null;
+    return found;
+  }, [compareGearUid, equipmentInventory, activeSlot, equippedUidForSlot]);
+
+  const compareStatDeltas = useMemo(() => {
+    if (!comparedGear) return [];
+    const tally = (item: typeof comparedGear | null): Record<string, number> => {
+      const map: Record<string, number> = {};
+      if (!item) return map;
+      map[item.mainStat.stat] = (map[item.mainStat.stat] ?? 0) + getEnhancedMainStatValue(item);
+      for (const s of item.subStats) {
+        map[s.stat] = (map[s.stat] ?? 0) + s.value;
+      }
+      return map;
+    };
+    const cur = tally(equippedItemForSlot);
+    const cand = tally(comparedGear);
+    const keys = Array.from(new Set([...Object.keys(cur), ...Object.keys(cand)]));
+    return keys
+      .map((stat) => ({
+        stat,
+        delta: (cand[stat] ?? 0) - (cur[stat] ?? 0),
+      }))
+      .filter((d) => Math.abs(d.delta) > 0.0001)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  }, [comparedGear, equippedItemForSlot]);
 
   const salvageableCommonCount = useMemo(
     () =>
@@ -1282,8 +1346,195 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 </div>
               )}
 
+              {/* Smart Gear Filter & Sort Bar */}
+              <div className="rounded-xl bg-slate-950/85 border border-white/10 p-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+                <div className="flex items-center gap-1 flex-wrap">
+                  <Filter className="w-3 h-3 text-cyan-300 shrink-0" />
+                  {(
+                    [
+                      { k: 'ALL', l: 'All' },
+                      { k: 'FREE', l: 'Free' },
+                      { k: 'USED', l: 'Used' },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.k}
+                      type="button"
+                      onClick={() => {
+                        setGearEquipFilter(f.k);
+                        audioManager.playSfx('button');
+                      }}
+                      className={`px-1.5 py-0.5 rounded-md font-display font-black uppercase border transition ${
+                        gearEquipFilter === f.k
+                          ? 'bg-cyan-400/20 border-cyan-300 text-cyan-200'
+                          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {f.l}
+                    </button>
+                  ))}
+                  <select
+                    value={gearRarityFilter}
+                    onChange={(e) => setGearRarityFilter(e.target.value as typeof gearRarityFilter)}
+                    aria-label="Filter Gear Rarity"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="ALL">All Rarities</option>
+                    <option value="LEGENDARY">Legendary</option>
+                    <option value="EPIC">Epic</option>
+                    <option value="RARE">Rare</option>
+                    <option value="COMMON">Common</option>
+                  </select>
+                  <select
+                    value={gearSetFilter}
+                    onChange={(e) => setGearSetFilter(e.target.value)}
+                    aria-label="Filter Gear Set"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="ALL">All Sets</option>
+                    {Object.values(EQUIPMENT_SETS).map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name.replace(' Set', '')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={gearSortBy}
+                    onChange={(e) => setGearSortBy(e.target.value as typeof gearSortBy)}
+                    aria-label="Sort Gear"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-amber-200 focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="RARITY">Sort: Rarity</option>
+                    <option value="LEVEL">Sort: Enhance +Lv</option>
+                    <option value="STAT">Sort: Main Stat</option>
+                  </select>
+                  <span className="font-mono text-[9px] text-slate-400">
+                    {candidateGear.length}/{allSlotGearCount}
+                  </span>
+                </div>
+              </div>
+
+              {/* Side-by-Side Equipped vs Candidate Gear Comparison Card */}
+              {comparedGear && (
+                <div className="rounded-xl bg-gradient-to-br from-cyan-950/45 via-slate-950/95 to-amber-950/35 border border-cyan-400/55 p-2.5 space-y-2 shadow-[0_0_20px_rgba(56,232,255,0.16)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[10px] font-display font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                      <ArrowLeftRight className="w-3.5 h-3.5" /> Side-by-Side Comparison ({activeSlot})
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <RpgButton
+                        variant="cyan"
+                        size="xs"
+                        onClick={() => {
+                          equipGear(heroDef.id, activeSlot, comparedGear.uid);
+                          setCompareGearUid(null);
+                          audioManager.playSfx('forge');
+                        }}
+                      >
+                        {comparedGear.equippedHeroId ? 'Swap Now' : 'Equip Now'}
+                      </RpgButton>
+                      <button
+                        type="button"
+                        onClick={() => setCompareGearUid(null)}
+                        className="p-1 rounded-md bg-slate-900 border border-slate-700 text-slate-400 hover:text-white"
+                        title="Close Comparison"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-[10px]">
+                    <div className="rounded-lg bg-slate-950/85 border border-slate-800 p-2 space-y-1">
+                      <div className="text-[8px] font-display font-black uppercase text-slate-400">
+                        Current Equipped
+                      </div>
+                      {equippedItemForSlot ? (
+                        <>
+                          <div
+                            className="font-bold truncate"
+                            style={{ color: RARITY_COLORS[equippedItemForSlot.rarity] }}
+                          >
+                            {equippedItemForSlot.name} +{equippedItemForSlot.enhanceLevel}
+                          </div>
+                          <div className="font-mono font-bold text-amber-200">
+                            {formatStatValue(
+                              equippedItemForSlot.mainStat.stat,
+                              getEnhancedMainStatValue(equippedItemForSlot),
+                            )}
+                          </div>
+                          <div className="text-[9px] text-slate-400 flex flex-wrap gap-x-1.5">
+                            {equippedItemForSlot.subStats.map((s, idx) => (
+                              <span key={idx}>{formatStatValue(s.stat, s.value)}</span>
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-slate-500 italic py-2">Empty {activeSlot} Slot</div>
+                      )}
+                    </div>
+
+                    <div className="rounded-lg bg-slate-950/85 border border-cyan-400/45 p-2 space-y-1">
+                      <div className="text-[8px] font-display font-black uppercase text-cyan-300">
+                        Selected Candidate
+                      </div>
+                      <div
+                        className="font-bold truncate"
+                        style={{ color: RARITY_COLORS[comparedGear.rarity] }}
+                      >
+                        {comparedGear.name} +{comparedGear.enhanceLevel}
+                      </div>
+                      <div className="font-mono font-bold text-amber-200">
+                        {formatStatValue(
+                          comparedGear.mainStat.stat,
+                          getEnhancedMainStatValue(comparedGear),
+                        )}
+                      </div>
+                      <div className="text-[9px] text-slate-300 flex flex-wrap gap-x-1.5">
+                        {comparedGear.subStats.map((s, idx) => (
+                          <span key={idx}>{formatStatValue(s.stat, s.value)}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {compareStatDeltas.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+                      <span className="text-[9px] font-display font-black uppercase text-slate-400 mr-1">
+                        Net Diff:
+                      </span>
+                      {compareStatDeltas.map((d) => {
+                        const positive = d.delta > 0;
+                        const absFormatted = formatStatValue(d.stat, Math.abs(d.delta)).replace(/^\+/, '');
+                        return (
+                          <span
+                            key={d.stat}
+                            className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-black border ${
+                              positive
+                                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                                : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                            }`}
+                          >
+                            {positive ? '+' : '-'}
+                            {absFormatted}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Slot Inventory */}
               <div className="space-y-1.5 overflow-y-auto pr-1 flex-1">
+                {candidateGear.length === 0 && (
+                  <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-center text-xs text-slate-400">
+                    No {activeSlot.toLowerCase()} matches current filters.
+                  </div>
+                )}
                 {candidateGear.map((eq) => {
                   const isEquippedHere = eq.uid === equippedUidForSlot;
                   const wearerHero = eq.equippedHeroId ? HERO_MAP[eq.equippedHeroId] : null;
@@ -1385,6 +1636,23 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {!isEquippedHere && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              audioManager.playSfx('button');
+                              setCompareGearUid((cur) => (cur === eq.uid ? null : eq.uid));
+                            }}
+                            title="Compare stats side-by-side against currently equipped gear"
+                            className={`p-1.5 rounded-lg border transition ${
+                              compareGearUid === eq.uid
+                                ? 'bg-cyan-500/25 border-cyan-300 text-cyan-200'
+                                : 'bg-slate-900/90 border-slate-700 text-slate-400 hover:border-cyan-400/60 hover:text-cyan-200'
+                            }`}
+                          >
+                            <ArrowLeftRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         {(eq.rarity === 'EPIC' || eq.rarity === 'LEGENDARY') && (
                           <button
                             type="button"

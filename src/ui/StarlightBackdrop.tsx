@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
+export type LobbyAtmosphereMode = 'STARLIGHT' | 'PETALS' | 'EMBERS' | 'FROST' | 'SUNBEAMS';
+
 interface StarlightBackdropProps {
   variant?: 'LOBBY' | 'SUMMON' | 'FORGE' | 'CODEX';
   accentColor?: string;
@@ -8,6 +10,8 @@ interface StarlightBackdropProps {
   bgAsset?: string;
   /** Optional [primary, secondary] hex particle colors matching the selected Chapter biome */
   moteColors?: [string, string];
+  /** Biome-specific atmospheric weather overlay (shooting stars, drifting petals, magma embers, frost, sunbeams) */
+  atmosphereMode?: LobbyAtmosphereMode;
 }
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -31,6 +35,7 @@ export const StarlightBackdrop: React.FC<StarlightBackdropProps> = ({
   accentColor = '#f5c84c',
   bgAsset = '/assets/environments/bg_lobby_aurelia.webp',
   moteColors = ['#fde047', '#7dd3fc'],
+  atmosphereMode = 'STARLIGHT',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [failedAssets, setFailedAssets] = useState<Record<string, boolean>>({});
@@ -55,16 +60,41 @@ export const StarlightBackdrop: React.FC<StarlightBackdropProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    const motes = Array.from({ length: 64 }, () => ({
+    const motes = Array.from({ length: 68 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.9 + Math.random() * 2.6,
-      vy: -(12 + Math.random() * 26),
-      vx: (Math.random() - 0.5) * 14,
+      r: atmosphereMode === 'PETALS' ? 2.4 + Math.random() * 3.4 : 0.9 + Math.random() * 2.6,
+      vy:
+        atmosphereMode === 'FROST'
+          ? 14 + Math.random() * 26
+          : atmosphereMode === 'PETALS'
+            ? 12 + Math.random() * 20
+            : atmosphereMode === 'EMBERS'
+              ? -(28 + Math.random() * 48)
+              : -(12 + Math.random() * 26),
+      vx:
+        atmosphereMode === 'PETALS'
+          ? 18 + Math.random() * 28
+          : atmosphereMode === 'FROST'
+            ? (Math.random() - 0.5) * 18
+            : (Math.random() - 0.5) * 14,
       alpha: 0.28 + Math.random() * 0.72,
       twinkle: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random() - 0.5) * 2.4,
       isGold: Math.random() > 0.35,
     }));
+
+    const shootingStars: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      len: number;
+      life: number;
+      maxLife: number;
+    }> = [];
+    let nextMeteorTimer = 1.6 + Math.random() * 2.4;
 
     let last = performance.now();
     const render = (now: number) => {
@@ -101,6 +131,27 @@ export const StarlightBackdrop: React.FC<StarlightBackdropProps> = ({
       ctx.fillStyle = rad;
       ctx.fillRect(0, 0, width, height);
 
+      // Sunbeam shafts for sunlit Solaris / Aurelia sky scenes
+      if (variant === 'LOBBY' && atmosphereMode === 'SUNBEAMS') {
+        ctx.save();
+        for (let b = 0; b < 3; b++) {
+          const bx = width * (0.14 + b * 0.24) + Math.sin(t * 0.35 + b) * 28;
+          const grad = ctx.createLinearGradient(bx, 0, bx + 180, height * 0.85);
+          grad.addColorStop(0, `rgba(254, 240, 138, ${0.09 + 0.03 * Math.sin(t + b)})`);
+          grad.addColorStop(0.6, 'rgba(253, 224, 71, 0.03)');
+          grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(bx - 36, 0);
+          ctx.lineTo(bx + 54, 0);
+          ctx.lineTo(bx + 260, height * 0.9);
+          ctx.lineTo(bx + 110, height * 0.9);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       // Faint rotating Celestial Astrolabe Rings
       ctx.save();
       ctx.translate(glowX, glowY);
@@ -121,22 +172,96 @@ export const StarlightBackdrop: React.FC<StarlightBackdropProps> = ({
       ctx.stroke();
       ctx.restore();
 
-      // Rising luminous golden & cyan Starlight Embers
+      // Periodic Shooting Stars in Starlight & Sunbeam Lobby skies
+      if (variant === 'LOBBY' && (atmosphereMode === 'STARLIGHT' || atmosphereMode === 'SUNBEAMS')) {
+        nextMeteorTimer -= dt;
+        if (nextMeteorTimer <= 0) {
+          nextMeteorTimer = 3.2 + Math.random() * 4.5;
+          shootingStars.push({
+            x: width * (0.18 + Math.random() * 0.68),
+            y: height * (0.04 + Math.random() * 0.28),
+            vx: -(360 + Math.random() * 240),
+            vy: 150 + Math.random() * 120,
+            len: 65 + Math.random() * 65,
+            life: 0.72,
+            maxLife: 0.72,
+          });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const s = shootingStars[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.life -= dt;
+          if (s.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const ratio = s.life / s.maxLife;
+          const tailX = s.x - (s.vx / 480) * s.len;
+          const tailY = s.y - (s.vy / 480) * s.len;
+          const g = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+          g.addColorStop(0, `rgba(255,255,255,${0.85 * ratio})`);
+          g.addColorStop(0.4, hexToRgba(moteColors[1], 0.55 * ratio));
+          g.addColorStop(1, 'rgba(56,232,255,0)');
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        }
+      }
+
+      // Biome-specific Dynamic Atmospheric Motes (Petals, Frost, Embers, Starlight)
       for (const m of motes) {
         m.y += m.vy * dt;
-        m.x += (m.vx + Math.sin(t + m.twinkle) * 8) * dt;
-        if (m.y < -15) {
-          m.y = height + 15;
+        m.x += (m.vx + Math.sin(t * 1.4 + m.twinkle) * (atmosphereMode === 'PETALS' ? 18 : 8)) * dt;
+        m.rot += m.rotSpd * dt;
+
+        if (m.vy < 0 && m.y < -18) {
+          m.y = height + 16;
+          m.x = Math.random() * width;
+        } else if (m.vy > 0 && m.y > height + 18) {
+          m.y = -16;
           m.x = Math.random() * width;
         }
+        if (m.x > width + 20) m.x = -16;
+        if (m.x < -20) m.x = width + 16;
+
         const pulse = 0.55 + 0.45 * Math.sin(t * 2.8 + m.twinkle);
         const a = m.alpha * pulse;
-        ctx.fillStyle = m.isGold
+        const fill = m.isGold
           ? hexToRgba(moteColors[0], a)
           : hexToRgba(moteColors[1], a);
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
+
+        if (atmosphereMode === 'PETALS') {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rot);
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.r * 1.35, m.r * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (atmosphereMode === 'FROST') {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rot * 0.5);
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(0, -m.r * 1.3);
+          ctx.lineTo(m.r * 0.85, 0);
+          ctx.lineTo(0, m.r * 1.3);
+          ctx.lineTo(-m.r * 0.85, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       raf = requestAnimationFrame(render);
@@ -147,7 +272,7 @@ export const StarlightBackdrop: React.FC<StarlightBackdropProps> = ({
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', handleResize);
     };
-  }, [variant, accentColor, customBgReady, moteColors[0], moteColors[1]]);
+  }, [variant, accentColor, customBgReady, moteColors[0], moteColors[1], atmosphereMode]);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#060916]">

@@ -169,6 +169,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
     perfectDodgeId,
     perfectDodgeActive,
     bossWarning,
+    bossPhase2Banner,
     waveBanner,
     touchJoystick,
     aiming,
@@ -1239,6 +1240,49 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               {waveBanner}
             </span>
           </div>
+        </div>
+      )}
+
+      {/* BOSS PHASE 2 PERSISTENT CRIMSON-VIOLET ATMOSPHERE VIGNETTE */}
+      {boss && boss.phase === 2 && !combatResult && (
+        <div
+          className="pointer-events-none fixed inset-0 z-10 transition-opacity duration-700"
+          style={{
+            boxShadow: boss.enraged
+              ? 'inset 0 0 110px rgba(244,63,94,0.42), inset 0 0 38px rgba(168,85,247,0.34)'
+              : 'inset 0 0 85px rgba(192,38,211,0.32), inset 0 0 28px rgba(244,63,94,0.22)',
+          }}
+        />
+      )}
+
+      {/* BOSS PHASE 2 DRAMATIC TRANSITION SLASH BANNER */}
+      {bossPhase2Banner && !combatResult && (
+        <div
+          key={bossPhase2Banner.id}
+          className="pointer-events-none fixed inset-x-0 top-[44%] -translate-y-1/2 z-40 animate-boss-warning"
+        >
+          <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-fuchsia-300 to-transparent opacity-90" />
+          <div
+            className="w-full py-2.5 sm:py-4 backdrop-blur-sm text-center"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(15,5,28,0) 0%, rgba(107,33,168,0.88) 22%, rgba(159,18,57,0.92) 50%, rgba(107,33,168,0.88) 78%, rgba(15,5,28,0) 100%)',
+              boxShadow: '0 0 55px rgba(217,70,239,0.55)',
+            }}
+          >
+            <div className="flex items-center justify-center gap-2 text-amber-300 text-[10px] sm:text-xs font-display font-black uppercase tracking-[0.34em]">
+              <Flame className="w-3.5 h-3.5 text-fuchsia-300 animate-pulse" />
+              <span>⚡ PHASE II AWAKENED • OVERDRIVE ⚡</span>
+              <Flame className="w-3.5 h-3.5 text-fuchsia-300 animate-pulse" />
+            </div>
+            <div className="font-display text-xl sm:text-4xl font-black uppercase tracking-[0.14em] text-white drop-shadow-[0_4px_18px_rgba(232,121,249,0.95)] mt-0.5">
+              {bossPhase2Banner.name}
+            </div>
+            <div className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-fuchsia-200 mt-0.5">
+              {bossPhase2Banner.subtitle}
+            </div>
+          </div>
+          <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-300 to-transparent opacity-90" />
         </div>
       )}
 

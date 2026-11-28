@@ -32,6 +32,13 @@ export interface BossWarningState {
   title: string;
 }
 
+export interface BossPhase2State {
+  id: number;
+  name: string;
+  subtitle: string;
+  themeColor: string;
+}
+
 export interface TouchJoystickState {
   originX: number;
   originY: number;
@@ -99,6 +106,7 @@ interface CombatStore {
   perfectDodgeId: number;
   perfectDodgeActive: boolean;
   bossWarning: BossWarningState | null;
+  bossPhase2Banner: BossPhase2State | null;
   waveBanner: string | null;
   touchJoystick: TouchJoystickState | null;
   aiming: AimingState | null;
@@ -131,6 +139,7 @@ interface CombatStore {
   setActiveLinkBurst: (burst: ActiveLinkBurstState | null) => void;
   setSkillCallout: (callout: SkillCalloutState | null) => void;
   setBossWarning: (warning: BossWarningState | null) => void;
+  setBossPhase2Banner: (banner: BossPhase2State | null) => void;
   setWaveBanner: (label: string | null) => void;
   setTouchJoystick: (joy: TouchJoystickState | null) => void;
   setImpactFlash: (on: boolean) => void;
@@ -184,6 +193,7 @@ export const useCombatStore = create<CombatStore>((set, get) => ({
   perfectDodgeId: 0,
   perfectDodgeActive: false,
   bossWarning: null,
+  bossPhase2Banner: null,
   waveBanner: null,
   touchJoystick: null,
   aiming: null,
@@ -237,6 +247,7 @@ export const useCombatStore = create<CombatStore>((set, get) => ({
       inDangerZone: false,
       perfectDodgeActive: false,
       bossWarning: null,
+      bossPhase2Banner: null,
       waveBanner: null,
       touchJoystick: null,
       aiming: null,
@@ -269,6 +280,7 @@ export const useCombatStore = create<CombatStore>((set, get) => ({
   setActiveLinkBurst: (activeLinkBurst) => set({ activeLinkBurst }),
   setSkillCallout: (skillCallout) => set({ skillCallout }),
   setBossWarning: (bossWarning) => set({ bossWarning }),
+  setBossPhase2Banner: (bossPhase2Banner) => set({ bossPhase2Banner }),
   setWaveBanner: (waveBanner) => set({ waveBanner }),
   setTouchJoystick: (touchJoystick) => set({ touchJoystick }),
   setImpactFlash: (impactFlash) => set({ impactFlash }),

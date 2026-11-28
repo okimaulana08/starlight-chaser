@@ -179,6 +179,50 @@ export function extractPlayerSaveState(raw: PlayerSaveState): PlayerSaveState {
     claimedLabyrinthMilestones: Array.isArray(raw.claimedLabyrinthMilestones)
       ? raw.claimedLabyrinthMilestones
       : [],
+    colosseumWeekKey:
+      typeof raw.colosseumWeekKey === 'string' ? raw.colosseumWeekKey : base.colosseumWeekKey,
+    colosseumRating: Number.isFinite(raw.colosseumRating)
+      ? Math.max(1000, Math.round(raw.colosseumRating as number))
+      : base.colosseumRating,
+    colosseumWins: Number.isFinite(raw.colosseumWins)
+      ? Math.max(0, Math.round(raw.colosseumWins as number))
+      : 0,
+    colosseumLosses: Number.isFinite(raw.colosseumLosses)
+      ? Math.max(0, Math.round(raw.colosseumLosses as number))
+      : 0,
+    colosseumStreak: Number.isFinite(raw.colosseumStreak)
+      ? Math.max(0, Math.round(raw.colosseumStreak as number))
+      : 0,
+    colosseumMatchesUsedToday: Number.isFinite(raw.colosseumMatchesUsedToday)
+      ? Math.max(0, Math.round(raw.colosseumMatchesUsedToday as number))
+      : 0,
+    colosseumResetDay:
+      typeof raw.colosseumResetDay === 'string' ? raw.colosseumResetDay : base.colosseumResetDay,
+    colosseumCoins: Number.isFinite(raw.colosseumCoins)
+      ? Math.max(0, Math.round(raw.colosseumCoins as number))
+      : 0,
+    colosseumDefensePresetIndex:
+      raw.colosseumDefensePresetIndex === 1 || raw.colosseumDefensePresetIndex === 2
+        ? raw.colosseumDefensePresetIndex
+        : 0,
+    colosseumClaimedTiers: Array.isArray(raw.colosseumClaimedTiers) ? raw.colosseumClaimedTiers : [],
+    colosseumShopWeekKey:
+      typeof raw.colosseumShopWeekKey === 'string'
+        ? raw.colosseumShopWeekKey
+        : base.colosseumShopWeekKey,
+    colosseumShopPurchases:
+      raw.colosseumShopPurchases && typeof raw.colosseumShopPurchases === 'object'
+        ? raw.colosseumShopPurchases
+        : {},
+    colosseumRefreshSeed: Number.isFinite(raw.colosseumRefreshSeed)
+      ? Math.max(1, Math.round(raw.colosseumRefreshSeed as number))
+      : 1,
+    commanderAvatarHeroId:
+      typeof raw.commanderAvatarHeroId === 'string' ? raw.commanderAvatarHeroId : undefined,
+    commanderFrameId:
+      typeof raw.commanderFrameId === 'string' ? raw.commanderFrameId : 'frame_dawnlight',
+    commanderTitleId:
+      typeof raw.commanderTitleId === 'string' ? raw.commanderTitleId : 'title_chaser',
     lifetimeLinkBursts: Number.isFinite(raw.lifetimeLinkBursts) ? Math.max(0, Math.round(raw.lifetimeLinkBursts)) : 0,
     lastManualSaveAt: Number.isFinite(raw.lastManualSaveAt) ? raw.lastManualSaveAt : Date.now(),
   };

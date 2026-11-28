@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Film, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Sparkles } from 'lucide-react';
 import { ENEMIES } from '../data/enemies';
 import { FACTIONS, FACTION_LIST } from '../data/factions';
 import { HEROES, resolveHeroVisuals } from '../data/heroes';
@@ -10,6 +10,7 @@ import { audioManager } from '../engine/AudioManager';
 import { CODEX_MILESTONES, usePlayerStore } from '../store/usePlayerStore';
 import type { EnemyDef, HeroDef, PetDef, RelicDef, Tier } from '../types/game';
 import { ArtImage } from './ArtImage';
+import { CodexHeroDetail } from './CodexHeroDetail';
 import { CollectibleCard } from './CollectibleCard';
 import { GameIcon } from './GameIcon';
 import {
@@ -89,7 +90,6 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
   } = usePlayerStore();
   const [tab, setTab] = useState<'HEROES' | 'PETS' | 'RELICS' | 'BESTIARY' | 'WORLD'>('HEROES');
   const [inspect, setInspect] = useState<InspectItem | null>(null);
-  const [previewUltVideo, setPreviewUltVideo] = useState(false);
   const [previewTranscended, setPreviewTranscended] = useState(false);
   const [claimToast, setClaimToast] = useState<string | null>(null);
 
@@ -273,7 +273,6 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
                           locked={!unlocked}
                           onClick={() => {
                             audioManager.playSfx('button');
-                            setPreviewUltVideo(false);
                             setPreviewTranscended(Boolean(ownedHero?.transcended));
                             setInspect({ kind: 'HERO', data: h });
                           }}
@@ -488,9 +487,24 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
             exit={{ opacity: 0, scale: 0.94, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel p-6 max-w-3xl w-full max-h-[88vh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 border-amber-400/50"
+            className={`relative rpg-panel p-5 sm:p-6 w-full max-h-[90dvh] border-amber-400/50 ${
+              inspect.kind === 'HERO'
+                ? 'max-w-4xl overflow-hidden'
+                : 'max-w-3xl overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5'
+            }`}
           >
             <CornerFiligree color="#f5c84c" size={11} opacity={0.7} />
+            {inspect.kind === 'HERO' ? (
+              <CodexHeroDetail
+                key={inspect.data.id}
+                hero={inspect.data}
+                owned={roster[inspect.data.id]}
+                previewTranscended={previewTranscended}
+                onToggleTranscended={() => setPreviewTranscended((v) => !v)}
+                onClose={() => setInspect(null)}
+              />
+            ) : (
+              <>
             <div className="md:col-span-5">
               {inspect.kind === 'ENEMY' ? (
                 <div className="aspect-[3/4] overflow-hidden border-2 border-fuchsia-400/50 bg-slate-950 p-3">
@@ -517,149 +531,16 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
                 <CollectibleCard
                   kind={inspect.kind}
                   id={inspect.data.id}
-                  src={
-                    inspect.kind === 'HERO'
-                      ? previewTranscended && inspect.data.transcendence?.enabled
-                        ? inspect.data.transcendence.assets.card
-                        : inspect.data.assets.card
-                      : inspect.data.assetCard
-                  }
+                  src={inspect.data.assetCard}
                   name={inspect.data.name}
-                  subtitle={
-                    inspect.kind === 'HERO'
-                      ? previewTranscended && inspect.data.transcendence?.enabled
-                        ? inspect.data.transcendence.formTitle
-                        : inspect.data.title
-                      : `${inspect.data.preferredRole} Relic`
-                  }
+                  subtitle={`${inspect.data.preferredRole} Relic`}
                   tier={inspect.data.tier}
-                  role={
-                    inspect.kind === 'HERO'
-                      ? inspect.data.role
-                      : inspect.data.preferredRole
-                  }
-                  transcended={Boolean(inspect.kind === 'HERO' && previewTranscended && inspect.data.transcendence?.enabled)}
+                  role={inspect.data.preferredRole}
                   interactive={false}
                 />
               )}
             </div>
             <div className="md:col-span-7 flex flex-col justify-between gap-4">
-              {inspect.kind === 'HERO' && (
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <RarityCrest tier={inspect.data.tier} size="md" />
-                    <RoleBadge role={inspect.data.role} variant="pill" size="md" />
-                    <span className="text-xs font-bold text-slate-300">
-                      {FACTIONS[inspect.data.faction].name}
-                    </span>
-                    {inspect.data.transcendence?.enabled && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          audioManager.playSfx('button');
-                          setPreviewTranscended((v) => !v);
-                        }}
-                        className={`ml-auto px-2.5 py-0.5 rounded-full text-[10px] font-display font-black uppercase tracking-wider border transition ${
-                          previewTranscended
-                            ? 'bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950 border-white shadow-[0_0_12px_rgba(253,224,71,0.75)]'
-                            : 'bg-slate-900 border-amber-300/60 text-amber-200 hover:bg-amber-400/15'
-                        }`}
-                      >
-                        {previewTranscended ? '❖ Transcended Form' : 'Preview Transcendence →'}
-                      </button>
-                    )}
-                  </div>
-                  <h2 className="font-display text-3xl font-black text-white">
-                    {inspect.data.name}
-                  </h2>
-                  <p className="text-xs text-amber-200 italic">"{inspect.data.quote}"</p>
-                  <p className="text-xs text-slate-200 leading-relaxed">{inspect.data.lore}</p>
-                  <div className="space-y-1.5 pt-2 border-t border-slate-800 text-xs">
-                    {inspect.data.leaderSkill &&
-                      (inspect.data.tier === 'UR' || inspect.data.tier === 'SSR') && (
-                        <div
-                          className={`rounded-lg p-2 border ${
-                            inspect.data.tier === 'UR'
-                              ? 'bg-gradient-to-r from-fuchsia-500/18 via-amber-500/16 to-cyan-500/16 border-amber-300/75'
-                              : 'bg-gradient-to-r from-amber-500/15 to-slate-900/90 border-amber-400/55'
-                          }`}
-                        >
-                          <strong className="text-amber-200 uppercase tracking-wider text-[10px] block">
-                            👑 {inspect.data.tier} Party Leader Skill — Slot 1 ({inspect.data.leaderSkill.name})
-                          </strong>
-                          <span className="text-slate-100">{inspect.data.leaderSkill.description}</span>
-                        </div>
-                      )}
-                    {inspect.data.sovereignAura && (
-                      <div className="rounded-lg p-2 bg-gradient-to-r from-amber-500/15 via-fuchsia-500/20 to-cyan-500/15 border border-fuchsia-300/65">
-                        <strong className="text-fuchsia-200 uppercase tracking-wider text-[10px] block">
-                          ❖ UR Sovereign Authority ({inspect.data.sovereignAura.name})
-                        </strong>
-                        <span className="text-slate-100">{inspect.data.sovereignAura.description}</span>
-                      </div>
-                    )}
-                    <div>
-                      <strong className="text-amber-300">Passive ({inspect.data.passive.name}):</strong>{' '}
-                      <span className="text-slate-300">{inspect.data.passive.description}</span>
-                    </div>
-                    <div>
-                      <strong className="text-cyan-300">S1 ({inspect.data.skills[0].name}):</strong>{' '}
-                      <span className="text-slate-300">{inspect.data.skills[0].description}</span>
-                    </div>
-                    <div>
-                      <strong className="text-cyan-300">S2 ({inspect.data.skills[1].name}):</strong>{' '}
-                      <span className="text-slate-300">{inspect.data.skills[1].description}</span>
-                    </div>
-                    <div>
-                      <strong className="text-fuchsia-300">ULT ({inspect.data.ultimate.name}):</strong>{' '}
-                      <span className="text-slate-300">{inspect.data.ultimate.description}</span>
-                    </div>
-                  </div>
-                  {inspect.data.assets.cutInVideo && (
-                    <div className="pt-2">
-                      {!previewUltVideo ? (
-                        <button
-                          onClick={() => {
-                            audioManager.playSfx('ult_chime');
-                            setPreviewUltVideo(true);
-                          }}
-                          className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-amber-400/20 via-fuchsia-500/20 to-cyan-400/20 border border-amber-300/60 hover:border-amber-200 text-amber-200 text-xs font-display font-black uppercase tracking-wider flex items-center justify-center gap-2 transition"
-                        >
-                          <Film className="w-4 h-4 text-amber-300" />
-                          <span>
-                            Preview Animated {inspect.data.tier} Ultimate Cut-In
-                          </span>
-                        </button>
-                      ) : (
-                        <div
-                          className="relative rounded-lg overflow-hidden border-2 bg-black shadow-[0_0_24px_rgba(245,200,76,0.3)]"
-                          style={{ borderColor: inspect.data.themeColor }}
-                        >
-                          <video
-                            src={inspect.data.assets.cutInVideo}
-                            poster={inspect.data.assets.cutIn}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="w-full aspect-video object-cover"
-                          />
-                          <button
-                            onClick={() => setPreviewUltVideo(false)}
-                            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/75 border border-white/25 text-white hover:text-amber-300 transition"
-                            title="Close Video Preview"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                          <div className="absolute bottom-1.5 left-2 px-2 py-0.5 rounded bg-black/75 border border-amber-300/40 text-[9px] font-display font-black uppercase tracking-widest text-amber-200">
-                            ✦ {inspect.data.ultimate.name}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
               {inspect.kind === 'PET' && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -735,6 +616,8 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
                 </RpgButton>
               </div>
             </div>
+              </>
+            )}
           </motion.div>
         </motion.div>
       )}

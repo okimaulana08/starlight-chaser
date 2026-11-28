@@ -1,4 +1,5 @@
 import { Graphics, Sprite } from 'pixi.js';
+import { useCombatStore } from '../store/useCombatStore';
 import { audioManager } from './AudioManager';
 import type { CombatContext, EnemyTelegraph, EnemyUnit, HeroUnit } from './CombatTypes';
 import { VfxTextureAtlas } from './VfxTextureAtlas';
@@ -227,16 +228,33 @@ export class EnemyAI {
         continue;
       }
 
-      // Boss Phase 2 Transition (<=50% HP): Overcharged Starfall + 15-Hit Count Shield
+      // Boss Phase 2 Transition (<=50% HP): Dramatic Awakening Slash + Arena Dim + 15-Hit Count Shield
       if (enemy.def.isBoss && !enemy.phase2Triggered && enemy.hp / enemy.maxHp <= 0.5) {
         enemy.phase2Triggered = true;
         enemy.phase = 2;
         enemy.maxHitShield = 15;
         enemy.hitShield = 15;
-        ctx.triggerShake(12);
-        ctx.spawnRingWave(enemy.x, enemy.y, 260, 0xd946ef, 0.65);
-        ctx.spawnDamageText(enemy.x, enemy.y - 84, 'PHASE 2: HIT SHIELD (15)', 0xf0abfc, true);
-        ctx.notifyBanner('PHASE 2 — OVERCHARGED STARFALL! Break the 15-Hit Shield with Multi-Hit skills!');
+        ctx.triggerShake(16);
+        ctx.triggerArenaDim(0x6b21a8, 0.72, 0.34);
+        ctx.spawnRingWave(enemy.x, enemy.y, 300, 0xd946ef, 0.72);
+        ctx.spawnRingWave(enemy.x, enemy.y, 210, 0xf43f5e, 0.56);
+        ctx.spawnRingWave(enemy.x, enemy.y, 140, 0xfde047, 0.44);
+        ctx.spawnBurst(enemy.x, enemy.y - 44, 0xe879f9, 28, 62);
+        ctx.spawnDamageText(enemy.x, enemy.y - 84, 'PHASE II: HIT SHIELD (15)', 0xf0abfc, true);
+        ctx.notifyBanner('PHASE II — OVERCHARGED STARFALL! Break the 15-Hit Shield with Multi-Hit skills!');
+        audioManager.playSfx('ult_impact', 0.05);
+        const phaseId = Date.now() + Math.floor(Math.random() * 1000);
+        useCombatStore.getState().setBossPhase2Banner({
+          id: phaseId,
+          name: enemy.def.name,
+          subtitle: '15-HIT SHIELD ACTIVE • BREAK WITH MULTI-HIT SKILLS!',
+          themeColor: enemy.def.themeColor || '#e879f9',
+        });
+        window.setTimeout(() => {
+          if (useCombatStore.getState().bossPhase2Banner?.id === phaseId) {
+            useCombatStore.getState().setBossPhase2Banner(null);
+          }
+        }, 1600);
       }
 
       // Boss Phase 2 ENRAGE (<=40% HP): Faster attacks, shorter cooldowns, fiery overdrive aura!

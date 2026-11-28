@@ -822,6 +822,32 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 </div>
 
                 {/* Sculpted Beveled RPG Treasure Loot Slots */}
+                {result.isColosseum && (
+                  <div className="rounded-xl bg-amber-950/40 border border-amber-400/60 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-display font-black uppercase tracking-wider text-amber-200">
+                      ⚔ Starfall Colosseum 4v4 vs {result.colosseumOpponentName ?? 'Rival'}
+                    </span>
+                    <span className="font-mono font-black flex items-center gap-2">
+                      <span
+                        className={
+                          (result.colosseumRatingDelta ?? 0) >= 0
+                            ? 'text-emerald-300'
+                            : 'text-rose-300'
+                        }
+                      >
+                        {(result.colosseumRatingDelta ?? 0) >= 0 ? '+' : ''}
+                        {result.colosseumRatingDelta ?? 0} PTS →{' '}
+                        {(result.colosseumNewRating ?? 1000).toLocaleString()}
+                      </span>
+                      {(result.colosseumCoinsEarned ?? 0) > 0 && (
+                        <span className="text-amber-300">
+                          • +{result.colosseumCoinsEarned} Arena Coins
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                )}
+
                 {result.isTrial && (
                   <div className="rounded-xl bg-fuchsia-950/35 border border-fuchsia-400/55 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-display font-black uppercase tracking-wider text-fuchsia-200">

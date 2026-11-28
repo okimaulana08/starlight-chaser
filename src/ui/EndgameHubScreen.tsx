@@ -21,6 +21,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { COLOSSEUM_BASE_RATING, COLOSSEUM_TIERS } from '../data/colosseum';
 import { getCurrentWeekKey } from '../data/commissions';
 import { FACTIONS } from '../data/factions';
 import { HERO_MAP, resolveHeroVisuals } from '../data/heroes';
@@ -54,6 +55,7 @@ import type {
   WorldBossId,
 } from '../types/game';
 import { ArtImage } from './ArtImage';
+import { ColosseumTab } from './ColosseumTab';
 import { EquipIcon, GameIcon, MaterialIcon } from './GameIcon';
 import { PartyManagerModal } from './PartyManagerModal';
 import { RewardItemStrip } from './RewardItemTile';
@@ -66,7 +68,7 @@ import {
 } from './RpgKit';
 import { StarlightBackdrop } from './StarlightBackdrop';
 
-export type EndgameTab = 'RAID' | 'LABYRINTH' | 'SANDBOX';
+export type EndgameTab = 'COLOSSEUM' | 'RAID' | 'LABYRINTH' | 'SANDBOX';
 
 interface EndgameHubScreenProps {
   initialTab?: EndgameTab;
@@ -217,6 +219,14 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
   const claimableLabCount = WEEKLY_LABYRINTH_MILESTONES.filter(
     (m) => labWeeklyClears >= m.clears && !claimedLabMs.includes(m.clears),
   ).length;
+  const sameArenaWeek = player.colosseumWeekKey === weekKey;
+  const arenaRating = sameArenaWeek
+    ? (player.colosseumRating ?? COLOSSEUM_BASE_RATING)
+    : COLOSSEUM_BASE_RATING;
+  const arenaClaimedTiers = sameArenaWeek ? (player.colosseumClaimedTiers ?? []) : [];
+  const claimableArenaCount = COLOSSEUM_TIERS.filter(
+    (t) => arenaRating >= t.minRating && !arenaClaimedTiers.includes(t.id),
+  ).length;
 
   const labNodesByDepth = useMemo(() => {
     if (!labRun) return [];
@@ -228,11 +238,19 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
   }, [labRun]);
 
   const bgAsset =
-    tab === 'RAID'
-      ? '/assets/environments/env_world_boss_raid.webp'
-      : '/assets/environments/env_labyrinth_rift.webp';
+    tab === 'COLOSSEUM'
+      ? '/assets/environments/env_aurelia_floor.webp'
+      : tab === 'RAID'
+        ? '/assets/environments/env_world_boss_raid.webp'
+        : '/assets/environments/env_labyrinth_rift.webp';
   const accentColor =
-    tab === 'RAID' ? activeBoss.themeColor : tab === 'LABYRINTH' ? '#c084fc' : '#38e8ff';
+    tab === 'COLOSSEUM'
+      ? '#f5c84c'
+      : tab === 'RAID'
+        ? activeBoss.themeColor
+        : tab === 'LABYRINTH'
+          ? '#c084fc'
+          : '#38e8ff';
 
   const handleLabyrinthNodeClick = (node: LabyrinthNodeState) => {
     if (!labRun) return;
@@ -274,11 +292,13 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
               ENDGAME SANCTUM • {weekKey}
             </div>
             <h1 className="font-display text-base sm:text-xl font-black text-white text-glow-gold leading-tight truncate">
-              {tab === 'RAID'
-                ? 'ABYSSAL WORLD BOSS RAID'
-                : tab === 'LABYRINTH'
-                  ? 'STARLIGHT LABYRINTH'
-                  : 'ASTRAL TRAINING SANDBOX'}
+              {tab === 'COLOSSEUM'
+                ? 'STARFALL COLOSSEUM • 4v4 ARENA'
+                : tab === 'RAID'
+                  ? 'ABYSSAL WORLD BOSS RAID'
+                  : tab === 'LABYRINTH'
+                    ? 'STARLIGHT LABYRINTH'
+                    : 'ASTRAL TRAINING SANDBOX'}
             </h1>
           </div>
         </div>
@@ -292,6 +312,13 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
               setTab(t);
             }}
             items={[
+              {
+                key: 'COLOSSEUM',
+                label:
+                  claimableArenaCount > 0 ? `Colosseum (${claimableArenaCount})` : 'Colosseum 4v4',
+                icon: 'summon',
+                accent: 'gold',
+              },
               {
                 key: 'RAID',
                 label: claimableRaidCount > 0 ? `World Boss (${claimableRaidCount})` : 'World Boss',
@@ -345,6 +372,18 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
 
       {/* MAIN CONTENT AREA */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 py-3 safe-bottom">
+        {/* ================================================================ */}
+        {/* MODE 0: STARFALL COLOSSEUM (ASYNCHRONOUS 4v4 ARENA)              */}
+        {/* ================================================================ */}
+        {tab === 'COLOSSEUM' && (
+          <ColosseumTab
+            squadPower={squadPower}
+            onOpenPartyModal={() => setShowPartyModal(true)}
+            onDeployColosseum={(stageId) => onDeployEndgame(stageId, 'COLOSSEUM')}
+            onNotify={notify}
+          />
+        )}
+
         {/* ================================================================ */}
         {/* MODE 1: ABYSSAL WORLD BOSS RAID (90-SECOND SCORE ATTACK)         */}
         {/* ================================================================ */}

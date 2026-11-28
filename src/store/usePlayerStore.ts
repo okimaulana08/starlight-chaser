@@ -29,6 +29,12 @@ import {
 } from '../data/worldBoss';
 import { HERO_TRIAL_FIRST_CLEAR_CRYSTALS } from '../data/heroTrial';
 import {
+  COLOSSEUM_BASE_RATING,
+  COLOSSEUM_SHOP_OFFERS,
+  COLOSSEUM_TIERS,
+  DAILY_COLOSSEUM_TICKETS,
+} from '../data/colosseum';
+import {
   MAX_CONSTELLATION_LEVEL,
   getConstellationNodeCost,
 } from '../data/constellations';
@@ -264,6 +270,22 @@ export function buildDefaultSaveState(): PlayerSaveState {
     labyrinthRun: null,
     labyrinthWeeklyClears: 0,
     claimedLabyrinthMilestones: [],
+    colosseumWeekKey: getCurrentWeekKey(),
+    colosseumRating: COLOSSEUM_BASE_RATING,
+    colosseumWins: 0,
+    colosseumLosses: 0,
+    colosseumStreak: 0,
+    colosseumMatchesUsedToday: 0,
+    colosseumResetDay: getTodayKey(),
+    colosseumCoins: 0,
+    colosseumDefensePresetIndex: 0,
+    colosseumClaimedTiers: [],
+    colosseumShopWeekKey: getCurrentWeekKey(),
+    colosseumShopPurchases: {},
+    colosseumRefreshSeed: 1,
+    commanderAvatarHeroId: 'vaelen',
+    commanderFrameId: 'frame_dawnlight',
+    commanderTitleId: 'title_chaser',
     lifetimeLinkBursts: 0,
     lastManualSaveAt: 0,
   };
@@ -271,6 +293,9 @@ export function buildDefaultSaveState(): PlayerSaveState {
 
 interface PlayerStore extends PlayerSaveState {
   setCommanderName: (name: string) => void;
+  setCommanderAvatar: (heroId: string) => void;
+  setCommanderFrame: (frameId: string) => void;
+  setCommanderTitle: (titleId: string) => void;
   setFavoriteHero: (heroId: string) => void;
   setSelectedStage: (stageId: string) => void;
   setSelectedDifficulty: (difficulty: CampaignDifficulty) => void;
@@ -429,6 +454,15 @@ interface PlayerStore extends PlayerSaveState {
   pickLabyrinthBlessing: (blessingId: string) => { ok: boolean; message: string };
   claimLabyrinthMilestone: (clears: number) => { ok: boolean; message: string };
   claimAllLabyrinthMilestones: () => { ok: boolean; count: number; message: string };
+  getColosseumTicketsLeft: () => { left: number; max: number };
+  setColosseumDefensePreset: (presetIndex: 0 | 1 | 2) => void;
+  refreshColosseumRivals: () => void;
+  claimColosseumTierReward: (tierId: string) => { ok: boolean; message: string };
+  buyColosseumShopItem: (offerId: string) => {
+    ok: boolean;
+    message: string;
+    droppedGear?: EquipmentInstance;
+  };
   getEndgameNotificationCount: () => number;
   resetSave: () => void;
 }
@@ -579,6 +613,20 @@ export const usePlayerStore = create<PlayerStore>()(
       setCommanderName: (name) => {
         const trimmed = name.trim().slice(0, 24);
         if (trimmed) set({ commanderName: trimmed });
+      },
+
+      setCommanderAvatar: (heroId) => {
+        if (get().roster[heroId]) {
+          set({ commanderAvatarHeroId: heroId });
+        }
+      },
+
+      setCommanderFrame: (frameId) => {
+        if (frameId) set({ commanderFrameId: frameId });
+      },
+
+      setCommanderTitle: (titleId) => {
+        if (titleId) set({ commanderTitleId: titleId });
       },
 
       setFavoriteHero: (heroId) => {
@@ -2154,7 +2202,7 @@ export const usePlayerStore = create<PlayerStore>()(
 
         const isHero = banner.type === 'HERO';
         const isPet = banner.type === 'PET';
-        const isUrEvent = isURBanner(banner);
+        const isUrHeroEvent = isHero && isURBanner(banner);
         const existingPets = state.ownedPets ?? {};
         const ownedSet = new Set(
           isHero
@@ -2165,14 +2213,14 @@ export const usePlayerStore = create<PlayerStore>()(
         );
 
         const out = executeGachaPulls(banner, count, {
-          pityCounter: isUrEvent
+          pityCounter: isUrHeroEvent
             ? (state.pityCounterUR ?? 0)
             : isHero
               ? state.pityCounterHero
               : isPet
                 ? (state.pityCounterPet ?? 0)
                 : state.pityCounterRelic,
-          guaranteedFeatured: isUrEvent
+          guaranteedFeatured: isUrHeroEvent
             ? Boolean(state.guaranteedFeaturedUR)
             : isHero
               ? state.guaranteedFeaturedHero
@@ -2269,15 +2317,15 @@ export const usePlayerStore = create<PlayerStore>()(
           starlightTokens: state.starlightTokens + count,
           starDust: state.starDust + dustGain,
           relicFragments: nextRelicFragments,
-          pityCounterUR: isUrEvent ? out.nextPityCounter : (state.pityCounterUR ?? 0),
-          pityCounterHero: isHero && !isUrEvent ? out.nextPityCounter : state.pityCounterHero,
+          pityCounterUR: isUrHeroEvent ? out.nextPityCounter : (state.pityCounterUR ?? 0),
+          pityCounterHero: isHero && !isUrHeroEvent ? out.nextPityCounter : state.pityCounterHero,
           pityCounterRelic: !isHero && !isPet ? out.nextPityCounter : state.pityCounterRelic,
           pityCounterPet: isPet ? out.nextPityCounter : (state.pityCounterPet ?? 0),
-          guaranteedFeaturedUR: isUrEvent
+          guaranteedFeaturedUR: isUrHeroEvent
             ? out.nextGuaranteedFeatured
             : Boolean(state.guaranteedFeaturedUR),
           guaranteedFeaturedHero:
-            isHero && !isUrEvent ? out.nextGuaranteedFeatured : state.guaranteedFeaturedHero,
+            isHero && !isUrHeroEvent ? out.nextGuaranteedFeatured : state.guaranteedFeaturedHero,
           guaranteedFeaturedRelic:
             !isHero && !isPet ? out.nextGuaranteedFeatured : state.guaranteedFeaturedRelic,
           guaranteedFeaturedPet: isPet
@@ -2303,9 +2351,11 @@ export const usePlayerStore = create<PlayerStore>()(
         const isUrHero = kind === 'HERO' && HERO_MAP[id]?.tier === 'UR';
         const isPet = kind === 'PET';
         const sparkCost = isPet
-          ? PET_MAP[id]?.tier === 'SSR'
-            ? 80
-            : 40
+          ? PET_MAP[id]?.tier === 'UR'
+            ? 120
+            : PET_MAP[id]?.tier === 'SSR'
+              ? 80
+              : 40
           : isUrHero
             ? 160
             : 120;
@@ -2471,8 +2521,54 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       applyCombatRewards: (summary) => {
-        if (!summary.victory || summary.isSandbox) return;
         const state = get();
+
+        // Starfall Colosseum 4v4 Arena: handles BOTH Victory & Defeat rating/coin updates!
+        if (summary.isColosseum) {
+          const today = getTodayKey();
+          const weekKey = getCurrentWeekKey();
+          const sameWeek = state.colosseumWeekKey === weekKey;
+          const prevRating = sameWeek
+            ? (state.colosseumRating ?? COLOSSEUM_BASE_RATING)
+            : COLOSSEUM_BASE_RATING;
+          const prevWins = sameWeek ? (state.colosseumWins ?? 0) : 0;
+          const prevLosses = sameWeek ? (state.colosseumLosses ?? 0) : 0;
+          const prevStreak = sameWeek ? (state.colosseumStreak ?? 0) : 0;
+          const prevClaimed = sameWeek ? [...(state.colosseumClaimedTiers ?? [])] : [];
+          const usedToday =
+            state.colosseumResetDay === today ? (state.colosseumMatchesUsedToday ?? 0) : 0;
+
+          const newRating = Math.max(
+            COLOSSEUM_BASE_RATING,
+            summary.colosseumNewRating ?? prevRating + (summary.colosseumRatingDelta ?? 0),
+          );
+          const coinsGain = summary.colosseumCoinsEarned ?? (summary.victory ? 45 : 18);
+
+          set({
+            gold: state.gold + (summary.victory ? summary.goldEarned : 0),
+            expPotions: state.expPotions + (summary.victory ? summary.expPotionsEarned : 0),
+            forgeStones: state.forgeStones + (summary.victory ? summary.forgeStonesEarned : 0),
+            colosseumWeekKey: weekKey,
+            colosseumRating: newRating,
+            colosseumWins: prevWins + (summary.victory ? 1 : 0),
+            colosseumLosses: prevLosses + (summary.victory ? 0 : 1),
+            colosseumStreak: summary.victory ? prevStreak + 1 : 0,
+            colosseumMatchesUsedToday: Math.min(DAILY_COLOSSEUM_TICKETS, usedToday + 1),
+            colosseumResetDay: today,
+            colosseumCoins: (state.colosseumCoins ?? 0) + coinsGain,
+            colosseumClaimedTiers: prevClaimed,
+            colosseumRefreshSeed: (state.colosseumRefreshSeed ?? 1) + 1,
+            ...(summary.victory
+              ? {
+                  ...bumpDailyProgress(state, { daily_clear_battles: 1 }),
+                  ...bumpWeeklyProgress(state, { weekly_clear_battles: 1 }),
+                }
+              : {}),
+          });
+          return;
+        }
+
+        if (!summary.victory || summary.isSandbox) return;
 
         // Hero Trial Stage: zero save mutation except one-time First Trial Clear (+50 Crystals)!
         if (summary.isTrial && summary.trialHeroId) {
@@ -3360,6 +3456,109 @@ export const usePlayerStore = create<PlayerStore>()(
         };
       },
 
+      getColosseumTicketsLeft: () => {
+        const st = get();
+        const today = getTodayKey();
+        const used = st.colosseumResetDay === today ? (st.colosseumMatchesUsedToday ?? 0) : 0;
+        return {
+          left: Math.max(0, DAILY_COLOSSEUM_TICKETS - used),
+          max: DAILY_COLOSSEUM_TICKETS,
+        };
+      },
+
+      setColosseumDefensePreset: (presetIndex) => {
+        set({ colosseumDefensePresetIndex: presetIndex });
+      },
+
+      refreshColosseumRivals: () => {
+        const st = get();
+        set({ colosseumRefreshSeed: (st.colosseumRefreshSeed ?? 1) + 1 });
+      },
+
+      claimColosseumTierReward: (tierId) => {
+        const st = get();
+        const weekKey = getCurrentWeekKey();
+        const sameWeek = st.colosseumWeekKey === weekKey;
+        const rating = sameWeek
+          ? (st.colosseumRating ?? COLOSSEUM_BASE_RATING)
+          : COLOSSEUM_BASE_RATING;
+        const claimed = sameWeek ? (st.colosseumClaimedTiers ?? []) : [];
+        const tier = COLOSSEUM_TIERS.find((t) => t.id === tierId);
+        if (!tier) return { ok: false, message: 'Colosseum tier not found.' };
+        if (claimed.includes(tierId)) return { ok: false, message: 'Already claimed this week!' };
+        if (rating < tier.minRating) {
+          return {
+            ok: false,
+            message: `Reach ${tier.minRating.toLocaleString()} Arena Rating to unlock ${tier.name}!`,
+          };
+        }
+        const rewardPatch = applyCommissionReward(st, tier.reward);
+        set({
+          ...rewardPatch,
+          colosseumWeekKey: weekKey,
+          colosseumCoins: (st.colosseumCoins ?? 0) + (tier.reward.arenaCoins ?? 0),
+          colosseumClaimedTiers: [...claimed, tierId],
+        });
+        return { ok: true, message: `Claimed ${tier.name} Tier Reward!` };
+      },
+
+      buyColosseumShopItem: (offerId) => {
+        const st = get();
+        const weekKey = getCurrentWeekKey();
+        const purchases =
+          st.colosseumShopWeekKey === weekKey ? { ...(st.colosseumShopPurchases ?? {}) } : {};
+        const offer = COLOSSEUM_SHOP_OFFERS.find((o) => o.id === offerId);
+        if (!offer) return { ok: false, message: 'Arena shop item not found.' };
+        const bought = purchases[offerId] ?? 0;
+        if (bought >= offer.weeklyLimit) {
+          return { ok: false, message: 'Weekly stock sold out! Resets Monday.' };
+        }
+        const curCoins = st.colosseumCoins ?? 0;
+        if (curCoins < offer.priceCoins) {
+          return { ok: false, message: `Need ${offer.priceCoins} Arena Coins (Have ${curCoins}).` };
+        }
+        const patch: Partial<PlayerSaveState> = {
+          colosseumCoins: curCoins - offer.priceCoins,
+          colosseumShopWeekKey: weekKey,
+          colosseumShopPurchases: { ...purchases, [offerId]: bought + 1 },
+        };
+        let droppedGear: EquipmentInstance | undefined;
+        let msg = `Purchased ${offer.name}!`;
+        if (offer.reward.kind === 'CRYSTALS') {
+          patch.starlightCrystals = st.starlightCrystals + offer.reward.amount;
+        } else if (offer.reward.kind === 'GOLD') {
+          patch.gold = st.gold + offer.reward.amount;
+        } else if (offer.reward.kind === 'MATERIAL') {
+          const { material, amount } = offer.reward;
+          if (material === 'sweepTickets') {
+            patch.sweepTickets = (st.sweepTickets ?? STARTER_SWEEP_TICKETS) + amount;
+          } else if (material === 'dungeonTickets') {
+            patch.dungeonTickets = (st.dungeonTickets ?? 0) + amount;
+          } else if (material === 'starCores') {
+            patch.starCores = st.starCores + amount;
+          } else if (material === 'astralAnvilCores') {
+            patch.astralAnvilCores = st.astralAnvilCores + amount;
+          } else if (material === 'forgeStones') {
+            patch.forgeStones = st.forgeStones + amount;
+          } else if (material === 'starIronIngots') {
+            patch.starIronIngots = st.starIronIngots + amount;
+          } else if (material === 'relicFragments') {
+            patch.relicFragments = st.relicFragments + amount;
+          } else if (material === 'expPotions') {
+            patch.expPotions = st.expPotions + amount;
+          } else if (material === 'bondGifts') {
+            patch.bondGifts = st.bondGifts + amount;
+          }
+        } else if (offer.reward.kind === 'GEAR_CRATE') {
+          const gear = generateEquipment({ rarity: offer.reward.minRarity });
+          droppedGear = gear;
+          patch.equipmentInventory = [gear, ...st.equipmentInventory];
+          msg = `Forged ${gear.rarity} ${gear.name}!`;
+        }
+        set(patch);
+        return { ok: true, message: msg, droppedGear };
+      },
+
       getEndgameNotificationCount: () => {
         const st = get();
         const weekKey = getCurrentWeekKey();
@@ -3381,6 +3580,14 @@ export const usePlayerStore = create<PlayerStore>()(
           for (const m of WEEKLY_LABYRINTH_MILESTONES) {
             if (clears >= m.clears && !claimed.includes(m.clears)) total += 1;
           }
+        }
+        const arenaRating =
+          st.colosseumWeekKey === weekKey
+            ? (st.colosseumRating ?? COLOSSEUM_BASE_RATING)
+            : COLOSSEUM_BASE_RATING;
+        const arenaClaimed = st.colosseumWeekKey === weekKey ? (st.colosseumClaimedTiers ?? []) : [];
+        for (const t of COLOSSEUM_TIERS) {
+          if (arenaRating >= t.minRating && !arenaClaimed.includes(t.id)) total += 1;
         }
         return total;
       },

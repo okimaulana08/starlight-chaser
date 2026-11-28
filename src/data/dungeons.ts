@@ -9,6 +9,7 @@ import type {
   StageDef,
   StageWave,
 } from '../types/game';
+import { buildColosseumStageDef, parseColosseumStageId } from './colosseum';
 import { getCurrentWeekKey } from './commissions';
 import { buildHeroTrialStageDef, parseHeroTrialStageId } from './heroTrial';
 import { buildLabyrinthStageDef, parseLabyrinthStageId } from './labyrinth';
@@ -831,6 +832,9 @@ export function buildDungeonStageDef(
  * Rift Farming Dungeon (`dungeon__GOLD_VAULT__1..10__...`), or Astral Spire Floor (`spire__1`..`spire__120`).
  */
 export function resolveAnyStageDef(stageId: string): StageDef {
+  if (parseColosseumStageId(stageId)) {
+    return buildColosseumStageDef(stageId);
+  }
   const trialHeroId = parseHeroTrialStageId(stageId);
   if (trialHeroId) {
     return buildHeroTrialStageDef(trialHeroId);

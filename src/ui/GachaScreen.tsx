@@ -141,17 +141,17 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
   const isUrEvent = isURBanner(banner);
   const isPetBanner = banner.type === 'PET';
   const isStandardHeroBanner = Boolean(banner.isStandardPool);
-  const pity = isUrEvent
-    ? (pityCounterUR ?? 0)
-    : isPetBanner
-      ? (pityCounterPet ?? 0)
+  const pity = isPetBanner
+    ? (pityCounterPet ?? 0)
+    : isUrEvent
+      ? (pityCounterUR ?? 0)
       : mainTab === 'RELIC'
         ? pityCounterRelic
         : pityCounterHero;
-  const guaranteed = isUrEvent
-    ? Boolean(guaranteedFeaturedUR)
-    : isPetBanner
-      ? Boolean(guaranteedFeaturedPet)
+  const guaranteed = isPetBanner
+    ? Boolean(guaranteedFeaturedPet)
+    : isUrEvent
+      ? Boolean(guaranteedFeaturedUR)
       : mainTab === 'RELIC'
         ? guaranteedFeaturedRelic
         : guaranteedFeaturedHero;
@@ -492,7 +492,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
               />
               <div className="pointer-events-none absolute bottom-5 w-[78%] max-w-md h-12 rounded-full border-2 border-cyan-300/60 bg-gradient-to-r from-cyan-400/15 via-amber-400/20 to-orange-400/15 shadow-[0_0_46px_rgba(56,232,255,0.45)] blur-[1px]" />
               <div className="relative z-10 flex items-end justify-center gap-1 sm:gap-3 w-full px-2">
-                {[featuredItems[2], featuredItems[0], featuredItems[1]].filter(Boolean).map((item, idx) => {
+                {[featuredItems[1], featuredItems[0], featuredItems[2]].filter(Boolean).map((item, idx) => {
                   const isCenter = idx === 1;
                   return (
                     <motion.div
@@ -655,9 +655,9 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                 }`}
               >
                 {isUrEvent
-                  ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
+                  ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? PET_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
                   : isPetBanner
-                    ? '🐾 100% Aetherion on SSR'
+                    ? '🐾 100% Featured Pet on SSR'
                     : isStandardHeroBanner
                       ? `★ Equal Odds (${banner.poolSSR.length} SSR)`
                       : guaranteed
@@ -959,10 +959,10 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                 </div>
               ))}
 
-              {[...PET_BANNER.poolSSR, ...PET_BANNER.poolSR].map((pid) => {
+              {[...(PET_BANNER.poolUR ?? []), ...PET_BANNER.poolSSR, ...PET_BANNER.poolSR].map((pid) => {
                 const p = PET_MAP[pid];
                 if (!p) return null;
-                const cost = p.tier === 'SSR' ? 80 : 40;
+                const cost = p.tier === 'UR' ? 120 : p.tier === 'SSR' ? 80 : 40;
                 return (
                   <div key={pid} className="flex flex-col gap-1.5">
                     <CollectibleCard
@@ -972,12 +972,12 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                       name={p.name}
                       subtitle={p.title}
                       tier={p.tier}
-                      topBannerLabel="🐾 PET"
+                      topBannerLabel={p.tier === 'UR' ? '❖ UR PET' : '🐾 PET'}
                       compact
                       interactive={false}
                     />
                     <RpgButton
-                      variant="cyan"
+                      variant={p.tier === 'UR' ? 'gold' : 'cyan'}
                       size="xs"
                       disabled={starlightTokens < cost}
                       onClick={() => {

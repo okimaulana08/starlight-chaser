@@ -127,7 +127,7 @@ export interface PetDef {
   id: string;
   name: string;
   title: string;
-  tier: 'R' | 'SR' | 'SSR';
+  tier: 'R' | 'SR' | 'SSR' | 'UR';
   petRole: PetRole;
   themeColor: string;
   lore: string;
@@ -158,7 +158,13 @@ export interface PetDef {
     name: string;
     description: string;
     cooldown: number;
-    kind: 'HEAL_SP' | 'MAGMA_VOLLEY' | 'ASTRAL_DECREE';
+    kind:
+      | 'HEAL_SP'
+      | 'MAGMA_VOLLEY'
+      | 'ASTRAL_DECREE'
+      | 'VERDANT_BLOSSOM'
+      | 'ECLIPSE_TALON'
+      | 'SOLARIS_REBIRTH';
   };
   assets: {
     card: string;
@@ -488,6 +494,11 @@ export interface StageDef {
   sandboxPassiveDummy?: boolean;
   isTrial?: boolean;
   trialHeroId?: string;
+  isColosseum?: boolean;
+  colosseumOpponentName?: string;
+  colosseumOpponentRating?: number;
+  colosseumWinPts?: number;
+  colosseumWinCoins?: number;
   worldModifier?: {
     id: string;
     name: string;
@@ -721,6 +732,22 @@ export interface PlayerSaveState {
   labyrinthRun?: LabyrinthRunState | null;
   labyrinthWeeklyClears?: number;
   claimedLabyrinthMilestones?: number[];
+  colosseumWeekKey?: string;
+  colosseumRating?: number;
+  colosseumWins?: number;
+  colosseumLosses?: number;
+  colosseumStreak?: number;
+  colosseumMatchesUsedToday?: number;
+  colosseumResetDay?: string;
+  colosseumCoins?: number;
+  colosseumDefensePresetIndex?: 0 | 1 | 2;
+  colosseumClaimedTiers?: string[];
+  colosseumShopWeekKey?: string;
+  colosseumShopPurchases?: Record<string, number>;
+  colosseumRefreshSeed?: number;
+  commanderAvatarHeroId?: string;
+  commanderFrameId?: string;
+  commanderTitleId?: string;
   lifetimeLinkBursts: number;
   lastManualSaveAt: number;
 }
@@ -894,6 +921,11 @@ export interface CombatLootSummary {
   isSandbox?: boolean;
   isTrial?: boolean;
   trialHeroId?: string;
+  isColosseum?: boolean;
+  colosseumOpponentName?: string;
+  colosseumRatingDelta?: number;
+  colosseumNewRating?: number;
+  colosseumCoinsEarned?: number;
   autoSalvagedCount?: number;
   autoSalvagedGold?: number;
   autoSalvagedStones?: number;
