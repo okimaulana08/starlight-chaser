@@ -401,6 +401,7 @@ export const RpgEquipSlot: React.FC<{
         ) : slot ? (
           <EquipIcon
             slot={slot}
+            rarity={item?.rarity}
             className={`w-5 h-5 sm:w-6 sm:h-6 ${filled ? '' : 'opacity-35 grayscale'}`}
           />
         ) : null}

@@ -989,20 +989,21 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               />
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-amber-300 to-transparent opacity-95" />
 
-              {endgameBadges > 0 && (
-                <span className="absolute top-1.5 right-2 z-20 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border border-amber-200 text-white text-[9px] font-mono font-black flex items-center justify-center shadow-lg animate-pulse">
-                  {endgameBadges}
-                </span>
-              )}
-
               <div className="relative z-10 h-full px-2.5 sm:px-3 py-2 flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
+                <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[8px] sm:text-[9px] font-display font-black uppercase tracking-[0.16em] text-rose-300 leading-none truncate">
                     ENDGAME
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-rose-600/85 border border-amber-300/70 font-display text-[7px] sm:text-[8px] font-black text-amber-100 leading-none shrink-0 uppercase">
-                    NEW
-                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md bg-rose-600/90 border border-amber-300/75 font-display text-[7px] sm:text-[8px] font-black text-amber-100 leading-none uppercase">
+                      NEW
+                    </span>
+                    {endgameBadges > 0 && (
+                      <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 border border-amber-200 text-white text-[9px] font-mono font-black flex items-center justify-center shadow-[0_0_10px_rgba(244,63,94,0.85)] animate-pulse">
+                        {endgameBadges}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <div className="font-display text-xs sm:text-sm md:text-base font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(244,63,94,0.9)] leading-none group-hover:text-amber-200 transition truncate">

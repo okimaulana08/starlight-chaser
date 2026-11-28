@@ -950,7 +950,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                           audioManager.playSfx('button');
                         }}
                       >
-                        <EquipIcon slot={eq.slot} className="w-9 h-9 sm:w-10 sm:h-10" />
+                        <EquipIcon slot={eq.slot} rarity={eq.rarity} className="w-9 h-9 sm:w-10 sm:h-10" />
                       </RpgLootTile>
                     );
                   })}
@@ -1026,7 +1026,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                           boxShadow: `inset 0 0 14px ${RARITY_COLORS[selectedGear.rarity]}33`,
                         }}
                       >
-                        <EquipIcon slot={selectedGear.slot} className="w-8 h-8" />
+                        <EquipIcon slot={selectedGear.slot} rarity={selectedGear.rarity} className="w-8 h-8" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">

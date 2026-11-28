@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MATERIAL_META } from '../data/materials';
-import type { EquipmentSlot, MaterialKey } from '../types/game';
+import type { EquipmentRarity, EquipmentSlot, MaterialKey } from '../types/game';
 
 export type GameIconName =
   | 'battle'
@@ -94,27 +94,49 @@ export const MaterialIcon: React.FC<MaterialIconProps> = ({ material, className 
   );
 };
 
-const EQUIP_ICON_MAP: Record<EquipmentSlot, string> = {
+const EQUIP_ICON_FALLBACK: Record<EquipmentSlot, string> = {
   WEAPON: '/assets/icons/equip_weapon.webp',
   ARMOR: '/assets/icons/equip_armor.webp',
   ACCESSORY: '/assets/icons/equip_accessory.webp',
   EMBLEM: '/assets/icons/equip_boot.webp',
 };
 
+const EQUIP_SLOT_FILE: Record<EquipmentSlot, string> = {
+  WEAPON: 'weapon',
+  ARMOR: 'armor',
+  ACCESSORY: 'accessory',
+  EMBLEM: 'emblem',
+};
+
 interface EquipIconProps {
   slot: EquipmentSlot;
+  rarity?: EquipmentRarity;
   className?: string;
   alt?: string;
 }
 
 /**
- * Renders Starlight Chasers' hand-painted transparent RPG equipment icons for Weapon, Armor, Accessory & Emblem slots.
+ * Renders Starlight Chasers' tiered hand-painted transparent RPG equipment icons
+ * (16 distinct visuals across Weapon, Armor, Accessory & Emblem × Common / Rare / Epic / Legendary).
  */
-export const EquipIcon: React.FC<EquipIconProps> = ({ slot, className = 'w-7 h-7', alt }) => {
+export const EquipIcon: React.FC<EquipIconProps> = ({
+  slot,
+  rarity,
+  className = 'w-7 h-7',
+  alt,
+}) => {
+  const tierSlug = (rarity ?? 'COMMON').toLowerCase();
+  const primarySrc = `/assets/icons/equip_${EQUIP_SLOT_FILE[slot]}_${tierSlug}.webp`;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = failedSrc === primarySrc ? EQUIP_ICON_FALLBACK[slot] : primarySrc;
+
   return (
     <img
-      src={EQUIP_ICON_MAP[slot]}
-      alt={alt || slot}
+      src={src}
+      alt={alt || (rarity ? `${rarity} ${slot}` : slot)}
+      onError={() => {
+        if (failedSrc !== primarySrc) setFailedSrc(primarySrc);
+      }}
       className={`object-contain shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.75)] ${className}`}
       draggable={false}
     />

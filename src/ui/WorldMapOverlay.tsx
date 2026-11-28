@@ -2076,7 +2076,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                         className="rounded-xl bg-slate-950/85 border border-white/15 px-3 py-1.5 flex items-center gap-2.5"
                         style={{ borderLeft: `3px solid ${RARITY_COLORS[gear.rarity]}` }}
                       >
-                        <EquipIcon slot={gear.slot} className="w-7 h-7" />
+                        <EquipIcon slot={gear.slot} rarity={gear.rarity} className="w-7 h-7" />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-bold text-white truncate">
                             <span style={{ color: RARITY_COLORS[gear.rarity] }}>{gear.rarity}</span>{' '}

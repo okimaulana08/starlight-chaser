@@ -196,7 +196,11 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
                     bottomLabel={EQUIPMENT_SETS[reward.gearSetId].name.split(' ')[0]}
                     index={9}
                   >
-                    <EquipIcon slot={claimedGear?.slot ?? 'WEAPON'} className="w-9 h-9" />
+                    <EquipIcon
+                      slot={claimedGear?.slot ?? 'WEAPON'}
+                      rarity={claimedGear?.rarity ?? reward.gearRarity}
+                      className="w-9 h-9"
+                    />
                   </RpgLootTile>
                 </div>
               </div>
@@ -213,7 +217,7 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
                     className="w-11 h-11 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0"
                     style={{ borderColor: RARITY_COLORS[claimedGear.rarity] }}
                   >
-                    <EquipIcon slot={claimedGear.slot} className="w-8 h-8" />
+                    <EquipIcon slot={claimedGear.slot} rarity={claimedGear.rarity} className="w-8 h-8" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] font-display font-black uppercase text-emerald-300">

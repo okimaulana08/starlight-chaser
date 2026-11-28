@@ -702,7 +702,19 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                         bottomLabel={EQUIPMENT_SETS[targetSetId].name.split(' ')[0]}
                         index={8}
                       >
-                        <EquipIcon slot="WEAPON" className="w-9 h-9" />
+                        <EquipIcon
+                          slot="WEAPON"
+                          rarity={
+                            tierDef.tier >= 8
+                              ? 'LEGENDARY'
+                              : tierDef.tier >= 5
+                                ? 'EPIC'
+                                : tierDef.tier >= 3
+                                  ? 'RARE'
+                                  : 'COMMON'
+                          }
+                          className="w-9 h-9"
+                        />
                       </RpgLootTile>
                     )}
 
@@ -961,7 +973,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                         className="rounded-xl bg-slate-950/85 border border-white/15 px-3 py-2 flex items-center gap-2.5"
                         style={{ borderLeft: `3px solid ${RARITY_COLORS[gear.rarity]}` }}
                       >
-                        <EquipIcon slot={gear.slot} className="w-7 h-7" />
+                        <EquipIcon slot={gear.slot} rarity={gear.rarity} className="w-7 h-7" />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-bold text-white truncate">
                             <span style={{ color: RARITY_COLORS[gear.rarity] }}>{gear.rarity}</span>{' '}

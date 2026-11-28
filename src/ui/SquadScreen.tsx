@@ -939,7 +939,11 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                           boxShadow: `inset 0 0 14px ${RARITY_COLORS[equippedItemForSlot.rarity]}33`,
                         }}
                       >
-                        <EquipIcon slot={equippedItemForSlot.slot} className="w-10 h-10" />
+                        <EquipIcon
+                          slot={equippedItemForSlot.slot}
+                          rarity={equippedItemForSlot.rarity}
+                          className="w-10 h-10"
+                        />
                       </div>
                       <div className="min-w-0">
                         <div
@@ -1096,7 +1100,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                             boxShadow: `inset 0 0 10px ${RARITY_COLORS[eq.rarity]}28`,
                           }}
                         >
-                          <EquipIcon slot={eq.slot} className="w-8 h-8" />
+                          <EquipIcon slot={eq.slot} rarity={eq.rarity} className="w-8 h-8" />
                           {wearerHero && (
                             <div
                               className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full overflow-hidden border-[1.5px] bg-slate-950 shadow-md"

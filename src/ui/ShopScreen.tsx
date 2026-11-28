@@ -277,7 +277,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
                 className="w-11 h-11 rounded-xl bg-slate-900 border-2 flex items-center justify-center"
                 style={{ borderColor: RARITY_COLORS[recentCrateGear.rarity] }}
               >
-                <EquipIcon slot={recentCrateGear.slot} className="w-8 h-8" />
+                <EquipIcon
+                  slot={recentCrateGear.slot}
+                  rarity={recentCrateGear.rarity}
+                  className="w-8 h-8"
+                />
               </div>
               <div>
                 <div className="text-[10px] font-display font-black uppercase text-amber-300">
@@ -370,7 +374,11 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
                         <GameIcon name="crystal" className="w-9 h-9" />
                       )}
                       {offer.reward.kind === 'GEAR_CRATE' && (
-                        <EquipIcon slot="WEAPON" className="w-10 h-10" />
+                        <EquipIcon
+                          slot="WEAPON"
+                          rarity={offer.reward.minRarity}
+                          className="w-10 h-10"
+                        />
                       )}
                     </div>
                   )}

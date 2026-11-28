@@ -292,7 +292,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ open, onClose }) => 
                     className="w-10 h-10 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0"
                     style={{ borderColor: RARITY_COLORS[recentGear.rarity] }}
                   >
-                    <EquipIcon slot={recentGear.slot} className="w-8 h-8" />
+                    <EquipIcon slot={recentGear.slot} rarity={recentGear.rarity} className="w-8 h-8" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] font-display font-black uppercase text-amber-300">

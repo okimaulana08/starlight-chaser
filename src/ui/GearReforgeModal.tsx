@@ -111,7 +111,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
                   className="w-10 h-10 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0"
                   style={{ borderColor: RARITY_COLORS[item.rarity] }}
                 >
-                  <EquipIcon slot={item.slot} className="w-8 h-8" />
+                  <EquipIcon slot={item.slot} rarity={item.rarity} className="w-8 h-8" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">

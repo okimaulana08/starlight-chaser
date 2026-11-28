@@ -82,6 +82,7 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
   const isUR = tier === 'UR' || transcended;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offscreenRef = useRef<HTMLCanvasElement | null>(null);
+  const sheenRef = useRef<HTMLCanvasElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const tapSpringRef = useRef({ bounce: 0, vel: 0, ringProgress: 1 });
@@ -160,6 +161,13 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
     const offCtx = off.getContext('2d');
     if (!offCtx) return;
 
+    if (!sheenRef.current) {
+      sheenRef.current = document.createElement('canvas');
+    }
+    const sheen = sheenRef.current;
+    const sheenCtx = sheen.getContext('2d');
+    if (!sheenCtx) return;
+
     const palette = isUR
       ? ['#ffffff', '#fde047', '#38e8ff', '#e879f9']
       : getFactionPalette(faction, themeColor);
@@ -173,20 +181,20 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
             ? 'spark'
             : 'mote';
 
-    const particles: LobbyParticle[] = Array.from({ length: isUR ? 48 : 30 }, (_, i) => ({
+    const particles: LobbyParticle[] = Array.from({ length: isUR ? 38 : 24 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      vx: faction === 'VERDANT' ? 0.03 + Math.random() * 0.04 : (Math.random() - 0.5) * 0.028,
-      vy: faction === 'ASHEN' ? -(0.07 + Math.random() * 0.08) : -(0.032 + Math.random() * 0.055),
-      size: (isUR ? 2.6 : 2.2) + Math.random() * (isUR ? 5.2 : 4.4),
-      alpha: (isUR ? 0.48 : 0.35) + Math.random() * 0.52,
+      vx: faction === 'VERDANT' ? 0.025 + Math.random() * 0.032 : (Math.random() - 0.5) * 0.022,
+      vy: faction === 'ASHEN' ? -(0.055 + Math.random() * 0.065) : -(0.024 + Math.random() * 0.042),
+      size: (isUR ? 2.2 : 1.8) + Math.random() * (isUR ? 3.8 : 3.2),
+      alpha: (isUR ? 0.42 : 0.32) + Math.random() * 0.42,
       phase: Math.random() * Math.PI * 2,
-      speed: 1.4 + Math.random() * 2.4,
-      layer: i % 3 === 0 ? 'front' : 'back',
+      speed: 1.15 + Math.random() * 1.85,
+      layer: i % 4 === 0 ? 'front' : 'back',
       kind: isUR && i % 3 === 1 ? 'mote' : particleKind,
       color: palette[i % palette.length],
       rot: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 2.6,
+      rotSpeed: (Math.random() - 0.5) * 1.9,
     }));
 
     let smoothPtrX = 0;
@@ -209,19 +217,44 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
         canvas.height = Math.round(nh * dpr);
         off.width = canvas.width;
         off.height = canvas.height;
+        sheen.width = canvas.width;
+        sheen.height = canvas.height;
       }
       return dpr;
     };
 
     const drawStar4 = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
       c.beginPath();
-      c.moveTo(x, y - r * 1.45);
-      c.quadraticCurveTo(x + r * 0.22, y - r * 0.22, x + r * 1.45, y);
-      c.quadraticCurveTo(x + r * 0.22, y + r * 0.22, x, y + r * 1.45);
-      c.quadraticCurveTo(x - r * 0.22, y + r * 0.22, x - r * 1.45, y);
-      c.quadraticCurveTo(x - r * 0.22, y - r * 0.22, x, y - r * 1.45);
+      c.moveTo(x, y - r * 1.35);
+      c.quadraticCurveTo(x + r * 0.14, y - r * 0.14, x + r * 1.35, y);
+      c.quadraticCurveTo(x + r * 0.14, y + r * 0.14, x, y + r * 1.35);
+      c.quadraticCurveTo(x - r * 0.14, y + r * 0.14, x - r * 1.35, y);
+      c.quadraticCurveTo(x - r * 0.14, y - r * 0.14, x, y - r * 1.35);
       c.closePath();
       c.fill();
+    };
+
+    const drawSoftStarflare = (
+      c: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      r: number,
+      color: string,
+    ) => {
+      // Pass 1: Silky radial atmospheric bloom halo (eliminates flat sticker look)
+      const haloR = r * 2.8;
+      const g = c.createRadialGradient(x, y, 0, x, y, haloR);
+      g.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      g.addColorStop(0.28, color);
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(x, y, haloR, 0, Math.PI * 2);
+      c.fill();
+
+      // Pass 2: Delicate pinpoint white-core starlight glint
+      c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      drawStar4(c, x, y, r * 0.85);
     };
 
     const drawParticleLayer = (
@@ -236,37 +269,49 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
         if (p.layer !== layer) continue;
         const px = p.x * w;
         const py = p.y * h;
-        const twinkle = 0.55 + 0.45 * Math.sin(clock * p.speed + p.phase);
+        // Smooth organic breathing twinkle (cubic sine wave — no harsh blinking)
+        const wave = 0.5 + 0.5 * Math.sin(clock * p.speed + p.phase);
+        const twinkle = 0.22 + 0.78 * wave * wave;
         const edgeFade = Math.min(1, Math.min(p.y * 4, (1 - p.y) * 5));
-        const a = p.alpha * twinkle * Math.max(0, edgeFade);
+        const frontDamp = layer === 'front' ? 0.68 : 1.0;
+        const a = p.alpha * twinkle * Math.max(0, edgeFade) * frontDamp;
         if (a <= 0.02) continue;
 
         c.globalAlpha = a;
-        c.fillStyle = p.color;
 
         if (p.kind === 'spark') {
-          drawStar4(c, px, py, p.size * 0.9);
+          drawSoftStarflare(c, px, py, p.size * 0.8, p.color);
         } else if (p.kind === 'petal') {
           c.save();
           c.translate(px, py);
           c.rotate(p.rot);
+          const pg = c.createRadialGradient(0, 0, 0, 0, 0, p.size * 1.6);
+          pg.addColorStop(0, '#ffffff');
+          pg.addColorStop(0.45, p.color);
+          pg.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = pg;
           c.beginPath();
-          c.ellipse(0, 0, p.size * 1.35, p.size * 0.52, 0, 0, Math.PI * 2);
+          c.ellipse(0, 0, p.size * 1.45, p.size * 0.58, 0, 0, Math.PI * 2);
           c.fill();
           c.restore();
         } else if (p.kind === 'ember') {
+          const eg = c.createRadialGradient(px, py, 0, px, py, p.size * 2.0);
+          eg.addColorStop(0, '#fffbeb');
+          eg.addColorStop(0.35, p.color);
+          eg.addColorStop(1, 'rgba(255,120,0,0)');
+          c.fillStyle = eg;
           c.beginPath();
-          c.ellipse(px, py, p.size * 0.55, p.size * 1.35, Math.sin(clock + p.phase) * 0.25, 0, Math.PI * 2);
+          c.arc(px, py, p.size * 2.0, 0, Math.PI * 2);
           c.fill();
         } else {
           // SOLARIS radiant soft mote
-          const g = c.createRadialGradient(px, py, 0, px, py, p.size * 2.1);
+          const g = c.createRadialGradient(px, py, 0, px, py, p.size * 2.2);
           g.addColorStop(0, '#ffffff');
-          g.addColorStop(0.35, p.color);
+          g.addColorStop(0.32, p.color);
           g.addColorStop(1, 'rgba(255,255,255,0)');
           c.fillStyle = g;
           c.beginPath();
-          c.arc(px, py, p.size * 2.1, 0, Math.PI * 2);
+          c.arc(px, py, p.size * 2.2, 0, Math.PI * 2);
           c.fill();
         }
       }
@@ -480,28 +525,54 @@ export const Live2DLobbyStage: React.FC<Live2DLobbyStageProps> = ({
           );
         }
 
-        // 4. Periodic Diagonal Specular Armor/Blade Light Sheen masked cleanly to Hero Alpha!
-        const glintCycle = (clock * 0.24) % 1;
-        if (glintCycle < 0.28) {
-          const gp = glintCycle / 0.28;
-          const gx = baseX - drawW * 0.35 + gp * (drawW * 1.7);
-          offCtx.save();
-          offCtx.globalCompositeOperation = 'source-atop';
-          const grad = offCtx.createLinearGradient(gx - 55, baseY, gx + 55, baseY + drawH * 0.75);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(0.5, 'rgba(255,253,235,0.22)');
-          grad.addColorStop(1, 'rgba(255,255,255,0)');
-          offCtx.fillStyle = grad;
-          offCtx.fillRect(0, 0, w, h);
-          offCtx.restore();
-        }
-
         // Composite Live2D hero with rich anime rim drop-shadow onto main canvas
         ctx.save();
         ctx.shadowColor = `${themeColor}55`;
         ctx.shadowBlur = 22;
         ctx.drawImage(off, 0, 0, w, h);
         ctx.restore();
+
+        // 4. Silky Optical Rim-Light & Specular Sheen Sweep (separate alpha-masked 'screen' pass — zero chalky gray washout!)
+        const glintCycle = (clock * 0.16) % 1;
+        if (glintCycle < 0.44) {
+          const rawGp = glintCycle / 0.44;
+          // Cubic smoothstep travel + sine-squared fade envelope (0 -> silky peak -> 0, zero sudden pop!)
+          const smoothGp = rawGp * rawGp * (3 - 2 * rawGp);
+          const env = Math.pow(Math.sin(rawGp * Math.PI), 1.8);
+          const peakAlpha = (isUR ? 0.22 : 0.16) * env;
+
+          if (peakAlpha > 0.004) {
+            const bandHalfW = Math.max(90, drawW * 0.34);
+            const gx = baseX - bandHalfW + smoothGp * (drawW + bandHalfW * 2);
+
+            sheenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sheenCtx.clearRect(0, 0, w, h);
+            // Copy exact deformed hero silhouette alpha
+            sheenCtx.globalCompositeOperation = 'source-over';
+            sheenCtx.drawImage(off, 0, 0, w, h);
+            // Mask wide 5-stop feathered diagonal light band strictly to hero alpha
+            sheenCtx.globalCompositeOperation = 'source-in';
+            const grad = sheenCtx.createLinearGradient(
+              gx - bandHalfW,
+              baseY,
+              gx + bandHalfW,
+              baseY + drawH * 0.55,
+            );
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+            grad.addColorStop(0.26, `rgba(255, 250, 236, ${(peakAlpha * 0.32).toFixed(4)})`);
+            grad.addColorStop(0.5, `rgba(255, 254, 248, ${peakAlpha.toFixed(4)})`);
+            grad.addColorStop(0.74, `rgba(255, 250, 236, ${(peakAlpha * 0.32).toFixed(4)})`);
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            sheenCtx.fillStyle = grad;
+            sheenCtx.fillRect(0, 0, w, h);
+
+            // Softly blend onto hero with optical 'screen' mode (preserves deep blacks, gives silky sheen!)
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.drawImage(sheen, 0, 0, w, h);
+            ctx.restore();
+          }
+        }
       }
 
       // 5. Front Faction Elemental Sparks + Tap Burst Motes
