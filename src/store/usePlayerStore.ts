@@ -23,8 +23,11 @@ import {
 } from '../data/labyrinth';
 import {
   DAILY_RAID_ATTEMPTS,
+  RAID_MEDAL_SHOP_OFFERS,
+  WEEKLY_RAID_LADDER_REWARDS,
   WEEKLY_RAID_MILESTONES,
 } from '../data/worldBoss';
+import { HERO_TRIAL_FIRST_CLEAR_CRYSTALS } from '../data/heroTrial';
 import {
   MAX_CONSTELLATION_LEVEL,
   getConstellationNodeCost,
@@ -69,6 +72,7 @@ import {
 } from '../systems/ForgeSystem';
 import { executeGachaPulls, isURBanner } from '../systems/GachaSystem';
 import type {
+  AutoSalvageRarity,
   BannerDef,
   CampaignDifficulty,
   CombatLootSummary,
@@ -81,7 +85,9 @@ import type {
   EquipmentSlot,
   EquipmentSubStat,
   Faction,
+  GachaHistoryEntry,
   GachaPullResult,
+  GearLoadoutPreset,
   HeroBattleExpResult,
   OwnedHeroState,
   PartyPreset,
@@ -241,6 +247,14 @@ export function buildDefaultSaveState(): PlayerSaveState {
     raidAttemptsUsedToday: 0,
     raidAttemptsResetDay: getTodayKey(),
     claimedRaidMilestones: [],
+    raidMedals: 0,
+    raidShopWeekKey: getCurrentWeekKey(),
+    raidShopPurchases: {},
+    claimedRaidLadderRanks: [],
+    gearLoadouts: [],
+    gachaHistory: [],
+    clearedHeroTrials: [],
+    autoSalvageDungeonMaxRarity: 'NONE',
     labyrinthWeekKey: getCurrentWeekKey(),
     labyrinthRun: null,
     labyrinthWeeklyClears: 0,
@@ -294,6 +308,10 @@ interface PlayerStore extends PlayerSaveState {
   equipRelic: (heroId: string, relicId: string | null) => void;
   equipGear: (heroId: string, slot: EquipmentSlot, uid: string | null) => void;
   toggleGearLock: (uid: string) => void;
+  saveGearLoadout: (name: string, heroId: string) => { ok: boolean; message: string };
+  applyGearLoadout: (loadoutId: string, heroId: string) => { ok: boolean; message: string };
+  deleteGearLoadout: (loadoutId: string) => void;
+  setAutoSalvageDungeonMaxRarity: (rarity: AutoSalvageRarity) => void;
   autoEquipBestGear: (heroId: string) => {
     ok: boolean;
     changedSlots: number;
@@ -333,6 +351,7 @@ interface PlayerStore extends PlayerSaveState {
   ) => { ok: boolean; error?: string; results: GachaPullResult[] };
   sparkExchange: (kind: 'HERO' | 'RELIC' | 'PET', id: string) => boolean;
   claimCodexMilestone: (threshold: number) => boolean;
+  claimAllCodexMilestones: () => { ok: boolean; count: number; totalCrystals: number; message: string };
   claimRegionChest: (
     regionId: string,
     difficulty?: CampaignDifficulty,
@@ -380,6 +399,9 @@ interface PlayerStore extends PlayerSaveState {
   };
   getRaidAttemptsLeft: () => { left: number; max: number };
   claimRaidMilestone: (score: number) => { ok: boolean; message: string };
+  claimAllRaidMilestones: () => { ok: boolean; count: number; message: string };
+  buyRaidShopItem: (offerId: string) => { ok: boolean; message: string; droppedGear?: EquipmentInstance };
+  claimRaidLadderReward: (rankCap: number) => { ok: boolean; message: string };
   startOrResetLabyrinthRun: (squadPower: number) => void;
   resolveLabyrinthNonCombatNode: (
     nodeId: string,
@@ -387,6 +409,7 @@ interface PlayerStore extends PlayerSaveState {
   ) => { ok: boolean; message: string };
   pickLabyrinthBlessing: (blessingId: string) => { ok: boolean; message: string };
   claimLabyrinthMilestone: (clears: number) => { ok: boolean; message: string };
+  claimAllLabyrinthMilestones: () => { ok: boolean; count: number; message: string };
   getEndgameNotificationCount: () => number;
   resetSave: () => void;
 }
@@ -1459,6 +1482,101 @@ export const usePlayerStore = create<PlayerStore>()(
         });
       },
 
+      saveGearLoadout: (name, heroId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        if (!hero) return { ok: false, message: 'Hero not found.' };
+        const trimmed = name.trim().slice(0, 22);
+        if (!trimmed) return { ok: false, message: 'Enter a loadout name first.' };
+        const slots: Partial<Record<EquipmentSlot, string>> = {};
+        let equippedCount = 0;
+        (['WEAPON', 'ARMOR', 'ACCESSORY', 'EMBLEM'] as EquipmentSlot[]).forEach((slot) => {
+          const uid = hero.equippedGear[slot];
+          if (uid) {
+            slots[slot] = uid;
+            equippedCount += 1;
+          }
+        });
+        if (equippedCount === 0) {
+          return { ok: false, message: 'Equip at least 1 gear piece before saving a loadout.' };
+        }
+        const existing = state.gearLoadouts ?? [];
+        const sameNameIdx = existing.findIndex(
+          (l) => l.name.toLowerCase() === trimmed.toLowerCase(),
+        );
+        if (sameNameIdx === -1 && existing.length >= 6) {
+          return { ok: false, message: 'Maximum 6 Gear Loadouts reached. Delete or overwrite one.' };
+        }
+        const nextLoadout: GearLoadoutPreset = {
+          id: sameNameIdx >= 0 ? existing[sameNameIdx].id : `loadout_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          name: trimmed,
+          slots,
+          createdAt: Date.now(),
+        };
+        const nextList =
+          sameNameIdx >= 0
+            ? existing.map((l, i) => (i === sameNameIdx ? nextLoadout : l))
+            : [nextLoadout, ...existing];
+        set({ gearLoadouts: nextList });
+        return {
+          ok: true,
+          message:
+            sameNameIdx >= 0
+              ? `Updated loadout "${trimmed}" (${equippedCount} pieces)!`
+              : `Saved loadout "${trimmed}" (${equippedCount} pieces)!`,
+        };
+      },
+
+      applyGearLoadout: (loadoutId, heroId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        if (!hero) return { ok: false, message: 'Hero not found.' };
+        const loadout = (state.gearLoadouts ?? []).find((l) => l.id === loadoutId);
+        if (!loadout) return { ok: false, message: 'Loadout not found.' };
+
+        const invById = new Map(state.equipmentInventory.map((item) => [item.uid, item]));
+        const slots: EquipmentSlot[] = ['WEAPON', 'ARMOR', 'ACCESSORY', 'EMBLEM'];
+        let appliedCount = 0;
+        let missingCount = 0;
+
+        for (const slot of slots) {
+          const targetUid = loadout.slots[slot] ?? null;
+          if (!targetUid) continue;
+          const item = invById.get(targetUid);
+          if (!item || item.slot !== slot) {
+            missingCount += 1;
+            continue;
+          }
+          get().equipGear(heroId, slot, targetUid);
+          appliedCount += 1;
+        }
+
+        if (appliedCount === 0) {
+          return {
+            ok: false,
+            message: 'None of the gear pieces in this loadout remain in your inventory.',
+          };
+        }
+        return {
+          ok: true,
+          message:
+            missingCount > 0
+              ? `Equipped "${loadout.name}" (${appliedCount} pieces; ${missingCount} salvaged/missing).`
+              : `Equipped loadout "${loadout.name}" (${appliedCount} pieces)!`,
+        };
+      },
+
+      deleteGearLoadout: (loadoutId) => {
+        const state = get();
+        set({
+          gearLoadouts: (state.gearLoadouts ?? []).filter((l) => l.id !== loadoutId),
+        });
+      },
+
+      setAutoSalvageDungeonMaxRarity: (rarity) => {
+        set({ autoSalvageDungeonMaxRarity: rarity });
+      },
+
       autoEquipBestGear: (heroId) => {
         const state = get();
         const def = HERO_MAP[heroId];
@@ -2035,6 +2153,24 @@ export const usePlayerStore = create<PlayerStore>()(
               ) as [PartyPreset, PartyPreset, PartyPreset])
             : state.partyPresets;
 
+        const nowTs = Date.now();
+        const newHistoryEntries: GachaHistoryEntry[] = out.results
+          .map((res, idx) => ({
+            id: `pull_${nowTs}_${idx}_${Math.floor(Math.random() * 10000)}`,
+            timestamp: nowTs + idx,
+            bannerId: banner.id,
+            bannerName: banner.name,
+            kind: res.kind,
+            itemId: res.id,
+            itemName: res.name,
+            tier: res.tier,
+            isNew: res.isNew,
+            isFeatured: res.isFeatured,
+            pityAfter: out.nextPityCounter,
+          }))
+          .reverse();
+        const nextGachaHistory = [...newHistoryEntries, ...(state.gachaHistory ?? [])].slice(0, 50);
+
         set({
           starlightCrystals: state.starlightCrystals - cost,
           starlightTokens: state.starlightTokens + count,
@@ -2061,6 +2197,7 @@ export const usePlayerStore = create<PlayerStore>()(
           ownedRelics: nextRelics,
           relicRanks: nextRelicRanks,
           unlockedCodexIds: nextCodex,
+          gachaHistory: nextGachaHistory,
           ...bumpDailyProgress(state, { daily_summon_or_supply: 1 }),
           ...bumpWeeklyProgress(state, { weekly_summon_dispatch: 1 }),
         });
@@ -2151,6 +2288,31 @@ export const usePlayerStore = create<PlayerStore>()(
         return true;
       },
 
+      claimAllCodexMilestones: () => {
+        const state = get();
+        const unlocked = state.unlockedCodexIds.length;
+        const ready = CODEX_MILESTONES.filter(
+          (m) => unlocked >= m.threshold && !state.claimedCodexMilestones.includes(m.threshold),
+        );
+        if (ready.length === 0) {
+          return { ok: false, count: 0, totalCrystals: 0, message: 'No Codex milestones ready to claim.' };
+        }
+        const totalCrystals = ready.reduce((sum, m) => sum + m.crystals, 0);
+        set({
+          starlightCrystals: state.starlightCrystals + totalCrystals,
+          claimedCodexMilestones: [
+            ...state.claimedCodexMilestones,
+            ...ready.map((m) => m.threshold),
+          ],
+        });
+        return {
+          ok: true,
+          count: ready.length,
+          totalCrystals,
+          message: `Claimed ${ready.length} Codex Milestone${ready.length > 1 ? 's' : ''} (+${totalCrystals.toLocaleString()} Crystals)!`,
+        };
+      },
+
       claimRegionChest: (regionId, difficulty = 'NORMAL') => {
         const state = get();
         const reward = getRegionChestReward(regionId, difficulty);
@@ -2218,6 +2380,20 @@ export const usePlayerStore = create<PlayerStore>()(
       applyCombatRewards: (summary) => {
         if (!summary.victory || summary.isSandbox) return;
         const state = get();
+
+        // Hero Trial Stage: zero save mutation except one-time First Trial Clear (+50 Crystals)!
+        if (summary.isTrial && summary.trialHeroId) {
+          const clearedTrials = state.clearedHeroTrials ?? [];
+          if (!clearedTrials.includes(summary.trialHeroId)) {
+            const rewardCrystals = summary.crystalsEarned || HERO_TRIAL_FIRST_CLEAR_CRYSTALS;
+            set({
+              starlightCrystals: state.starlightCrystals + rewardCrystals,
+              clearedHeroTrials: [...clearedTrials, summary.trialHeroId],
+            });
+          }
+          return;
+        }
+
         const cleared =
           summary.isDungeon || summary.isSpire || summary.isWorldBoss || summary.isLabyrinth
             ? state.clearedStages
@@ -2364,18 +2540,56 @@ export const usePlayerStore = create<PlayerStore>()(
           }
         }
 
+        // Optional Auto-Salvage for low-rarity Dungeon equipment drops
+        const autoSalvagePref = state.autoSalvageDungeonMaxRarity ?? 'NONE';
+        let keptEquipment = summary.droppedEquipment;
+        let autoSalvagedCount = 0;
+        let autoSalvagedGold = 0;
+        let autoSalvagedStones = 0;
+        let autoSalvagedIngots = 0;
+        let autoSalvagedAnvils = 0;
+
+        if (summary.isDungeon && autoSalvagePref !== 'NONE' && summary.droppedEquipment.length > 0) {
+          const nextKept: EquipmentInstance[] = [];
+          for (const eq of summary.droppedEquipment) {
+            const shouldSalvage =
+              eq.rarity === 'COMMON' || (autoSalvagePref === 'RARE' && eq.rarity === 'RARE');
+            if (shouldSalvage) {
+              const y = getSalvageYield(eq);
+              autoSalvagedCount += 1;
+              autoSalvagedGold += y.gold;
+              autoSalvagedStones += y.forgeStones;
+              autoSalvagedIngots += y.starIronIngots;
+              autoSalvagedAnvils += y.astralAnvilCores;
+            } else {
+              nextKept.push(eq);
+            }
+          }
+          keptEquipment = nextKept;
+          if (autoSalvagedCount > 0) {
+            summary.droppedEquipment = keptEquipment;
+            summary.autoSalvagedCount = (summary.autoSalvagedCount ?? 0) + autoSalvagedCount;
+            summary.autoSalvagedGold = (summary.autoSalvagedGold ?? 0) + autoSalvagedGold;
+            summary.autoSalvagedStones = (summary.autoSalvagedStones ?? 0) + autoSalvagedStones;
+          }
+        }
+
+        const nextRaidMedals =
+          (state.raidMedals ?? 0) + (summary.isWorldBoss ? (summary.raidMedalsEarned ?? 0) : 0);
+
         set({
-          gold: state.gold + summary.goldEarned,
+          gold: state.gold + summary.goldEarned + autoSalvagedGold,
           starlightCrystals: state.starlightCrystals + summary.crystalsEarned,
           expPotions: state.expPotions + summary.expPotionsEarned,
-          forgeStones: state.forgeStones + summary.forgeStonesEarned,
-          starIronIngots: state.starIronIngots + summary.starIronIngotsEarned,
-          astralAnvilCores: state.astralAnvilCores + summary.astralAnvilCoresEarned,
+          forgeStones: state.forgeStones + summary.forgeStonesEarned + autoSalvagedStones,
+          starIronIngots: state.starIronIngots + summary.starIronIngotsEarned + autoSalvagedIngots,
+          astralAnvilCores:
+            state.astralAnvilCores + summary.astralAnvilCoresEarned + autoSalvagedAnvils,
           starCores: state.starCores + summary.starCoresEarned,
           relicFragments: nextFragments,
           factionEssences: nextEssences,
           bondGifts: state.bondGifts + summary.bondGiftsEarned,
-          equipmentInventory: [...summary.droppedEquipment, ...state.equipmentInventory],
+          equipmentInventory: [...keptEquipment, ...state.equipmentInventory],
           roster: nextRoster,
           ownedRelics: nextRelics,
           relicRanks: nextRelicRanks,
@@ -2392,6 +2606,7 @@ export const usePlayerStore = create<PlayerStore>()(
           raidAttemptsUsedToday: nextRaidAttemptsUsed,
           raidAttemptsResetDay: nextRaidAttemptsResetDay,
           claimedRaidMilestones: nextClaimedRaidMs,
+          raidMedals: nextRaidMedals,
           labyrinthWeekKey: nextLabWeekKey,
           labyrinthRun: nextLabRun,
           labyrinthWeeklyClears: nextLabWeeklyClears,
@@ -2759,12 +2974,121 @@ export const usePlayerStore = create<PlayerStore>()(
           };
         }
         const rewardPatch = applyCommissionReward(st, def.reward);
+        const bonusMedals = 35;
         set({
           ...rewardPatch,
+          raidMedals: (st.raidMedals ?? 0) + bonusMedals,
           raidWeekKey: weekKey,
           claimedRaidMilestones: [...claimed, score],
         });
-        return { ok: true, message: `Claimed ${def.rankLabel} Raid Milestone Reward!` };
+        return {
+          ok: true,
+          message: `Claimed ${def.rankLabel} Raid Milestone (+${bonusMedals} Raid Medals)!`,
+        };
+      },
+
+      claimAllRaidMilestones: () => {
+        let count = 0;
+        const weekKey = getCurrentWeekKey();
+        for (const ms of WEEKLY_RAID_MILESTONES) {
+          const st = get();
+          const sameWeek = st.raidWeekKey === weekKey;
+          const best = sameWeek ? (st.raidWeeklyBestScore ?? 0) : 0;
+          const claimed = sameWeek ? (st.claimedRaidMilestones ?? []) : [];
+          if (best >= ms.score && !claimed.includes(ms.score)) {
+            if (get().claimRaidMilestone(ms.score).ok) count += 1;
+          }
+        }
+        for (const lr of WEEKLY_RAID_LADDER_REWARDS) {
+          const st = get();
+          const sameWeek = st.raidWeekKey === weekKey;
+          const best = sameWeek ? (st.raidWeeklyBestScore ?? 0) : 0;
+          const claimedRanks = sameWeek ? (st.claimedRaidLadderRanks ?? []) : [];
+          if (best >= lr.minScore && !claimedRanks.includes(lr.rankCap)) {
+            if (get().claimRaidLadderReward(lr.rankCap).ok) count += 1;
+          }
+        }
+        if (count === 0) return { ok: false, count: 0, message: 'No Raid milestones ready to claim.' };
+        return {
+          ok: true,
+          count,
+          message: `Claimed ${count} Weekly Raid reward${count > 1 ? 's' : ''}!`,
+        };
+      },
+
+      buyRaidShopItem: (offerId) => {
+        const st = get();
+        const weekKey = getCurrentWeekKey();
+        const offer = RAID_MEDAL_SHOP_OFFERS.find((o) => o.id === offerId);
+        if (!offer) return { ok: false, message: 'Raid Shop offer not found.' };
+        const sameWeek = st.raidShopWeekKey === weekKey;
+        const purchases = sameWeek ? { ...(st.raidShopPurchases ?? {}) } : {};
+        const bought = purchases[offerId] ?? 0;
+        if (offer.weeklyLimit > 0 && bought >= offer.weeklyLimit) {
+          return { ok: false, message: 'Weekly stock depleted! Resets Monday.' };
+        }
+        const medals = st.raidMedals ?? 0;
+        if (medals < offer.medalCost) {
+          return {
+            ok: false,
+            message: `Need ${offer.medalCost} Raid Medals (Have ${medals}). Challenge World Bosses to earn more!`,
+          };
+        }
+
+        const patch: Partial<PlayerSaveState> = {
+          raidMedals: medals - offer.medalCost,
+          raidShopWeekKey: weekKey,
+          raidShopPurchases: { ...purchases, [offerId]: bought + 1 },
+        };
+
+        let msg = `Exchanged ${offer.name}!`;
+        let droppedGear: EquipmentInstance | undefined;
+
+        if (offer.reward.kind === 'GEAR_CRATE') {
+          const gear = generateEquipment({ rarity: offer.reward.rarity });
+          droppedGear = gear;
+          patch.equipmentInventory = [gear, ...st.equipmentInventory];
+          msg = `Forged ${gear.rarity} ${gear.name}!`;
+        } else if (offer.reward.kind === 'STAR_DUST') {
+          patch.starDust = st.starDust + offer.reward.amount;
+        } else if (offer.reward.kind === 'MATERIAL') {
+          const { material, amount } = offer.reward;
+          if (material === 'astralAnvilCores') patch.astralAnvilCores = st.astralAnvilCores + amount;
+          else if (material === 'starCores') patch.starCores = st.starCores + amount;
+          else if (material === 'dungeonTickets') patch.dungeonTickets = (st.dungeonTickets ?? 0) + amount;
+          else if (material === 'relicFragments') patch.relicFragments = st.relicFragments + amount;
+          else if (material === 'bondGifts') patch.bondGifts = st.bondGifts + amount;
+        }
+
+        set(patch);
+        return { ok: true, message: msg, droppedGear };
+      },
+
+      claimRaidLadderReward: (rankCap) => {
+        const st = get();
+        const weekKey = getCurrentWeekKey();
+        const sameWeek = st.raidWeekKey === weekKey;
+        const best = sameWeek ? (st.raidWeeklyBestScore ?? 0) : 0;
+        const claimed = sameWeek ? (st.claimedRaidLadderRanks ?? []) : [];
+        const def = WEEKLY_RAID_LADDER_REWARDS.find((r) => r.rankCap === rankCap);
+        if (!def) return { ok: false, message: 'Ladder tier reward not found.' };
+        if (claimed.includes(rankCap)) return { ok: false, message: 'Ladder reward already claimed this week!' };
+        if (best < def.minScore) {
+          return {
+            ok: false,
+            message: `Score ${def.minScore.toLocaleString()}+ PTS to reach ${def.label}.`,
+          };
+        }
+        set({
+          raidWeekKey: weekKey,
+          raidMedals: (st.raidMedals ?? 0) + def.medals,
+          starlightCrystals: st.starlightCrystals + def.crystals,
+          claimedRaidLadderRanks: [...claimed, rankCap],
+        });
+        return {
+          ok: true,
+          message: `Claimed ${def.label} Ladder Bonus: +${def.medals} Raid Medals & +${def.crystals} Crystals!`,
+        };
       },
 
       startOrResetLabyrinthRun: (squadPower) => {
@@ -2919,6 +3243,26 @@ export const usePlayerStore = create<PlayerStore>()(
         return { ok: true, message: `Claimed Labyrinth Milestone: ${def.label}!` };
       },
 
+      claimAllLabyrinthMilestones: () => {
+        let count = 0;
+        const weekKey = getCurrentWeekKey();
+        for (const ms of WEEKLY_LABYRINTH_MILESTONES) {
+          const st = get();
+          const sameWeek = st.labyrinthWeekKey === weekKey;
+          const clears = sameWeek ? (st.labyrinthWeeklyClears ?? 0) : 0;
+          const claimed = sameWeek ? (st.claimedLabyrinthMilestones ?? []) : [];
+          if (clears >= ms.clears && !claimed.includes(ms.clears)) {
+            if (get().claimLabyrinthMilestone(ms.clears).ok) count += 1;
+          }
+        }
+        if (count === 0) return { ok: false, count: 0, message: 'No Labyrinth milestones ready to claim.' };
+        return {
+          ok: true,
+          count,
+          message: `Claimed ${count} Labyrinth reward${count > 1 ? 's' : ''}!`,
+        };
+      },
+
       getEndgameNotificationCount: () => {
         const st = get();
         const weekKey = getCurrentWeekKey();
@@ -2928,6 +3272,10 @@ export const usePlayerStore = create<PlayerStore>()(
           const claimed = st.claimedRaidMilestones ?? [];
           for (const m of WEEKLY_RAID_MILESTONES) {
             if (best >= m.score && !claimed.includes(m.score)) total += 1;
+          }
+          const claimedLadder = st.claimedRaidLadderRanks ?? [];
+          for (const lr of WEEKLY_RAID_LADDER_REWARDS) {
+            if (best >= lr.minScore && !claimedLadder.includes(lr.rankCap)) total += 1;
           }
         }
         if (st.labyrinthWeekKey === weekKey) {

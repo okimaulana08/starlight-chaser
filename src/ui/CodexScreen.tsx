@@ -80,11 +80,18 @@ function getCreatedTime(createdAt?: string): number {
 }
 
 export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
-  const { roster, unlockedCodexIds, claimedCodexMilestones, claimCodexMilestone } = usePlayerStore();
+  const {
+    roster,
+    unlockedCodexIds,
+    claimedCodexMilestones,
+    claimCodexMilestone,
+    claimAllCodexMilestones,
+  } = usePlayerStore();
   const [tab, setTab] = useState<'HEROES' | 'PETS' | 'RELICS' | 'BESTIARY' | 'WORLD'>('HEROES');
   const [inspect, setInspect] = useState<InspectItem | null>(null);
   const [previewUltVideo, setPreviewUltVideo] = useState(false);
   const [previewTranscended, setPreviewTranscended] = useState(false);
+  const [claimToast, setClaimToast] = useState<string | null>(null);
 
   const groupedHeroes = useMemo(
     () =>
@@ -109,10 +116,19 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
   const totalEntries = HEROES.length + PETS.length + RELICS.length + ENEMIES.length;
   const unlockedCount = unlockedCodexIds.length;
   const globalStatPct = Math.floor(unlockedCount / 5);
+  const readyCodexMilestones = CODEX_MILESTONES.filter(
+    (m) => unlockedCount >= m.threshold && !claimedCodexMilestones.includes(m.threshold),
+  );
+  const readyCodexCrystals = readyCodexMilestones.reduce((sum, m) => sum + m.crystals, 0);
 
   return (
     <div className="relative w-full h-full flex flex-col overflow-hidden select-none">
       <StarlightBackdrop variant="CODEX" accentColor="#c084fc" />
+      {claimToast && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-950/95 border border-amber-400/75 text-amber-200 text-xs font-bold shadow-2xl">
+          {claimToast}
+        </div>
+      )}
 
       {/* FLOATING TOP ARCHIVE BAR */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-2">
@@ -150,8 +166,28 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
         </div>
       </div>
 
-      {/* Milestone Rewards Strip */}
+      {/* Milestone Rewards Strip + Quick Claim All */}
       <div className="relative z-20 px-3 sm:px-5 py-1.5 flex items-center gap-2 overflow-x-auto">
+        {readyCodexMilestones.length > 0 && (
+          <RpgButton
+            variant="gold"
+            size="xs"
+            onClick={() => {
+              const res = claimAllCodexMilestones();
+              if (res.ok) {
+                audioManager.playSfx('ssr_reveal');
+                setClaimToast(res.message);
+                window.setTimeout(() => setClaimToast(null), 3000);
+              }
+            }}
+            className="shrink-0 font-display font-black uppercase tracking-wider shadow-[0_0_18px_rgba(245,200,76,0.45)]"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>
+              Claim All ({readyCodexMilestones.length}) +{readyCodexCrystals.toLocaleString()}
+            </span>
+          </RpgButton>
+        )}
         {CODEX_MILESTONES.map((m) => {
           const reached = unlockedCount >= m.threshold;
           const claimed = claimedCodexMilestones.includes(m.threshold);

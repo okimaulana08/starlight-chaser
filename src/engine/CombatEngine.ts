@@ -6,13 +6,18 @@ import { ENEMY_MAP } from '../data/enemies';
 import { generateEquipment } from '../data/equipment';
 import { FACTIONS } from '../data/factions';
 import { HERO_MAP, resolveHeroVisuals } from '../data/heroes';
+import { HERO_TRIAL_FIRST_CLEAR_CRYSTALS, buildHeroTrialSquad } from '../data/heroTrial';
 import {
   computeLabyrinthBlessingMods,
   type AggregatedBlessingMods,
 } from '../data/labyrinth';
 import { PET_MAP, computePetAura } from '../data/pets';
 import { CAMPAIGN_DIFFICULTY_MAP } from '../data/stages';
-import { getRaidRankForScore } from '../data/worldBoss';
+import {
+  computeRaidRunMedals,
+  getRaidRankForScore,
+  parseWorldBossStageId,
+} from '../data/worldBoss';
 import {
   getExpToNextLevel,
   getHeroLevelCap,
@@ -24,6 +29,7 @@ import { useSettingsStore } from '../store/useSettingsStore';
 import type {
   BossCombatSnapshot,
   CombatLootSummary,
+  CombatStatusBadge,
   DroppedRelicSummary,
   EquipmentInstance,
   EquipmentRarity,
@@ -436,31 +442,38 @@ export class CombatEngine {
   private spawnSquad(): void {
     const player = usePlayerStore.getState();
     const stageDef = resolveAnyStageDef(this.stageId);
+    const trialBundle =
+      stageDef.isTrial && stageDef.trialHeroId
+        ? buildHeroTrialSquad(stageDef.trialHeroId)
+        : null;
     this.labyrinthMods = stageDef.isLabyrinth
       ? computeLabyrinthBlessingMods(player.labyrinthRun?.activeBlessingIds ?? [])
       : null;
     const labHpMap = stageDef.isLabyrinth ? (player.labyrinthRun?.heroHpRatios ?? {}) : null;
-    const squadIds = player.squadIds;
+    const squadIds = trialBundle ? trialBundle.squadIds : player.squadIds;
+    const activeRoster = trialBundle ? trialBundle.trialRoster : player.roster;
+    const activeEquipInv = trialBundle ? trialBundle.trialEquipment : player.equipmentInventory;
+    const activeRelicRanks = trialBundle ? trialBundle.trialRelicRanks : player.relicRanks;
     const activeOwnedPet =
-      player.activePetId && player.ownedPets?.[player.activePetId]
+      !trialBundle && player.activePetId && player.ownedPets?.[player.activePetId]
         ? player.ownedPets[player.activePetId]
         : null;
     let totalStartingGauge = this.labyrinthMods?.startingUltGauge ?? 0;
 
     squadIds.forEach((heroId, idx) => {
       const def = HERO_MAP[heroId];
-      const owned = player.roster[heroId];
+      const owned = activeRoster[heroId];
       if (!def || !owned) return;
 
       const visuals = resolveHeroVisuals(def, owned);
       const baseStats = computeHeroStats(
         def,
         owned,
-        player.equipmentInventory,
+        activeEquipInv,
         squadIds,
-        player.unlockedCodexIds.length,
-        player.relicRanks,
-        { roster: player.roster, activePet: activeOwnedPet },
+        trialBundle ? 20 : player.unlockedCodexIds.length,
+        activeRelicRanks,
+        { roster: activeRoster, activePet: activeOwnedPet },
       );
       const lm = this.labyrinthMods;
       const stats = lm
@@ -719,12 +732,20 @@ export class CombatEngine {
       }
     });
 
-    // Spawn Equipped Companion Pet hovering beside the Squad!
-    this.spawnActivePet();
+    // Spawn Equipped Companion Pet hovering beside the Squad (skipped on pure Hero Trial showcases)!
+    if (!trialBundle) {
+      this.spawnActivePet();
+    }
 
     // Start every expedition with 8/90 Chaser Resonance + Relic startingGauge + Spire Starlight Surge (+24)!
+    // On Hero Trial stages, start with instant Ultimate Ready (52/90 Gauge & 8 SP) so players can fire the Cut-In immediately!
     const spireStartGauge = stageDef.spireModifier?.id === 'STARLIGHT_SURGE' ? 24 : 0;
-    this.ctx.ultGauge = Math.min(this.ctx.maxUltGauge, 8 + totalStartingGauge + spireStartGauge);
+    if (trialBundle) {
+      this.ctx.sp = 8;
+      this.ctx.ultGauge = Math.min(this.ctx.maxUltGauge, 52 + totalStartingGauge);
+    } else {
+      this.ctx.ultGauge = Math.min(this.ctx.maxUltGauge, 8 + totalStartingGauge + spireStartGauge);
+    }
 
     // 4-Faction Harmony Synergy Bonus: +1.0 Starting Squad SP!
     if (isFourFactionHarmony(squadIds)) {
@@ -3483,14 +3504,17 @@ export class CombatEngine {
     this.ultDirector.forceClear(this.ctx);
 
     const player = usePlayerStore.getState();
-    player.recordDefeatedEnemies(Array.from(this.ctx.defeatedEnemyIds));
-
     const stage = resolveAnyStageDef(this.stageId);
+    if (!stage.isTrial && !stage.isSandbox) {
+      player.recordDefeatedEnemies(Array.from(this.ctx.defeatedEnemyIds));
+    }
     const isFirstClear =
       victory &&
-      (stage.isSpire
-        ? (stage.spireFloor ?? 0) > (player.spireHighestFloor ?? 0)
-        : !stage.isDungeon && !player.clearedStages.includes(stage.id));
+      (stage.isTrial
+        ? Boolean(stage.trialHeroId && !(player.clearedHeroTrials ?? []).includes(stage.trialHeroId))
+        : stage.isSpire
+          ? (stage.spireFloor ?? 0) > (player.spireHighestFloor ?? 0)
+          : !stage.isDungeon && !player.clearedStages.includes(stage.id));
     const aliveHeroCount = this.ctx.heroes.filter((h) => h.alive).length;
     const starsEarned = !victory ? 0 : aliveHeroCount >= 4 ? 3 : aliveHeroCount >= 3 ? 2 : 1;
     const randBetween = ([a, b]: [number, number]) =>
@@ -3668,6 +3692,11 @@ export class CombatEngine {
       stage.isWorldBoss && raidDamageScore !== undefined
         ? getRaidRankForScore(raidDamageScore).label
         : undefined;
+    const raidTier = stage.isWorldBoss ? (parseWorldBossStageId(stage.id)?.tier ?? 1) : 1;
+    const raidMedalsEarned =
+      stage.isWorldBoss && victory
+        ? computeRaidRunMedals(raidDamageScore ?? 0, this.raidBarsCleared, raidTier)
+        : undefined;
     const labyrinthSurvivingHpRatios = stage.isLabyrinth
       ? Object.fromEntries(
           this.ctx.heroes.map((h) => [
@@ -3677,7 +3706,9 @@ export class CombatEngine {
         )
       : undefined;
 
-    const isZeroLootMode = Boolean(stage.isSandbox);
+    const isZeroLootMode = Boolean(stage.isSandbox || stage.isTrial);
+    const trialCrystals =
+      stage.isTrial && victory && isFirstClear ? HERO_TRIAL_FIRST_CLEAR_CRYSTALS : 0;
     const summary: CombatLootSummary = {
       victory,
       stageId: stage.id,
@@ -3698,8 +3729,9 @@ export class CombatEngine {
         linkBursts: this.linkBurstsCount,
       },
       goldEarned: victory && !isZeroLootMode ? randBetween(stage.rewards.gold) : 0,
-      crystalsEarned:
-        stage.isDungeon || stage.isWorldBoss || stage.isLabyrinth || stage.isSandbox
+      crystalsEarned: stage.isTrial
+        ? trialCrystals
+        : stage.isDungeon || stage.isWorldBoss || stage.isLabyrinth || stage.isSandbox
           ? 0
           : isFirstClear
             ? stage.firstClearCrystals
@@ -3725,7 +3757,7 @@ export class CombatEngine {
                   ? 1
                   : 0
           : 0,
-      isFirstClear: isZeroLootMode ? false : isFirstClear,
+      isFirstClear: stage.isSandbox ? false : isFirstClear,
       isDungeon: stage.isDungeon,
       dungeonId: stage.dungeonId,
       dungeonTier: stage.dungeonTier,
@@ -3736,16 +3768,19 @@ export class CombatEngine {
       raidDamageScore,
       raidBarsCleared: stage.isWorldBoss ? this.raidBarsCleared : undefined,
       raidRankLabel,
+      raidMedalsEarned,
       isLabyrinth: stage.isLabyrinth,
       labyrinthNodeId: stage.labyrinthNodeId,
       labyrinthSurvivingHpRatios,
       isSandbox: stage.isSandbox,
+      isTrial: stage.isTrial,
+      trialHeroId: stage.trialHeroId,
       starsEarned,
       droppedEquipment: isZeroLootMode ? [] : droppedEquipment,
       droppedRelics: isZeroLootMode ? [] : droppedRelics,
     };
 
-    if (victory && !isZeroLootMode) {
+    if (victory && (!isZeroLootMode || stage.isTrial)) {
       player.applyCombatRewards(summary);
       audioManager.setBossEnrage(false);
       audioManager.playSfx('victory', 0);
@@ -3789,11 +3824,136 @@ export class CombatEngine {
       }
 
       const activeBuffs: string[] = [];
-      if (h.overdriveTimer > 0) activeBuffs.push('OVERDRIVE');
-      if (h.invincibleTimer > 0) activeBuffs.push('INVINCIBLE');
-      if (h.undyingTimer > 0) activeBuffs.push('UNDYING');
-      if (h.atkBuffTimer > 0) activeBuffs.push('ATK+');
-      if (h.dmgReduceTimer > 0) activeBuffs.push('DEF+');
+      const activeStatuses: CombatStatusBadge[] = [];
+      if (h.shield > 0) {
+        activeStatuses.push({
+          id: 'shield',
+          label: `Shield ${Math.round(h.shield).toLocaleString()}`,
+          desc: 'Absorbs incoming enemy damage before HP is reduced.',
+          kind: 'BUFF',
+          color: '#38bdf8',
+        });
+      }
+      if (h.ascensionTimer > 0) {
+        activeStatuses.push({
+          id: 'ascension',
+          label: 'Celestial Ascension',
+          desc: 'Enhanced UR sovereign form — boosted ATK Speed & Starlight Blade strikes.',
+          remainingSec: Number(h.ascensionTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#e879f9',
+        });
+      }
+      if (h.overdriveTimer > 0) {
+        activeBuffs.push('OVERDRIVE');
+        activeStatuses.push({
+          id: 'overdrive',
+          label:
+            h.heroId === 'malakhia'
+              ? 'Shattered Seraph'
+              : h.heroId === 'velaris'
+                ? 'Zero Meridian'
+                : 'Overdrive',
+          desc: 'Empowered combat state with amplified ATK, Crit & skill potency.',
+          remainingSec: Number(h.overdriveTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#f5c84c',
+        });
+      }
+      if (h.invincibleTimer > 0) {
+        activeBuffs.push('INVINCIBLE');
+        activeStatuses.push({
+          id: 'invincible',
+          label: 'Invincible',
+          desc: 'Completely immune to all incoming damage.',
+          remainingSec: Number(h.invincibleTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#fde047',
+        });
+      }
+      if (h.undyingTimer > 0) {
+        activeBuffs.push('UNDYING');
+        activeStatuses.push({
+          id: 'undying',
+          label: 'Undying',
+          desc: 'HP cannot drop below 1 while active.',
+          remainingSec: Number(h.undyingTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#fb923c',
+        });
+      }
+      if (h.reflectTimer > 0) {
+        activeStatuses.push({
+          id: 'reflect',
+          label: 'Thorns Reflect',
+          desc: 'Reflects a portion of received damage back at attackers.',
+          remainingSec: Number(h.reflectTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#60a5fa',
+        });
+      }
+      if (h.atkBuffTimer > 0) {
+        activeBuffs.push('ATK+');
+        activeStatuses.push({
+          id: 'atk_buff',
+          label: `ATK +${Math.round(h.atkBuffValue * 100)}%`,
+          desc: 'Increases Attack power for basics, skills, and Ultimates.',
+          remainingSec: Number(h.atkBuffTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#f59e0b',
+        });
+      }
+      if (h.critBuffTimer > 0) {
+        activeStatuses.push({
+          id: 'crit_buff',
+          label: `CRIT +${Math.round(h.critBuffValue * 100)}%`,
+          desc: 'Raises Critical Strike chance on every attack.',
+          remainingSec: Number(h.critBuffTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#fb7185',
+        });
+      }
+      if (h.atkSpdBuffTimer > 0) {
+        activeStatuses.push({
+          id: 'spd_buff',
+          label: `SPD +${Math.round(h.atkSpdBuffValue * 100)}%`,
+          desc: 'Accelerates basic attack cadence and passive procs.',
+          remainingSec: Number(h.atkSpdBuffTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#34d399',
+        });
+      }
+      if (h.dmgReduceTimer > 0) {
+        activeBuffs.push('DEF+');
+        activeStatuses.push({
+          id: 'dmg_reduce',
+          label: `DMG Taken -${Math.round(h.dmgReduceValue * 100)}%`,
+          desc: 'Reduces all incoming damage taken.',
+          remainingSec: Number(h.dmgReduceTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#38e8ff',
+        });
+      }
+      if (h.hotTimer > 0) {
+        activeStatuses.push({
+          id: 'regen',
+          label: 'Regeneration',
+          desc: 'Restores HP continuously every second.',
+          remainingSec: Number(h.hotTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#4ade80',
+        });
+      }
+      if (stacksLabel && (stacksCount ?? 0) > 0 && h.ascensionTimer <= 0 && h.overdriveTimer <= 0) {
+        activeStatuses.push({
+          id: 'passive_stack',
+          label: `${stacksLabel} ×${stacksCount}`,
+          desc: h.def.passive.description,
+          stacks: stacksCount,
+          kind: 'BUFF',
+          color: h.def.themeColor,
+        });
+      }
 
       return {
         heroId: h.heroId,
@@ -3816,6 +3976,7 @@ export class CombatEngine {
         stacksLabel,
         stacksCount,
         activeBuffs,
+        activeStatuses,
         transcended: h.transcended,
         cardAsset: h.resolvedCardAsset ?? h.def.assets.card,
       };
@@ -3841,6 +4002,128 @@ export class CombatEngine {
     const bossUnit = this.ctx.enemies.find((e) => e.def.isBoss && e.alive);
     let bossSnap: BossCombatSnapshot | null = null;
     if (bossUnit) {
+      const bossStatuses: CombatStatusBadge[] = [];
+      if (bossUnit.enraged) {
+        bossStatuses.push({
+          id: 'boss_enrage',
+          label: 'Enraged',
+          desc: 'Boss Phase 2 overdrive — elevated ATK and faster skill casts.',
+          kind: 'BUFF',
+          color: '#f43f5e',
+        });
+      }
+      if (bossUnit.hitShield > 0) {
+        bossStatuses.push({
+          id: 'boss_hitshield',
+          label: `Hit Shield (${bossUnit.hitShield})`,
+          desc: 'Reduces incoming damage until multi-hit attacks shatter every shield stack.',
+          stacks: bossUnit.hitShield,
+          kind: 'BUFF',
+          color: '#38e8ff',
+        });
+      }
+      if (bossUnit.isBroken) {
+        bossStatuses.push({
+          id: 'boss_broken',
+          label: 'BROKEN (+25% DMG)',
+          desc: 'Staggered & immobilized — receives +25% bonus damage from all heroes!',
+          remainingSec: Number(bossUnit.brokenTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#fde047',
+        });
+      }
+      if (bossUnit.burnStacks > 0 && bossUnit.burnTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_burn',
+          label: `Burn ×${bossUnit.burnStacks}`,
+          desc: 'Takes fiery damage over time; can be detonated by Ashen skills.',
+          remainingSec: Number(bossUnit.burnTimer.toFixed(1)),
+          stacks: bossUnit.burnStacks,
+          kind: 'DEBUFF',
+          color: '#fb923c',
+        });
+      }
+      if (bossUnit.defShredTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_def_shred',
+          label: `DEF -${Math.round(bossUnit.defShredValue * 100)}%`,
+          desc: 'Armor sundered — takes significantly higher damage from all attacks.',
+          remainingSec: Number(bossUnit.defShredTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#e879f9',
+        });
+      }
+      if (bossUnit.atkDownTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_atk_down',
+          label: `ATK -${Math.round(bossUnit.atkDownValue * 100)}%`,
+          desc: 'Weakened attack power against your squad.',
+          remainingSec: Number(bossUnit.atkDownTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#94a3b8',
+        });
+      }
+      if (bossUnit.verdantBloomTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_verdant',
+          label: 'Verdant Bloom',
+          desc: 'Marked by Sylvaris — takes +10% DMG and refunds squad SP on hit.',
+          remainingSec: Number(bossUnit.verdantBloomTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#34d399',
+        });
+      }
+      if (bossUnit.lunarTraceTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_lunar',
+          label: 'Lunar Trace',
+          desc: 'Marked by Elara — receives +12% amplified damage.',
+          remainingSec: Number(bossUnit.lunarTraceTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#a78bfa',
+        });
+      }
+      if (bossUnit.starfallMarkTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_starfall',
+          label: 'Starfall Mark',
+          desc: 'Tagged for Vaelen execute & Starlight combo damage.',
+          remainingSec: Number(bossUnit.starfallMarkTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#f5c84c',
+        });
+      }
+      if (bossUnit.freezeTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_freeze',
+          label: 'Frozen',
+          desc: 'Immobilized in starlight frost.',
+          remainingSec: Number(bossUnit.freezeTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#67e8f9',
+        });
+      }
+      if (bossUnit.slowTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_slow',
+          label: 'Slowed',
+          desc: 'Reduced movement and attack cadence.',
+          remainingSec: Number(bossUnit.slowTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#60a5fa',
+        });
+      }
+      if (bossUnit.provokeTimer > 0) {
+        bossStatuses.push({
+          id: 'boss_provoke',
+          label: 'Provoked',
+          desc: 'Forced to target the taunting vanguard hero.',
+          remainingSec: Number(bossUnit.provokeTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#fb7185',
+        });
+      }
+
       bossSnap = {
         enemyId: bossUnit.def.id,
         name: activeStage.bossNameOverride ?? bossUnit.def.name,
@@ -3864,6 +4147,7 @@ export class CombatEngine {
         maxHitShield: bossUnit.maxHitShield,
         burnStacks: bossUnit.burnStacks,
         defShredActive: bossUnit.defShredTimer > 0,
+        activeStatuses: bossStatuses,
       };
     }
 

@@ -12,13 +12,15 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import { getReforgeCost } from '../systems/ForgeSystem';
 import type { EquipmentInstance, EquipmentSubStat } from '../types/game';
 import { EquipIcon, MaterialIcon } from './GameIcon';
-import { CornerFiligree, RpgButton } from './RpgKit';
+import type { FarmableResourceKey } from './MaterialSourceModal';
+import { CornerFiligree, ForgeSparkBurst, RpgButton } from './RpgKit';
 
 interface GearReforgeModalProps {
   open: boolean;
   item: EquipmentInstance | null;
   onClose: () => void;
   onApplied?: (msg: string) => void;
+  onInspectMaterial?: (key: FarmableResourceKey) => void;
 }
 
 export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
@@ -26,6 +28,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
   item,
   onClose,
   onApplied,
+  onInspectMaterial,
 }) => {
   const gold = usePlayerStore((s) => s.gold);
   const forgeStones = usePlayerStore((s) => s.forgeStones);
@@ -37,6 +40,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
   const [lockedIndex, setLockedIndex] = useState<number | null>(null);
   const [candidate, setCandidate] = useState<EquipmentSubStat[] | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
+  const [sparkKey, setSparkKey] = useState(0);
 
   useEffect(() => {
     setLockedIndex(null);
@@ -59,6 +63,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
     audioManager.playSfx(res.ok ? 'forge' : 'button');
     if (res.ok && res.candidateSubStats) {
       setCandidate(res.candidateSubStats);
+      setSparkKey(Date.now());
       setFeedback({ text: 'New substats forged! Choose Keep Old or Apply New.', ok: true });
     } else {
       setFeedback({ text: res.message, ok: false });
@@ -108,10 +113,27 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
             <div className="shrink-0 px-4 py-3 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
-                  className="w-10 h-10 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0"
-                  style={{ borderColor: RARITY_COLORS[item.rarity] }}
+                  className={`relative w-10 h-10 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0 ${
+                    item.enhanceLevel >= 15
+                      ? 'gear-aura-15'
+                      : item.enhanceLevel >= 12
+                        ? 'gear-aura-12'
+                        : ''
+                  }`}
+                  style={{
+                    borderColor:
+                      item.enhanceLevel >= 15
+                        ? '#e879f9'
+                        : item.enhanceLevel >= 12
+                          ? '#fde047'
+                          : RARITY_COLORS[item.rarity],
+                  }}
                 >
                   <EquipIcon slot={item.slot} rarity={item.rarity} className="w-8 h-8" />
+                  <ForgeSparkBurst
+                    burstKey={sparkKey}
+                    outcome={item.enhanceLevel >= 15 ? 'MAX' : 'SUCCESS'}
+                  />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
@@ -235,28 +257,54 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
                     <span className="text-amber-300">Precision Lock (+1 Anvil Core)</span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono font-bold">
-                  <span className={gold >= cost.gold ? 'text-amber-300' : 'text-rose-400'}>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-bold">
+                  <button
+                    type="button"
+                    onClick={() => onInspectMaterial?.('gold')}
+                    className={`px-2 py-0.5 rounded-md border transition ${
+                      gold >= cost.gold
+                        ? 'bg-amber-500/10 border-amber-400/30 text-amber-300'
+                        : 'bg-rose-500/15 border-rose-400/50 text-rose-400'
+                    }`}
+                  >
                     {cost.gold.toLocaleString()}g
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 ${forgeStones >= cost.forgeStones ? 'text-violet-300' : 'text-rose-400'}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onInspectMaterial?.('forgeStones')}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition ${
+                      forgeStones >= cost.forgeStones
+                        ? 'bg-violet-500/10 border-violet-400/30 text-violet-300'
+                        : 'bg-rose-500/15 border-rose-400/50 text-rose-400'
+                    }`}
                   >
                     <MaterialIcon material="forgeStones" className="w-3.5 h-3.5" />
                     {forgeStones}/{cost.forgeStones}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 ${starIronIngots >= cost.starIronIngots ? 'text-sky-300' : 'text-rose-400'}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onInspectMaterial?.('starIronIngots')}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition ${
+                      starIronIngots >= cost.starIronIngots
+                        ? 'bg-sky-500/10 border-sky-400/30 text-sky-300'
+                        : 'bg-rose-500/15 border-rose-400/50 text-rose-400'
+                    }`}
                   >
                     <MaterialIcon material="starIronIngots" className="w-3.5 h-3.5" />
                     {starIronIngots}/{cost.starIronIngots}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 ${astralAnvilCores >= cost.astralAnvilCores ? 'text-amber-200' : 'text-rose-400'}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onInspectMaterial?.('astralAnvilCores')}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition ${
+                      astralAnvilCores >= cost.astralAnvilCores
+                        ? 'bg-amber-500/10 border-amber-400/35 text-amber-200'
+                        : 'bg-rose-500/15 border-rose-400/50 text-rose-400'
+                    }`}
                   >
                     <MaterialIcon material="astralAnvilCores" className="w-3.5 h-3.5" />
                     {astralAnvilCores}/{cost.astralAnvilCores}
-                  </span>
+                  </button>
                 </div>
               </div>
 

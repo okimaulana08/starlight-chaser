@@ -30,6 +30,7 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import type { DungeonId, Faction, HeroDef, OwnedHeroState } from '../types/game';
 import { ArtImage } from './ArtImage';
 import { GameIcon, MaterialIcon } from './GameIcon';
+import type { FarmableResourceKey } from './MaterialSourceModal';
 import { CornerFiligree, RpgButton } from './RpgKit';
 import { RarityCrest, RoleBadge } from './RoleBadge';
 
@@ -41,6 +42,7 @@ interface RequirementCardProps {
   required: number;
   accentColor: string;
   formatNumbers?: boolean;
+  onClick?: () => void;
 }
 
 const RequirementCard: React.FC<RequirementCardProps> = ({
@@ -51,11 +53,17 @@ const RequirementCard: React.FC<RequirementCardProps> = ({
   required,
   accentColor,
   formatNumbers = false,
+  onClick,
 }) => {
   const met = owned >= required;
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div
+    <Tag
+      type={onClick ? 'button' : undefined}
+      onClick={onClick}
       className={`relative rounded-2xl p-3 border-2 flex flex-col items-center text-center gap-1.5 transition overflow-hidden ${
+        onClick ? 'cursor-pointer hover:brightness-115 active:scale-[0.98]' : ''
+      } ${
         met
           ? 'bg-emerald-950/25 border-emerald-400/55 shadow-[0_0_16px_rgba(52,211,153,0.16)]'
           : 'bg-rose-950/25 border-rose-500/50 shadow-[0_0_14px_rgba(244,63,94,0.14)]'
@@ -81,10 +89,16 @@ const RequirementCard: React.FC<RequirementCardProps> = ({
         {formatNumbers ? owned.toLocaleString() : owned} /{' '}
         {formatNumbers ? required.toLocaleString() : required}
       </div>
-      {sublabel && (
-        <div className="text-[9px] text-slate-400 leading-tight line-clamp-1">{sublabel}</div>
+      {onClick && !met ? (
+        <div className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[9px] font-display font-black uppercase text-amber-200">
+          Go Farm →
+        </div>
+      ) : (
+        sublabel && (
+          <div className="text-[9px] text-slate-400 leading-tight line-clamp-1">{sublabel}</div>
+        )
       )}
-    </div>
+    </Tag>
   );
 };
 
@@ -97,6 +111,7 @@ interface AwakenModalProps {
   onSwitchToTranscend?: () => void;
   onOpenShop: (tab: ShopCategory) => void;
   onOpenDungeon?: (dungeonId: DungeonId, faction?: Faction) => void;
+  onInspectMaterial?: (key: FarmableResourceKey) => void;
 }
 
 export const AwakenModal: React.FC<AwakenModalProps> = ({
@@ -108,6 +123,7 @@ export const AwakenModal: React.FC<AwakenModalProps> = ({
   onSwitchToTranscend,
   onOpenShop,
   onOpenDungeon,
+  onInspectMaterial,
 }) => {
   const {
     gold,
@@ -361,6 +377,15 @@ export const AwakenModal: React.FC<AwakenModalProps> = ({
                       owned={ownedEssence}
                       required={cost.essences}
                       accentColor={essenceMeta.color}
+                      onClick={
+                        onInspectMaterial
+                          ? () => {
+                              audioManager.playSfx('button');
+                              onClose();
+                              onInspectMaterial(essenceKey);
+                            }
+                          : undefined
+                      }
                     />
                     <RequirementCard
                       icon={<MaterialIcon material="starCores" className="w-9 h-9" />}
@@ -369,6 +394,15 @@ export const AwakenModal: React.FC<AwakenModalProps> = ({
                       owned={starCores}
                       required={cost.starCores}
                       accentColor="#e879f9"
+                      onClick={
+                        onInspectMaterial
+                          ? () => {
+                              audioManager.playSfx('button');
+                              onClose();
+                              onInspectMaterial('starCores');
+                            }
+                          : undefined
+                      }
                     />
                     <RequirementCard
                       icon={<GameIcon name="gold" className="w-9 h-9" />}
@@ -378,6 +412,15 @@ export const AwakenModal: React.FC<AwakenModalProps> = ({
                       required={cost.gold}
                       accentColor="#f5c84c"
                       formatNumbers
+                      onClick={
+                        onInspectMaterial
+                          ? () => {
+                              audioManager.playSfx('button');
+                              onClose();
+                              onInspectMaterial('gold');
+                            }
+                          : undefined
+                      }
                     />
                   </div>
                 </div>
@@ -449,6 +492,7 @@ interface LevelUpModalProps {
   onSwitchToTranscend?: () => void;
   onOpenShop: (tab: ShopCategory) => void;
   onOpenDungeon?: (dungeonId: DungeonId, faction?: Faction) => void;
+  onInspectMaterial?: (key: FarmableResourceKey) => void;
 }
 
 export const LevelUpModal: React.FC<LevelUpModalProps> = ({
@@ -461,6 +505,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
   onSwitchToTranscend,
   onOpenShop,
   onOpenDungeon,
+  onInspectMaterial,
 }) => {
   const {
     gold,
@@ -758,6 +803,15 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                       owned={expPotions}
                       required={cost.potions}
                       accentColor="#34d399"
+                      onClick={
+                        onInspectMaterial
+                          ? () => {
+                              audioManager.playSfx('button');
+                              onClose();
+                              onInspectMaterial('expPotions');
+                            }
+                          : undefined
+                      }
                     />
                     <RequirementCard
                       icon={<GameIcon name="gold" className="w-9 h-9" />}
@@ -767,6 +821,15 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
                       required={cost.gold}
                       accentColor="#f5c84c"
                       formatNumbers
+                      onClick={
+                        onInspectMaterial
+                          ? () => {
+                              audioManager.playSfx('button');
+                              onClose();
+                              onInspectMaterial('gold');
+                            }
+                          : undefined
+                      }
                     />
                   </div>
                 </div>
@@ -835,6 +898,7 @@ interface TranscendModalProps {
   onTranscended: (message: string) => void;
   onOpenShop: (tab: ShopCategory) => void;
   onOpenDungeon?: (dungeonId: DungeonId, faction?: Faction) => void;
+  onInspectMaterial?: (key: FarmableResourceKey) => void;
 }
 
 export const TranscendModal: React.FC<TranscendModalProps> = ({
@@ -845,6 +909,7 @@ export const TranscendModal: React.FC<TranscendModalProps> = ({
   onTranscended,
   onOpenShop,
   onOpenDungeon,
+  onInspectMaterial,
 }) => {
   const {
     gold,
@@ -1202,6 +1267,15 @@ export const TranscendModal: React.FC<TranscendModalProps> = ({
                             owned={ownedEssence}
                             required={cost.essences}
                             accentColor={essenceMeta.color}
+                            onClick={
+                              onInspectMaterial
+                                ? () => {
+                                    audioManager.playSfx('button');
+                                    onClose();
+                                    onInspectMaterial(essenceKey);
+                                  }
+                                : undefined
+                            }
                           />
                           <RequirementCard
                             icon={<MaterialIcon material="starCores" className="w-8 h-8" />}
@@ -1209,6 +1283,15 @@ export const TranscendModal: React.FC<TranscendModalProps> = ({
                             owned={starCores}
                             required={cost.starCores}
                             accentColor="#e879f9"
+                            onClick={
+                              onInspectMaterial
+                                ? () => {
+                                    audioManager.playSfx('button');
+                                    onClose();
+                                    onInspectMaterial('starCores');
+                                  }
+                                : undefined
+                            }
                           />
                           <RequirementCard
                             icon={<MaterialIcon material="astralAnvilCores" className="w-8 h-8" />}
@@ -1216,6 +1299,15 @@ export const TranscendModal: React.FC<TranscendModalProps> = ({
                             owned={astralAnvilCores}
                             required={cost.astralAnvilCores}
                             accentColor="#f5c84c"
+                            onClick={
+                              onInspectMaterial
+                                ? () => {
+                                    audioManager.playSfx('button');
+                                    onClose();
+                                    onInspectMaterial('astralAnvilCores');
+                                  }
+                                : undefined
+                            }
                           />
                           <RequirementCard
                             icon={<GameIcon name="gold" className="w-8 h-8" />}
@@ -1224,6 +1316,15 @@ export const TranscendModal: React.FC<TranscendModalProps> = ({
                             required={cost.gold}
                             accentColor="#f5c84c"
                             formatNumbers
+                            onClick={
+                              onInspectMaterial
+                                ? () => {
+                                    audioManager.playSfx('button');
+                                    onClose();
+                                    onInspectMaterial('gold');
+                                  }
+                                : undefined
+                            }
                           />
                         </div>
                       </div>

@@ -52,6 +52,8 @@ export type DungeonId =
   | 'RELIC_ABYSS';
 
 export type UltCutInMode = 'FULL' | 'ONCE' | 'OFF';
+export type DamageTextScale = 'COMPACT' | 'NORMAL' | 'LARGE';
+export type AutoSalvageRarity = 'NONE' | 'COMMON' | 'RARE';
 
 export interface GameSettings {
   bgmVolume: number; // 0..1
@@ -62,6 +64,7 @@ export interface GameSettings {
   enableUltVideo: boolean;
   enableScreenShake: boolean;
   enableDamageNumbers: boolean;
+  damageTextScale?: DamageTextScale;
   defaultBattleSpeed: 1 | 2;
   defaultAutoSkill: boolean;
   defaultAutoMove: boolean;
@@ -459,6 +462,8 @@ export interface StageDef {
   sandboxTargetMode?: SandboxTargetMode;
   sandboxDurationSec?: SandboxDurationSec;
   sandboxPassiveDummy?: boolean;
+  isTrial?: boolean;
+  trialHeroId?: string;
   worldModifier?: {
     id: string;
     name: string;
@@ -567,6 +572,37 @@ export interface GachaPullResult {
   quote?: string;
 }
 
+export interface GearLoadoutPreset {
+  id: string;
+  name: string;
+  slots: Partial<Record<EquipmentSlot, string>>;
+  createdAt: number;
+}
+
+export interface GachaHistoryEntry {
+  id: string;
+  timestamp: number;
+  bannerId: string;
+  bannerName: string;
+  kind: 'HERO' | 'RELIC' | 'PET';
+  itemId: string;
+  itemName: string;
+  tier: Tier;
+  isNew: boolean;
+  isFeatured: boolean;
+  pityAfter: number;
+}
+
+export interface CombatStatusBadge {
+  id: string;
+  label: string;
+  desc: string;
+  remainingSec?: number;
+  stacks?: number;
+  kind: 'BUFF' | 'DEBUFF';
+  color: string;
+}
+
 export interface OwnedHeroState {
   heroId: string;
   level: number;
@@ -646,6 +682,14 @@ export interface PlayerSaveState {
   raidAttemptsUsedToday?: number;
   raidAttemptsResetDay?: string;
   claimedRaidMilestones?: number[];
+  raidMedals?: number;
+  raidShopWeekKey?: string;
+  raidShopPurchases?: Record<string, number>;
+  claimedRaidLadderRanks?: number[];
+  gearLoadouts?: GearLoadoutPreset[];
+  gachaHistory?: GachaHistoryEntry[];
+  clearedHeroTrials?: string[];
+  autoSalvageDungeonMaxRarity?: AutoSalvageRarity;
   labyrinthWeekKey?: string;
   labyrinthRun?: LabyrinthRunState | null;
   labyrinthWeeklyClears?: number;
@@ -675,6 +719,7 @@ export interface HeroCombatSnapshot {
   stacksLabel?: string;
   stacksCount?: number;
   activeBuffs: string[];
+  activeStatuses?: CombatStatusBadge[];
   transcended?: boolean;
   cardAsset?: string;
 }
@@ -700,6 +745,7 @@ export interface BossCombatSnapshot {
   maxHitShield: number;
   burnStacks: number;
   defShredActive: boolean;
+  activeStatuses?: CombatStatusBadge[];
 }
 
 export interface LinkWindowState {
@@ -813,10 +859,16 @@ export interface CombatLootSummary {
   raidDamageScore?: number;
   raidBarsCleared?: number;
   raidRankLabel?: string;
+  raidMedalsEarned?: number;
   isLabyrinth?: boolean;
   labyrinthNodeId?: string;
   labyrinthSurvivingHpRatios?: Record<string, number>;
   isSandbox?: boolean;
+  isTrial?: boolean;
+  trialHeroId?: string;
+  autoSalvagedCount?: number;
+  autoSalvagedGold?: number;
+  autoSalvagedStones?: number;
   starsEarned?: number;
   droppedEquipment: EquipmentInstance[];
   droppedRelics: DroppedRelicSummary[];

@@ -4,10 +4,12 @@ import {
   CheckCircle2,
   FastForward,
   Lock,
+  Repeat,
   ShoppingBag,
   Sparkles,
   Star,
   Swords,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
@@ -62,7 +64,7 @@ interface DungeonScreenProps {
   initialDungeonId?: DungeonId;
   initialFaction?: Faction;
   onBack: () => void;
-  onDeployDungeon: (stageId: string) => void;
+  onDeployDungeon: (stageId: string, autoRepeatRuns?: number) => void;
   onOpenShop: (tab: 'GROWTH' | 'AWAKEN' | 'FORGE' | 'RELIC') => void;
 }
 
@@ -102,6 +104,8 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
     clearedStages,
     dungeonTickets,
     dungeonBestStars,
+    autoSalvageDungeonMaxRarity,
+    setAutoSalvageDungeonMaxRarity,
     getDungeonEntriesLeft,
     sweepDungeonTier,
     sweepDungeonMulti,
@@ -182,7 +186,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
     setSelectedTier(highest);
   };
 
-  const handleDeploy = () => {
+  const handleDeploy = (autoRepeatRuns?: number) => {
     if (!tierUnlocked) {
       notify(`Locked — ${tierDef.unlockLabel}`);
       audioManager.playSfx('button');
@@ -193,12 +197,14 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
       audioManager.playSfx('button');
       return;
     }
+    const availableTotal = entryInfo.freeLeft + entryInfo.tickets;
+    const effectiveRuns = autoRepeatRuns ? Math.min(autoRepeatRuns, availableTotal) : undefined;
     audioManager.playSfx('button');
     const stageId = encodeDungeonStageId(selectedDungeonId, selectedTier, {
       faction: targetFaction,
       setId: targetSetId,
     });
-    onDeployDungeon(stageId);
+    onDeployDungeon(stageId, effectiveRuns && effectiveRuns > 1 ? effectiveRuns : undefined);
   };
 
   const handleSweep = () => {
@@ -216,10 +222,12 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
     }
   };
 
-  const multiSweepRuns = Math.min(5, entryInfo.freeLeft > 0 ? entryInfo.freeLeft : entryInfo.tickets);
-  const handleMultiSweep = () => {
-    if (!tierUnlocked || multiSweepRuns < 2) return;
-    const res = sweepDungeonMulti(selectedDungeonId, selectedTier, multiSweepRuns, {
+  const totalEntriesAvailable = entryInfo.freeLeft + entryInfo.tickets;
+  const multiSweepRuns = Math.min(5, totalEntriesAvailable);
+  const handleMultiSweep = (targetRuns?: number) => {
+    const runs = targetRuns ? Math.min(targetRuns, totalEntriesAvailable) : multiSweepRuns;
+    if (!tierUnlocked || runs < 2) return;
+    const res = sweepDungeonMulti(selectedDungeonId, selectedTier, runs, {
       faction: targetFaction,
       setId: targetSetId,
     });
@@ -742,18 +750,55 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                   </div>
                 </div>
 
-                {/* DEPLOY & QUICK SWEEP ACTIONS */}
-                <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="text-[11px] text-slate-400">
-                    Defeat NEVER consumes entries or tickets.{' '}
-                    {bestStars >= 3 ? (
-                      <span className="text-emerald-300 font-bold">★★★ Quick Sweep Unlocked!</span>
-                    ) : (
-                      <span>Clear with ★★★ to unlock Quick Sweep.</span>
-                    )}
+                {/* DEPLOY, AUTO-REPEAT (×3 / ×5), QUICK SWEEP & AUTO-SALVAGE BAR */}
+                <div className="pt-3 border-t border-white/10 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] text-slate-400">
+                      Defeat NEVER consumes entries or tickets.{' '}
+                      {bestStars >= 3 ? (
+                        <span className="text-emerald-300 font-bold">★★★ Quick Sweep Unlocked!</span>
+                      ) : (
+                        <span>Clear with ★★★ to unlock Quick Sweep.</span>
+                      )}
+                    </div>
+
+                    {/* Auto-Salvage Low-Rarity Gear Drop Filter */}
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <Trash2 className="w-3 h-3 text-amber-300" /> Auto-Salvage:
+                      </span>
+                      {(
+                        [
+                          { key: 'NONE', label: 'Off' },
+                          { key: 'COMMON', label: 'Common' },
+                          { key: 'RARE', label: 'Rare' },
+                        ] as const
+                      ).map((opt) => {
+                        const active = (autoSalvageDungeonMaxRarity ?? 'NONE') === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => {
+                              audioManager.playSfx('button');
+                              setAutoSalvageDungeonMaxRarity(opt.key);
+                            }}
+                            className={`px-2 py-0.5 rounded-md border text-[9px] font-display font-black uppercase tracking-wider transition ${
+                              active
+                                ? opt.key === 'NONE'
+                                  ? 'bg-slate-800 border-slate-500 text-white'
+                                  : 'bg-amber-500/20 border-amber-300 text-amber-200'
+                                : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
+                  <div className="flex items-center gap-2 flex-wrap justify-end">
                     <RpgButton
                       variant="cyan"
                       size="md"
@@ -763,22 +808,71 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                     >
                       <FastForward className="w-4 h-4" /> Sweep 1×
                     </RpgButton>
-                    {bestStars >= 3 && multiSweepRuns >= 2 && (
+                    {bestStars >= 3 && totalEntriesAvailable >= 3 && (
                       <RpgButton
                         variant="emerald"
                         size="md"
                         disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={handleMultiSweep}
+                        onClick={() => handleMultiSweep(3)}
                         className="font-display font-black uppercase tracking-wider"
                       >
-                        <FastForward className="w-4 h-4" /> Sweep ×{multiSweepRuns}
+                        <FastForward className="w-4 h-4" /> Sweep ×3
                       </RpgButton>
                     )}
+                    {bestStars >= 3 && totalEntriesAvailable >= 5 && (
+                      <RpgButton
+                        variant="emerald"
+                        size="md"
+                        disabled={!tierUnlocked || !entryInfo.canEnter}
+                        onClick={() => handleMultiSweep(5)}
+                        className="font-display font-black uppercase tracking-wider"
+                      >
+                        <FastForward className="w-4 h-4" /> Sweep ×5
+                      </RpgButton>
+                    )}
+                    {bestStars >= 3 && totalEntriesAvailable === 2 && (
+                      <RpgButton
+                        variant="emerald"
+                        size="md"
+                        disabled={!tierUnlocked || !entryInfo.canEnter}
+                        onClick={() => handleMultiSweep(2)}
+                        className="font-display font-black uppercase tracking-wider"
+                      >
+                        <FastForward className="w-4 h-4" /> Sweep ×2
+                      </RpgButton>
+                    )}
+
+                    {/* Live Auto-Repeat Battle Queue (×3 / ×5) */}
+                    {totalEntriesAvailable >= 2 && (
+                      <RpgButton
+                        variant="violet"
+                        size="md"
+                        disabled={!tierUnlocked || !entryInfo.canEnter}
+                        onClick={() => handleDeploy(Math.min(3, totalEntriesAvailable))}
+                        title="Auto-run consecutive live Dungeon battles with 3s auto-continue"
+                        className="font-display font-black uppercase tracking-wider"
+                      >
+                        <Repeat className="w-4 h-4" /> Auto ×{Math.min(3, totalEntriesAvailable)}
+                      </RpgButton>
+                    )}
+                    {totalEntriesAvailable >= 5 && (
+                      <RpgButton
+                        variant="violet"
+                        size="md"
+                        disabled={!tierUnlocked || !entryInfo.canEnter}
+                        onClick={() => handleDeploy(5)}
+                        title="Auto-run 5 consecutive live Dungeon battles"
+                        className="font-display font-black uppercase tracking-wider"
+                      >
+                        <Repeat className="w-4 h-4" /> Auto ×5
+                      </RpgButton>
+                    )}
+
                     <RpgButton
                       variant="gold"
                       size="md"
                       disabled={!tierUnlocked || !entryInfo.canEnter}
-                      onClick={handleDeploy}
+                      onClick={() => handleDeploy()}
                       className="font-display font-black uppercase tracking-wider px-5"
                     >
                       <Swords className="w-4 h-4" />
@@ -889,6 +983,23 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                         </div>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Auto-Salvage Notice */}
+                {(sweepResult.autoSalvagedCount ?? 0) > 0 && (
+                  <div className="rounded-xl bg-amber-950/35 border border-amber-400/45 px-3 py-1.5 flex items-center gap-2 text-[11px] text-amber-200">
+                    <Trash2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      Auto-Salvaged <strong>{sweepResult.autoSalvagedCount}</strong> low-rarity gear →{' '}
+                      <strong className="font-mono text-amber-300">
+                        +{(sweepResult.autoSalvagedGold ?? 0).toLocaleString()}g
+                      </strong>{' '}
+                      •{' '}
+                      <strong className="font-mono text-violet-300">
+                        +{sweepResult.autoSalvagedStones ?? 0} Forge Stones
+                      </strong>
+                    </span>
                   </div>
                 )}
 

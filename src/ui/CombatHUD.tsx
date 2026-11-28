@@ -10,9 +10,11 @@ import {
   LogOut,
   Pause,
   Play,
+  Repeat,
   Settings,
   Shield,
   Sparkles,
+  Square,
   Swords,
   Timer,
   Trophy,
@@ -87,9 +89,18 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
   const engineRef = useRef<CombatEngine | null>(null);
   const [runSeed, setRunSeed] = useState(0);
   const [showCombatSettings, setShowCombatSettings] = useState(false);
-  const { muted, toggleMuted, enableUltCutIn, ultCutInMode, cycleUltCutInMode } =
-    useSettingsStore();
+  const {
+    muted,
+    toggleMuted,
+    enableUltCutIn,
+    ultCutInMode,
+    setUltCutInMode,
+    cycleUltCutInMode,
+    damageTextScale,
+    setDamageTextScale,
+  } = useSettingsStore();
   const activeCutInMode = ultCutInMode ?? (enableUltCutIn === false ? 'OFF' : 'FULL');
+  const activeDmgScale = damageTextScale ?? 'NORMAL';
   const clearedStages = usePlayerStore((s) => s.clearedStages);
   const squadIds = usePlayerStore((s) => s.squadIds);
   const roster = usePlayerStore((s) => s.roster);
@@ -105,11 +116,14 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
   const isWorldBossStage = Boolean(resolvedStageDef.isWorldBoss);
   const isLabyrinthStage = Boolean(resolvedStageDef.isLabyrinth);
   const isSandboxStage = Boolean(resolvedStageDef.isSandbox);
+  const isTrialStage = Boolean(resolvedStageDef.isTrial);
   const isEndgameMode = isWorldBossStage || isLabyrinthStage || isSandboxStage;
   const weakFactionMetas = (resolvedStageDef.raidWeakFactions ?? [])
     .map((f) => FACTIONS[f])
     .filter(Boolean);
-  const activeSynergies = getSquadSynergyPills(squadIds, roster, activePetId, ownedPets);
+  const activeSynergies = isTrialStage
+    ? []
+    : getSquadSynergyPills(squadIds, roster, activePetId, ownedPets);
   const dungeonCanReplay = parsedDungeon
     ? getDungeonEntriesLeft(parsedDungeon.dungeonId).canEnter
     : true;
@@ -117,9 +131,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
     ? false
     : isWorldBossStage
       ? getRaidAttemptsLeft().left > 0
-      : dungeonCanReplay;
+      : isTrialStage
+        ? true
+        : dungeonCanReplay;
   const nextStageId =
-    isDungeonStage || isSpireStage || isEndgameMode ? null : getNextStageId(stageId);
+    isDungeonStage || isSpireStage || isEndgameMode || isTrialStage ? null : getNextStageId(stageId);
   const candidateNext = nextStageId ? getCampaignStageById(nextStageId) : null;
   const nextStage =
     candidateNext && isStageUnlocked(candidateNext, clearedStages) ? candidateNext : null;
@@ -175,6 +191,9 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
     liveDpsEntries,
     liveTotalDamage,
     liveSquadDps,
+    autoRepeatQueue,
+    advanceAutoRepeat,
+    clearAutoRepeat,
     toggleAutoMove,
     toggleAutoSkill,
     toggleSpeed,
@@ -254,6 +273,28 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               {isSandboxStage && (
                 <span className="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-display font-black uppercase tracking-wider border border-cyan-400/75 bg-cyan-950/90 text-cyan-200 shrink-0">
                   DPS LAB
+                </span>
+              )}
+              {isTrialStage && (
+                <span className="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-display font-black uppercase tracking-wider border border-fuchsia-300/80 bg-fuchsia-950/90 text-fuchsia-200 shrink-0">
+                  HERO TRIAL • LV.80
+                </span>
+              )}
+              {autoRepeatQueue && autoRepeatQueue.stageId === stageId && (
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-display font-black uppercase tracking-wider border border-violet-300/85 bg-violet-950/95 text-violet-100 shrink-0">
+                  <Repeat className="w-2.5 h-2.5 animate-spin" style={{ animationDuration: '3.5s' }} />
+                  AUTO {autoRepeatQueue.current}/{autoRepeatQueue.total}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioManager.playSfx('button');
+                      clearAutoRepeat();
+                    }}
+                    title="Stop Auto-Repeat after this run"
+                    className="ml-0.5 p-0.5 rounded-full bg-rose-500/35 hover:bg-rose-500/65 text-rose-100 transition"
+                  >
+                    <Square className="w-2 h-2 fill-current" />
+                  </button>
                 </span>
               )}
               {worldDiffCfg && !isEndgameMode && (
@@ -1251,54 +1292,242 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
       <UltimateCutInOverlay />
       <LinkBurstOverlay />
 
-      {/* PAUSE OVERLAY */}
+      {/* TACTICAL PAUSE OVERLAY + LIVE BUFF/DEBUFF INSPECTOR + QUICK CONTROLS */}
       {paused && !combatResult && (
-        <div className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rpg-panel p-5 sm:p-6 max-w-sm w-full text-center border-amber-400/40">
-            <h3 className="font-display text-2xl font-extrabold text-white tracking-wider mb-1">
-              BATTLE PAUSED
-            </h3>
-            <p className="text-xs text-amber-300 mb-5">{stageName}</p>
-            <div className="flex flex-col gap-2.5">
+        <div className="fixed inset-0 z-40 bg-black/78 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="rpg-panel p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] flex flex-col gap-3.5 border-amber-400/45 overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10 shrink-0">
+              <div>
+                <div className="text-[9px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
+                  TACTICAL PAUSE &amp; STATUS INSPECTOR
+                </div>
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-wider leading-tight">
+                  BATTLE PAUSED
+                </h3>
+                <p className="text-[11px] text-cyan-200">{stageName}</p>
+              </div>
               <button
                 onClick={togglePause}
-                className="rpg-battle-cta w-full py-3 text-slate-950 font-display font-black uppercase tracking-widest"
+                className="rpg-battle-cta px-5 py-2.5 text-slate-950 font-display font-black text-xs uppercase tracking-widest shrink-0"
               >
                 Resume Battle
               </button>
+            </div>
+
+            {/* Quick Controls Strip: Damage Size & Cut-In Mode */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+              <div className="rounded-xl bg-slate-950/85 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-300">
+                  Damage Text
+                </span>
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      { key: 'COMPACT', label: 'S' },
+                      { key: 'NORMAL', label: 'M' },
+                      { key: 'LARGE', label: 'L' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => {
+                        audioManager.playSfx('button');
+                        setDamageTextScale(opt.key);
+                      }}
+                      className={`px-2.5 py-1 rounded-md border font-mono text-[10px] font-black transition ${
+                        activeDmgScale === opt.key
+                          ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100'
+                          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/85 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-300">
+                  Ult Cut-In
+                </span>
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      { key: 'FULL', label: 'FULL' },
+                      { key: 'ONCE', label: '1×' },
+                      { key: 'OFF', label: 'OFF' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => {
+                        audioManager.playSfx('button');
+                        setUltCutInMode(opt.key);
+                      }}
+                      className={`px-2 py-1 rounded-md border font-display text-[10px] font-black uppercase transition ${
+                        activeCutInMode === opt.key
+                          ? 'bg-amber-400/25 border-amber-300 text-amber-100'
+                          : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Live Buffs & Debuffs Inspector */}
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1">
+              <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-amber-300">
+                Active Battlefield Buffs &amp; Debuffs
+              </div>
+
+              {/* Boss Statuses */}
+              {boss && (
+                <div className="rounded-xl bg-rose-950/30 border border-rose-400/40 p-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display font-black text-xs text-rose-200 uppercase">
+                      Boss • {boss.name}
+                    </span>
+                    <span className="font-mono text-[10px] text-rose-300">
+                      HP {Math.round((boss.hp / Math.max(1, boss.maxHp)) * 100)}%
+                    </span>
+                  </div>
+                  {(boss.activeStatuses?.length ?? 0) === 0 ? (
+                    <div className="text-[10px] text-slate-400">
+                      No active debuffs or shields on boss right now.
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {boss.activeStatuses!.map((st) => (
+                        <div
+                          key={st.id}
+                          title={st.desc}
+                          className="rounded-lg bg-slate-950/90 border px-2 py-1 text-left max-w-full"
+                          style={{ borderColor: `${st.color}88` }}
+                        >
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                            <span style={{ color: st.color }}>{st.label}</span>
+                            {st.remainingSec !== undefined && (
+                              <span className="font-mono text-[9px] text-slate-300">
+                                {st.remainingSec}s
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[9px] text-slate-400 leading-snug">{st.desc}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Squad Heroes Statuses */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {heroes.map((h) => {
+                  const statuses = h.activeStatuses ?? [];
+                  return (
+                    <div
+                      key={h.heroId}
+                      className="rounded-xl bg-slate-950/80 border border-white/10 p-2.5 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display font-black text-xs text-white truncate">
+                          {h.name}
+                        </span>
+                        <span
+                          className={`font-mono text-[10px] font-bold ${
+                            !h.alive
+                              ? 'text-rose-400'
+                              : h.hp < h.maxHp * 0.4
+                                ? 'text-amber-300'
+                                : 'text-emerald-300'
+                          }`}
+                        >
+                          {!h.alive
+                            ? 'KO'
+                            : `${Math.round((h.hp / Math.max(1, h.maxHp)) * 100)}% HP`}
+                        </span>
+                      </div>
+                      {statuses.length === 0 ? (
+                        <div className="text-[10px] text-slate-500">No temporary buffs active.</div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1">
+                          {statuses.map((st) => (
+                            <div
+                              key={st.id}
+                              title={st.desc}
+                              className="rounded-md bg-slate-900/95 border px-1.5 py-0.5 text-[9px]"
+                              style={{ borderColor: `${st.color}77` }}
+                            >
+                              <span className="font-bold" style={{ color: st.color }}>
+                                {st.label}
+                              </span>
+                              {st.remainingSec !== undefined && (
+                                <span className="ml-1 font-mono text-slate-300">
+                                  {st.remainingSec}s
+                                </span>
+                              )}
+                              <div className="text-[8px] text-slate-400 leading-tight line-clamp-1">
+                                {st.desc}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10 shrink-0">
               <button
                 onClick={() => {
                   audioManager.playSfx('button');
                   setShowCombatSettings(true);
                 }}
-                className="rpg-blade w-full py-2.5 text-amber-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"
+                className="rpg-blade py-2.5 text-amber-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"
               >
-                <Settings className="w-3.5 h-3.5" /> Audio & Combat Settings
+                <Settings className="w-3.5 h-3.5" /> Full Settings
               </button>
               <button
                 onClick={() => {
-                  useCombatStore.getState().resetForStage(stageId, `${resolvedStageDef.code} ${resolvedStageDef.name}`, resolvedStageDef.waves.length);
+                  useCombatStore
+                    .getState()
+                    .resetForStage(
+                      stageId,
+                      `${resolvedStageDef.code} ${resolvedStageDef.name}`,
+                      resolvedStageDef.waves.length,
+                    );
                   setRunSeed((s) => s + 1);
                 }}
-                className="rpg-blade w-full py-2.5 text-white font-bold text-xs uppercase tracking-wider"
+                className="rpg-blade py-2.5 text-white font-bold text-xs uppercase tracking-wider"
               >
                 Restart Stage
               </button>
               <button
                 onClick={onExit}
-                className="w-full py-2.5 rounded-xl bg-rose-950/75 border border-rose-500/50 text-rose-200 font-bold text-xs uppercase tracking-wider hover:bg-rose-900/75"
+                className="py-2.5 rounded-xl bg-rose-950/75 border border-rose-500/50 text-rose-200 font-bold text-xs uppercase tracking-wider hover:bg-rose-900/75"
               >
-                {isWorldBossStage
-                  ? 'Return to World Boss Raid'
-                  : isLabyrinthStage
-                    ? 'Return to Starlight Labyrinth'
-                    : isSandboxStage
-                      ? 'Return to DPS Sandbox'
-                      : isSpireStage
-                        ? 'Return to Astral Spire'
-                        : isDungeonStage
-                          ? 'Return to Rift Dungeons'
-                          : 'Retreat to Command Deck'}
+                {isTrialStage
+                  ? 'Return to Summon'
+                  : isWorldBossStage
+                    ? 'Return to Raid'
+                    : isLabyrinthStage
+                      ? 'Return to Labyrinth'
+                      : isSandboxStage
+                        ? 'Return to DPS Lab'
+                        : isSpireStage
+                          ? 'Return to Spire'
+                          : isDungeonStage
+                            ? 'Return to Dungeons'
+                            : 'Retreat to Lobby'}
               </button>
             </div>
           </div>
@@ -1325,20 +1554,39 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                 : undefined
           }
           canReplay={canReplayBattle}
+          autoRepeatQueue={
+            autoRepeatQueue && autoRepeatQueue.stageId === stageId ? autoRepeatQueue : null
+          }
+          onAutoRepeatNext={() => {
+            const nextQ = advanceAutoRepeat();
+            if (!nextQ) return;
+            useCombatStore
+              .getState()
+              .resetForStage(
+                stageId,
+                `${resolvedStageDef.code} ${resolvedStageDef.name}`,
+                resolvedStageDef.waves.length,
+              );
+            setRunSeed((s) => s + 1);
+          }}
+          onCancelAutoRepeat={() => clearAutoRepeat()}
           exitLabel={
-            isWorldBossStage
-              ? 'Raid Hub'
-              : isLabyrinthStage
-                ? 'Labyrinth Map'
-                : isSandboxStage
-                  ? 'DPS Lab'
-                  : isSpireStage
-                    ? 'Astral Spire'
-                    : isDungeonStage
-                      ? 'Dungeons'
-                      : 'Lobby'
+            isTrialStage
+              ? 'Summon Banner'
+              : isWorldBossStage
+                ? 'Raid Hub'
+                : isLabyrinthStage
+                  ? 'Labyrinth Map'
+                  : isSandboxStage
+                    ? 'DPS Lab'
+                    : isSpireStage
+                      ? 'Astral Spire'
+                      : isDungeonStage
+                        ? 'Dungeons'
+                        : 'Lobby'
           }
           onReplay={() => {
+            clearAutoRepeat();
             useCombatStore.getState().resetForStage(stageId, `${resolvedStageDef.code} ${resolvedStageDef.name}`, resolvedStageDef.waves.length);
             setRunSeed((s) => s + 1);
           }}

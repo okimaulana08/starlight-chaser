@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { encodeHeroTrialStageId } from './data/heroTrial';
 import type { ShopCategory } from './data/materials';
 import { parseCampaignStageId } from './data/stages';
 import { audioManager } from './engine/AudioManager';
@@ -30,11 +31,12 @@ export const App: React.FC = () => {
   const [screen, setScreen] = useState<ScreenId>('LOBBY');
   const [activeStageId, setActiveStageId] = useState<string>('stage_1_1');
   const [combatReturnScreen, setCombatReturnScreen] = useState<
-    'LOBBY' | 'DUNGEON' | 'SPIRE' | 'ENDGAME'
+    'LOBBY' | 'DUNGEON' | 'SPIRE' | 'ENDGAME' | 'GACHA'
   >('LOBBY');
   const [endgameTab, setEndgameTab] = useState<EndgameTab>('RAID');
   const [shopTab, setShopTab] = useState<ShopCategory>('GROWTH');
   const [gachaTab, setGachaTab] = useState<'EVENT' | 'HERO' | 'PET' | 'RELIC'>('EVENT');
+  const [gachaEventId, setGachaEventId] = useState<string | undefined>(undefined);
   const [dungeonFocus, setDungeonFocus] = useState<{
     dungeonId: DungeonId;
     faction?: Faction;
@@ -57,16 +59,24 @@ export const App: React.FC = () => {
 
   const handleStartCombat = (
     stageId: string,
-    returnTo: 'LOBBY' | 'DUNGEON' | 'SPIRE' | 'ENDGAME' = 'LOBBY',
+    returnTo: 'LOBBY' | 'DUNGEON' | 'SPIRE' | 'ENDGAME' | 'GACHA' = 'LOBBY',
+    opts?: { autoRepeatRuns?: number },
   ) => {
     // Synchronously wipe stale Victory/Defeat state BEFORE mounting CombatHUD (prevents Stage Cleared flash!)
-    useCombatStore.getState().resetForStage(stageId, '', 1);
+    const combatStore = useCombatStore.getState();
+    combatStore.resetForStage(stageId, '', 1);
+    if (opts?.autoRepeatRuns && opts.autoRepeatRuns > 1) {
+      combatStore.startAutoRepeat(stageId, opts.autoRepeatRuns);
+    } else if (combatStore.autoRepeatQueue?.stageId !== stageId) {
+      combatStore.clearAutoRepeat();
+    }
     if (
       !stageId.startsWith('dungeon__') &&
       !stageId.startsWith('spire__') &&
       !stageId.startsWith('raid__') &&
       !stageId.startsWith('labyrinth__') &&
-      !stageId.startsWith('sandbox__')
+      !stageId.startsWith('sandbox__') &&
+      !stageId.startsWith('trial__')
     ) {
       const store = usePlayerStore.getState();
       store.setSelectedStage(stageId);
@@ -78,7 +88,9 @@ export const App: React.FC = () => {
   };
 
   const handleExitCombat = () => {
-    useCombatStore.getState().setCombatResult(null);
+    const combatStore = useCombatStore.getState();
+    combatStore.setCombatResult(null);
+    combatStore.clearAutoRepeat();
     setScreen(combatReturnScreen);
   };
 
@@ -139,7 +151,9 @@ export const App: React.FC = () => {
                 initialDungeonId={dungeonFocus.dungeonId}
                 initialFaction={dungeonFocus.faction}
                 onBack={() => setScreen('LOBBY')}
-                onDeployDungeon={(stageId) => handleStartCombat(stageId, 'DUNGEON')}
+                onDeployDungeon={(stageId, autoRepeatRuns) =>
+                  handleStartCombat(stageId, 'DUNGEON', { autoRepeatRuns })
+                }
                 onOpenShop={handleOpenShop}
               />
             )}
@@ -176,6 +190,12 @@ export const App: React.FC = () => {
             {screen === 'GACHA' && (
               <GachaScreen
                 initialTab={gachaTab}
+                initialEventId={gachaEventId}
+                onTryHero={(heroId, eventId) => {
+                  setGachaTab('EVENT');
+                  if (eventId) setGachaEventId(eventId);
+                  handleStartCombat(encodeHeroTrialStageId(heroId), 'GACHA');
+                }}
                 onBack={() => {
                   setGachaTab('EVENT');
                   setScreen('LOBBY');

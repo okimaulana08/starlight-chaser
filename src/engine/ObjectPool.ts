@@ -1,4 +1,5 @@
 import { Container, Sprite, Text, TextStyle, type Texture } from 'pixi.js';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { VfxTextureAtlas, type VfxTexKey } from './VfxTextureAtlas';
 
 export type HitImpactStyle = 'SLASH' | 'PIERCE' | 'ARCANE' | 'BLUNT' | 'HEAL';
@@ -872,12 +873,14 @@ export class ObjectPool {
   ): void {
     const t = this.texts.find((item) => !item.active);
     if (!t) return;
+    const scalePref = useSettingsStore.getState().damageTextScale ?? 'NORMAL';
+    const userMult = scalePref === 'COMPACT' ? 0.76 : scalePref === 'LARGE' ? 1.28 : 1.0;
     t.active = true;
     t.maxLife = isCrit ? 0.95 : 0.75;
     t.life = t.maxLife;
     t.vx = (Math.random() - 0.5) * 38;
     t.vy = isCrit ? -96 : -70;
-    t.baseScale = isCrit ? 1.2 : 0.96;
+    t.baseScale = (isCrit ? 1.2 : 0.96) * userMult;
 
     t.text.style = isCrit ? this.critStyle : this.normalStyle;
     t.text.tint = colorHex;

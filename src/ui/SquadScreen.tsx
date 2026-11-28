@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Bookmark,
   Crown,
   Heart,
   Lock,
   RefreshCw,
+  Save,
   ShoppingBag,
   Sparkles,
   Star,
@@ -51,10 +53,12 @@ import { ConstellationModal } from './ConstellationModal';
 import { EquipIcon, GameIcon, MaterialIcon } from './GameIcon';
 import { GearReforgeModal } from './GearReforgeModal';
 import { AwakenModal, LevelUpModal, TranscendModal } from './HeroGrowthModals';
+import { MaterialSourceModal, type FarmableResourceKey } from './MaterialSourceModal';
 import { PartyManagerModal } from './PartyManagerModal';
 import {
   AnimatedNumber,
   CornerFiligree,
+  ForgeSparkBurst,
   RpgBackButton,
   RpgButton,
   RpgEquipSlot,
@@ -95,6 +99,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
     ownedPets,
     activePetId,
     equipmentInventory,
+    gearLoadouts,
     unlockedCodexIds,
     giveBondGift,
     equipRelic,
@@ -103,6 +108,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
     levelUpPet,
     toggleHeroTranscendedVisual,
     toggleGearLock,
+    saveGearLoadout,
+    applyGearLoadout,
+    deleteGearLoadout,
     autoEquipBestGear,
     batchSalvageGear,
     enhanceGear,
@@ -113,6 +121,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   const [rightTab, setRightTab] = useState<'GEAR' | 'RELIC' | 'PETS' | 'SKILLS'>('GEAR');
   const [activeSlot, setActiveSlot] = useState<EquipmentSlot>('WEAPON');
   const [showBatchSalvage, setShowBatchSalvage] = useState(false);
+  const [showLoadouts, setShowLoadouts] = useState(false);
+  const [loadoutNameInput, setLoadoutNameInput] = useState('');
+  const [forgeBurst, setForgeBurst] = useState<{ key: number; outcome: 'SUCCESS' | 'FAIL' | 'MAX' }>({
+    key: 0,
+    outcome: 'SUCCESS',
+  });
+  const [inspectMaterialKey, setInspectMaterialKey] = useState<FarmableResourceKey | null>(null);
   const [statusMessage, setStatusMessage] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null);
   const [upgradePulse, setUpgradePulse] = useState<{ id: number; label: string; color: string } | null>(null);
   const [showPartyModal, setShowPartyModal] = useState(false);
@@ -265,10 +280,23 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
     ownedHero.awakening >= 6 && (heroDef.tier === 'UR' || heroDef.tier === 'SSR');
 
   const handleEnhance = (uid: string) => {
+    const prevLevel = equipmentInventory.find((i) => i.uid === uid)?.enhanceLevel ?? 0;
     const res = enhanceGear(uid);
     showNotice(res.message, res.ok && res.succeeded ? 'ok' : 'warn');
     audioManager.playSfx(res.ok && res.succeeded ? 'forge' : 'button');
-    if (res.ok && res.succeeded) triggerUpgradeFx('FORGE ENHANCED!', '#f5c84c');
+    if (res.ok) {
+      const nextLevel = prevLevel + (res.succeeded ? 1 : 0);
+      setForgeBurst({
+        key: Date.now(),
+        outcome: !res.succeeded ? 'FAIL' : nextLevel >= 15 ? 'MAX' : 'SUCCESS',
+      });
+    }
+    if (res.ok && res.succeeded) {
+      triggerUpgradeFx(
+        prevLevel + 1 >= 15 ? '✦ MAX +15 CELESTIAL! ✦' : `FORGED +${prevLevel + 1}!`,
+        prevLevel + 1 >= 15 ? '#e879f9' : '#f5c84c',
+      );
+    }
   };
 
   return (
@@ -813,29 +841,49 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
 
           {rightTab === 'GEAR' && (
             <div className="flex-1 flex flex-col gap-2.5 min-h-0">
-              {/* Smart Gear QoL Toolbar: Auto-Equip Best + Batch Salvage */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <RpgButton
-                  variant="cyan"
-                  size="xs"
-                  onClick={() => {
-                    const res = autoEquipBestGear(heroDef.id);
-                    audioManager.playSfx(res.changedSlots > 0 ? 'forge' : 'button');
-                    showNotice(res.message, res.changedSlots > 0 ? 'ok' : 'warn');
-                    if (res.changedSlots > 0) {
-                      triggerUpgradeFx('AUTO-EQUIPPED BEST!', '#38e8ff');
-                    }
-                  }}
-                  className="font-display font-black uppercase tracking-wider"
-                >
-                  <Wand2 className="w-3.5 h-3.5" /> Auto-Equip Best
-                </RpgButton>
+              {/* Smart Gear QoL Toolbar: Auto-Equip Best + Loadouts + Batch Salvage */}
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <RpgButton
+                    variant="cyan"
+                    size="xs"
+                    onClick={() => {
+                      const res = autoEquipBestGear(heroDef.id);
+                      audioManager.playSfx(res.changedSlots > 0 ? 'forge' : 'button');
+                      showNotice(res.message, res.changedSlots > 0 ? 'ok' : 'warn');
+                      if (res.changedSlots > 0) {
+                        triggerUpgradeFx('AUTO-EQUIPPED BEST!', '#38e8ff');
+                      }
+                    }}
+                    className="font-display font-black uppercase tracking-wider"
+                  >
+                    <Wand2 className="w-3.5 h-3.5" /> Auto-Equip
+                  </RpgButton>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioManager.playSfx('button');
+                      setShowLoadouts((v) => !v);
+                      setShowBatchSalvage(false);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition ${
+                      showLoadouts
+                        ? 'bg-amber-500/20 border-amber-300 text-amber-200'
+                        : 'bg-slate-950/85 border-slate-700 hover:border-amber-400/60 text-slate-300 hover:text-amber-200'
+                    }`}
+                  >
+                    <Bookmark className="w-3.5 h-3.5" />
+                    <span>Loadouts ({(gearLoadouts ?? []).length}/6)</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
                   onClick={() => {
                     audioManager.playSfx('button');
                     setShowBatchSalvage((v) => !v);
+                    setShowLoadouts(false);
                   }}
                   className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition ${
                     showBatchSalvage
@@ -844,9 +892,102 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Batch Salvage ({salvageableEpicZeroCount})</span>
+                  <span>Salvage ({salvageableEpicZeroCount})</span>
                 </button>
               </div>
+
+              {/* GEAR LOADOUT PRESETS DRAWER (Save / 1-Click Equip / Delete up to 6 Sets!) */}
+              {showLoadouts && (
+                <div className="rounded-xl bg-amber-950/25 border border-amber-400/45 p-2.5 space-y-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-display font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                      <Bookmark className="w-3 h-3" /> 4-Slot Gear Loadout Presets
+                    </span>
+                    <span className="text-[9px] text-slate-400">
+                      1-click swap onto {heroDef.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={loadoutNameInput}
+                      onChange={(e) => setLoadoutNameInput(e.target.value)}
+                      placeholder={`${heroDef.name} Raid Set`}
+                      maxLength={22}
+                      className="flex-1 min-w-0 rounded-lg bg-slate-950/90 border border-amber-400/35 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300 select-text"
+                    />
+                    <RpgButton
+                      variant="gold"
+                      size="xs"
+                      onClick={() => {
+                        const targetName = loadoutNameInput.trim() || `${heroDef.name} Set`;
+                        const res = saveGearLoadout(targetName, heroDef.id);
+                        audioManager.playSfx(res.ok ? 'forge' : 'button');
+                        showNotice(res.message, res.ok ? 'ok' : 'warn');
+                        if (res.ok) setLoadoutNameInput('');
+                      }}
+                      className="shrink-0 font-display font-black uppercase"
+                    >
+                      <Save className="w-3 h-3" /> Save Current
+                    </RpgButton>
+                  </div>
+                  {(gearLoadouts ?? []).length === 0 ? (
+                    <div className="text-[10px] text-slate-400 py-1">
+                      No saved gear loadouts yet. Equip your favorite 4-piece build and click Save Current!
+                    </div>
+                  ) : (
+                    <div className="space-y-1 max-h-32 overflow-y-auto pr-0.5">
+                      {(gearLoadouts ?? []).map((preset) => {
+                        const count = Object.values(preset.slots).filter(Boolean).length;
+                        return (
+                          <div
+                            key={preset.id}
+                            className="rounded-lg bg-slate-950/85 border border-white/10 px-2.5 py-1.5 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-display font-bold text-xs text-white truncate">
+                                {preset.name}
+                              </div>
+                              <div className="text-[9px] text-slate-400 font-mono">
+                                {count} gear slot{count === 1 ? '' : 's'} saved
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <RpgButton
+                                variant="cyan"
+                                size="xs"
+                                onClick={() => {
+                                  const res = applyGearLoadout(preset.id, heroDef.id);
+                                  audioManager.playSfx(res.ok ? 'forge' : 'button');
+                                  showNotice(res.message, res.ok ? 'ok' : 'warn');
+                                  if (res.ok) {
+                                    triggerUpgradeFx(`EQUIPPED: ${preset.name.toUpperCase()}`, '#38e8ff');
+                                  }
+                                }}
+                                className="font-display font-black uppercase"
+                              >
+                                Equip
+                              </RpgButton>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  audioManager.playSfx('button');
+                                  deleteGearLoadout(preset.id);
+                                  showNotice(`Deleted loadout "${preset.name}".`, 'warn');
+                                }}
+                                title="Delete Loadout"
+                                className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-300 transition"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {showBatchSalvage && (
                 <div className="rounded-xl bg-rose-950/35 border border-rose-500/45 p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -933,9 +1074,20 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div
-                        className="w-12 h-12 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0 mt-0.5"
+                        className={`relative w-12 h-12 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                          equippedItemForSlot.enhanceLevel >= 15
+                            ? 'gear-aura-15'
+                            : equippedItemForSlot.enhanceLevel >= 12
+                              ? 'gear-aura-12'
+                              : ''
+                        }`}
                         style={{
-                          borderColor: `${RARITY_COLORS[equippedItemForSlot.rarity]}aa`,
+                          borderColor:
+                            equippedItemForSlot.enhanceLevel >= 15
+                              ? '#e879f9'
+                              : equippedItemForSlot.enhanceLevel >= 12
+                                ? '#fde047'
+                                : `${RARITY_COLORS[equippedItemForSlot.rarity]}aa`,
                           boxShadow: `inset 0 0 14px ${RARITY_COLORS[equippedItemForSlot.rarity]}33`,
                         }}
                       >
@@ -944,6 +1096,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                           rarity={equippedItemForSlot.rarity}
                           className="w-10 h-10"
                         />
+                        <ForgeSparkBurst burstKey={forgeBurst.key} outcome={forgeBurst.outcome} />
                       </div>
                       <div className="min-w-0">
                         <div
@@ -1031,30 +1184,78 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     </div>
                   </div>
 
-                  {/* Tiered Forge Material Cost Strip */}
+                  {/* Tiered Forge Material Cost Strip (Tap any material to open Go-Farm Shortcut!) */}
                   {equippedItemForSlot.enhanceLevel < 15 && (() => {
                     const cost = getEnhanceCost(equippedItemForSlot);
                     return (
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[10px] font-mono">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className={gold >= cost.gold ? 'text-amber-300 font-bold' : 'text-rose-300 font-bold'}>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              audioManager.playSfx('button');
+                              setInspectMaterialKey('gold');
+                            }}
+                            title="Tap for Gold farming sources"
+                            className={`px-1.5 py-0.5 rounded-md border transition hover:brightness-125 ${
+                              gold >= cost.gold
+                                ? 'bg-amber-500/10 border-amber-400/30 text-amber-300 font-bold'
+                                : 'bg-rose-500/15 border-rose-400/50 text-rose-300 font-bold'
+                            }`}
+                          >
                             {cost.gold.toLocaleString()}g
-                          </span>
-                          <span className={`inline-flex items-center gap-1 font-bold ${forgeStones >= cost.forgeStones ? 'text-violet-300' : 'text-rose-300'}`}>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              audioManager.playSfx('button');
+                              setInspectMaterialKey('forgeStones');
+                            }}
+                            title="Tap to Go Farm Forge Stones"
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border font-bold transition hover:brightness-125 ${
+                              forgeStones >= cost.forgeStones
+                                ? 'bg-violet-500/10 border-violet-400/30 text-violet-300'
+                                : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                            }`}
+                          >
                             <MaterialIcon material="forgeStones" className="w-3.5 h-3.5" />
                             {forgeStones}/{cost.forgeStones}
-                          </span>
+                          </button>
                           {cost.starIronIngots > 0 && (
-                            <span className={`inline-flex items-center gap-1 font-bold ${starIronIngots >= cost.starIronIngots ? 'text-sky-300' : 'text-rose-300'}`}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                audioManager.playSfx('button');
+                                setInspectMaterialKey('starIronIngots');
+                              }}
+                              title="Tap to Go Farm Star-Iron Ingots"
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border font-bold transition hover:brightness-125 ${
+                                starIronIngots >= cost.starIronIngots
+                                  ? 'bg-sky-500/10 border-sky-400/30 text-sky-300'
+                                  : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                              }`}
+                            >
                               <MaterialIcon material="starIronIngots" className="w-3.5 h-3.5" />
                               {starIronIngots}/{cost.starIronIngots}
-                            </span>
+                            </button>
                           )}
                           {cost.astralAnvilCores > 0 && (
-                            <span className={`inline-flex items-center gap-1 font-bold ${astralAnvilCores >= cost.astralAnvilCores ? 'text-amber-200' : 'text-rose-300'}`}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                audioManager.playSfx('button');
+                                setInspectMaterialKey('astralAnvilCores');
+                              }}
+                              title="Tap to Go Farm Astral Anvil Cores"
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border font-bold transition hover:brightness-125 ${
+                                astralAnvilCores >= cost.astralAnvilCores
+                                  ? 'bg-amber-500/10 border-amber-400/35 text-amber-200'
+                                  : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                              }`}
+                            >
                               <MaterialIcon material="astralAnvilCores" className="w-3.5 h-3.5" />
                               {astralAnvilCores}/{cost.astralAnvilCores}
-                            </span>
+                            </button>
                           )}
                         </div>
                         <span
@@ -1094,9 +1295,20 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className="relative w-10 h-10 rounded-xl bg-slate-900 border flex items-center justify-center shrink-0"
+                          className={`relative w-10 h-10 rounded-xl bg-slate-900 border flex items-center justify-center shrink-0 ${
+                            eq.enhanceLevel >= 15
+                              ? 'gear-aura-15'
+                              : eq.enhanceLevel >= 12
+                                ? 'gear-aura-12'
+                                : ''
+                          }`}
                           style={{
-                            borderColor: `${RARITY_COLORS[eq.rarity]}88`,
+                            borderColor:
+                              eq.enhanceLevel >= 15
+                                ? '#e879f9'
+                                : eq.enhanceLevel >= 12
+                                  ? '#fde047'
+                                  : `${RARITY_COLORS[eq.rarity]}88`,
                             boxShadow: `inset 0 0 10px ${RARITY_COLORS[eq.rarity]}28`,
                           }}
                         >
@@ -1556,6 +1768,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         onSwitchToTranscend={() => setShowTranscendModal(true)}
         onOpenShop={onOpenShop}
         onOpenDungeon={onOpenDungeon}
+        onInspectMaterial={setInspectMaterialKey}
       />
 
       <LevelUpModal
@@ -1571,6 +1784,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         onSwitchToTranscend={() => setShowTranscendModal(true)}
         onOpenShop={onOpenShop}
         onOpenDungeon={onOpenDungeon}
+        onInspectMaterial={setInspectMaterialKey}
       />
 
       <TranscendModal
@@ -1584,6 +1798,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         }}
         onOpenShop={onOpenShop}
         onOpenDungeon={onOpenDungeon}
+        onInspectMaterial={setInspectMaterialKey}
       />
 
       <ConstellationModal
@@ -1602,10 +1817,21 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         open={Boolean(reforgeTargetItem)}
         item={reforgeTargetItem}
         onClose={() => setReforgeTargetUid(null)}
+        onInspectMaterial={(mat) => {
+          setReforgeTargetUid(null);
+          setInspectMaterialKey(mat);
+        }}
         onApplied={(msg) => {
           triggerUpgradeFx('✦ SUBSTATS REFORGED!', '#38e8ff');
           showNotice(msg, 'ok');
         }}
+      />
+
+      <MaterialSourceModal
+        resourceKey={inspectMaterialKey}
+        onClose={() => setInspectMaterialKey(null)}
+        onOpenDungeon={onOpenDungeon}
+        onOpenShop={onOpenShop}
       />
     </div>
   );

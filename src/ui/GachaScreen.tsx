@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
+import { CheckCircle2, History, ShoppingBag, Swords, X } from 'lucide-react';
 import {
   EVENT_HERO_BANNERS,
   HERO_BANNER_STANDARD,
@@ -8,6 +8,7 @@ import {
   RELIC_BANNER,
 } from '../data/banners';
 import { HEROES, HERO_MAP } from '../data/heroes';
+import { HERO_TRIAL_FIRST_CLEAR_CRYSTALS } from '../data/heroTrial';
 import { PET_MAP } from '../data/pets';
 import { RELIC_MAP } from '../data/relics';
 import { audioManager } from '../engine/AudioManager';
@@ -33,10 +34,17 @@ export type SummonMainTab = 'EVENT' | 'HERO' | 'PET' | 'RELIC';
 
 interface GachaScreenProps {
   initialTab?: SummonMainTab;
+  initialEventId?: string;
+  onTryHero?: (heroId: string, eventId?: string) => void;
   onBack: () => void;
 }
 
-export const GachaScreen: React.FC<GachaScreenProps> = ({ initialTab = 'EVENT', onBack }) => {
+export const GachaScreen: React.FC<GachaScreenProps> = ({
+  initialTab = 'EVENT',
+  initialEventId,
+  onTryHero,
+  onBack,
+}) => {
   const {
     starlightCrystals,
     starlightTokens,
@@ -48,20 +56,44 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({ initialTab = 'EVENT', 
     guaranteedFeaturedHero,
     guaranteedFeaturedRelic,
     guaranteedFeaturedPet,
+    gachaHistory,
+    clearedHeroTrials,
     pullBanner,
     sparkExchange,
   } = usePlayerStore();
 
   const [mainTab, setMainTab] = useState<SummonMainTab>(initialTab);
-  const [activeEventId, setActiveEventId] = useState<string>(EVENT_HERO_BANNERS[0].id);
+  const [activeEventId, setActiveEventId] = useState<string>(
+    initialEventId && EVENT_HERO_BANNERS.some((b) => b.id === initialEventId)
+      ? initialEventId
+      : EVENT_HERO_BANNERS[0].id,
+  );
   const [phase, setPhase] = useState<'IDLE' | 'CINEMATIC' | 'SPOTLIGHT' | 'REVEAL'>('IDLE');
   const [pendingResults, setPendingResults] = useState<GachaPullResult[]>([]);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [inspectedResult, setInspectedResult] = useState<GachaPullResult | null>(null);
   const [summonSeq, setSummonSeq] = useState(0);
   const [showSparkShop, setShowSparkShop] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'HIGH' | 'HERO' | 'PET' | 'RELIC'>('ALL');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [failedBgs, setFailedBgs] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (initialEventId && EVENT_HERO_BANNERS.some((b) => b.id === initialEventId)) {
+      setActiveEventId(initialEventId);
+    }
+  }, [initialEventId]);
+
+  const historyList = gachaHistory ?? [];
+  const filteredHistory = useMemo(() => {
+    if (historyFilter === 'ALL') return historyList;
+    if (historyFilter === 'HIGH') {
+      return historyList.filter((h) => h.tier === 'UR' || h.tier === 'SSR');
+    }
+    return historyList.filter((h) => h.kind === historyFilter);
+  }, [historyList, historyFilter]);
+  const clearedTrialsSet = useMemo(() => new Set(clearedHeroTrials ?? []), [clearedHeroTrials]);
 
   // Build spotlight showcase queue:
   // - 1× pull: always spotlight the pulled Hero or Relic directly
@@ -289,6 +321,19 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({ initialTab = 'EVENT', 
             <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5" />
             <span className="font-mono text-white">{starlightCrystals.toLocaleString()}</span>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              audioManager.playSfx('button');
+              setShowHistoryModal(true);
+            }}
+            className="rpg-panel-subtle hover:border-cyan-400 px-2.5 sm:px-3 py-1.5 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase text-cyan-200 transition"
+            title="View last 50 Summon Pull History & Pity Log"
+          >
+            <History className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">History</span>
+            <span className="font-mono text-[10px] text-cyan-300">({historyList.length})</span>
+          </button>
           <button
             onClick={() => setShowSparkShop(true)}
             className="rpg-panel-subtle hover:border-amber-400 px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase text-amber-300"
@@ -622,6 +667,54 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({ initialTab = 'EVENT', 
             </div>
           </div>
 
+          {/* FEATURED HERO TRIAL STAGE BAR (Test Lv.80 UR/SSR Before Summoning!) */}
+          {banner.type === 'HERO' && !isStandardHeroBanner && onTryHero && featuredItems.length > 0 && (
+            <div className="rounded-xl bg-slate-950/80 border border-cyan-400/35 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[9px] font-display font-black uppercase tracking-[0.18em] text-cyan-300 flex items-center gap-1">
+                  <Swords className="w-3 h-3" /> Hero Trial Stage (Lv.80 +12 Showcase)
+                </div>
+                <div className="text-[10px] text-slate-300 mt-0.5">
+                  Test skills &amp; 1080p Ultimate Cut-In for free —{' '}
+                  <span className="text-amber-300 font-bold">
+                    +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS} Crystals
+                  </span>{' '}
+                  First Clear!
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {featuredItems.map((item) => {
+                  const cleared = clearedTrialsSet.has(item.id);
+                  return (
+                    <button
+                      key={`trial_${item.id}`}
+                      type="button"
+                      onClick={() => {
+                        audioManager.playSfx('button');
+                        onTryHero(item.id, activeEventBanner.id);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-md ${
+                        item.tier === 'UR'
+                          ? 'bg-gradient-to-r from-fuchsia-600/80 via-purple-600/80 to-amber-500/80 border-white/75 text-white hover:brightness-110'
+                          : 'bg-gradient-to-r from-cyan-600/80 to-emerald-600/80 border-cyan-200/75 text-white hover:brightness-110'
+                      }`}
+                    >
+                      <Swords className="w-3 h-3" />
+                      <span>Try {item.name}</span>
+                      {cleared ? (
+                        <CheckCircle2 className="w-3 h-3 text-emerald-200" />
+                      ) : (
+                        <span className="px-1 py-0.2 rounded bg-slate-950/75 text-amber-300 font-mono text-[9px]">
+                          +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {isStandardHeroBanner && excludedEventNames.length > 0 && (
             <div className="rounded-xl bg-slate-950/75 border border-amber-400/25 px-3 py-2 text-[11px] leading-relaxed space-y-0.5">
               <div className="text-amber-200 font-bold">
@@ -930,6 +1023,190 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({ initialTab = 'EVENT', 
           </motion.div>
         </motion.div>
       )}
+      </AnimatePresence>
+
+      {/* SUMMON PULL HISTORY MODAL (Last 50 Pulls + Pity Overview) */}
+      <AnimatePresence>
+        {showHistoryModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowHistoryModal(false)}
+            className="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.93, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative rpg-panel w-full max-w-2xl max-h-[86dvh] flex flex-col overflow-hidden border-cyan-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
+            >
+              <CornerFiligree color="#38e8ff" size={11} opacity={0.85} />
+              <div className="shrink-0 px-4 sm:px-5 py-3.5 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center">
+                    <History className="w-4 h-4 text-cyan-300" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
+                      ASTRAL ARCHIVE • LAST 50 RECORDS
+                    </div>
+                    <h3 className="font-display text-lg font-black text-white leading-tight">
+                      Summon Pull History
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(false)}
+                  className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-300 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Current Pity Overview Strip */}
+              <div className="shrink-0 px-4 sm:px-5 py-2.5 bg-slate-950/60 border-b border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div className="rounded-lg bg-fuchsia-950/35 border border-fuchsia-400/35 px-2 py-1.5">
+                  <div className="text-[9px] font-display font-black uppercase text-fuchsia-300">UR Pity</div>
+                  <div className="font-mono text-xs font-black text-white">{pityCounterUR ?? 0} / 100</div>
+                </div>
+                <div className="rounded-lg bg-amber-950/35 border border-amber-400/35 px-2 py-1.5">
+                  <div className="text-[9px] font-display font-black uppercase text-amber-300">Hero SSR</div>
+                  <div className="font-mono text-xs font-black text-white">{pityCounterHero} / 80</div>
+                </div>
+                <div className="rounded-lg bg-cyan-950/35 border border-cyan-400/35 px-2 py-1.5">
+                  <div className="text-[9px] font-display font-black uppercase text-cyan-300">Pet SSR</div>
+                  <div className="font-mono text-xs font-black text-white">{pityCounterPet ?? 0} / 45</div>
+                </div>
+                <div className="rounded-lg bg-sky-950/35 border border-sky-400/35 px-2 py-1.5">
+                  <div className="text-[9px] font-display font-black uppercase text-sky-300">Relic SSR</div>
+                  <div className="font-mono text-xs font-black text-white">{pityCounterRelic} / 60</div>
+                </div>
+              </div>
+
+              {/* Filter Chips */}
+              <div className="shrink-0 px-4 sm:px-5 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {(
+                    [
+                      { key: 'ALL', label: `All (${historyList.length})` },
+                      { key: 'HIGH', label: 'UR / SSR Only' },
+                      { key: 'HERO', label: 'Heroes' },
+                      { key: 'PET', label: 'Pets' },
+                      { key: 'RELIC', label: 'Relics' },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => {
+                        audioManager.playSfx('button');
+                        setHistoryFilter(f.key);
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-display font-black uppercase tracking-wider border transition ${
+                        historyFilter === f.key
+                          ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
+                          : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[10px] font-mono text-slate-400">
+                  Showing {filteredHistory.length} pull{filteredHistory.length === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              {/* Scrollable Records */}
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-1.5">
+                {filteredHistory.length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <History className="w-10 h-10 mx-auto text-slate-600" />
+                    <div className="font-display text-sm font-black text-slate-300">
+                      No Summon Records Yet
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Your latest 50 Hero, Pet, and Relic summons will be logged automatically here.
+                    </p>
+                  </div>
+                ) : (
+                  filteredHistory.map((entry) => {
+                    const isUr = entry.tier === 'UR';
+                    const isSsr = entry.tier === 'SSR';
+                    const isSr = entry.tier === 'SR';
+                    const timeStr = new Date(entry.timestamp).toLocaleString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    });
+                    return (
+                      <div
+                        key={entry.id}
+                        className={`rounded-xl px-3 py-2 border flex items-center justify-between gap-2 ${
+                          isUr
+                            ? 'bg-fuchsia-950/35 border-fuchsia-400/65 shadow-[0_0_16px_rgba(232,121,249,0.2)]'
+                            : isSsr
+                              ? 'bg-amber-950/30 border-amber-400/55'
+                              : isSr
+                                ? 'bg-violet-950/20 border-violet-400/30'
+                                : 'bg-slate-950/75 border-white/10'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <RarityCrest tier={entry.tier} size="xs" />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`font-display font-black text-xs sm:text-sm truncate ${
+                                  isUr
+                                    ? 'text-fuchsia-200'
+                                    : isSsr
+                                      ? 'text-amber-200'
+                                      : isSr
+                                        ? 'text-violet-200'
+                                        : 'text-slate-200'
+                                }`}
+                              >
+                                {entry.itemName}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-white/10 text-[8px] font-display font-black uppercase text-slate-300">
+                                {entry.kind}
+                              </span>
+                              {entry.isNew && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-400/20 border border-emerald-400/60 text-[8px] font-display font-black uppercase text-emerald-200">
+                                  NEW
+                                </span>
+                              )}
+                              {entry.isFeatured && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/60 text-[8px] font-display font-black uppercase text-amber-200">
+                                  ★ RATE-UP
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                              {entry.bannerName}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-mono text-[10px] text-slate-300">{timeStr}</div>
+                          <div className="font-mono text-[9px] text-slate-500">
+                            Pity: {entry.pityAfter}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
       </AnimatePresence>
     </div>
   );

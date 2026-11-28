@@ -10,6 +10,7 @@ import type {
   StageWave,
 } from '../types/game';
 import { getCurrentWeekKey } from './commissions';
+import { buildHeroTrialStageDef, parseHeroTrialStageId } from './heroTrial';
 import { buildLabyrinthStageDef, parseLabyrinthStageId } from './labyrinth';
 import { buildSandboxStageDef, parseSandboxStageId } from './sandbox';
 import { STAGE_MAP, getCampaignStageById } from './stages';
@@ -830,6 +831,10 @@ export function buildDungeonStageDef(
  * Rift Farming Dungeon (`dungeon__GOLD_VAULT__1..10__...`), or Astral Spire Floor (`spire__1`..`spire__120`).
  */
 export function resolveAnyStageDef(stageId: string): StageDef {
+  const trialHeroId = parseHeroTrialStageId(stageId);
+  if (trialHeroId) {
+    return buildHeroTrialStageDef(trialHeroId);
+  }
   const raidParsed = parseWorldBossStageId(stageId);
   if (raidParsed) {
     const featured = getFeaturedWorldBossId(getCurrentWeekKey());

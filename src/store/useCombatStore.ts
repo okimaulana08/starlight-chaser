@@ -50,6 +50,13 @@ export interface LiveDpsEntry {
   critRatePct: number;
 }
 
+export interface AutoRepeatQueueState {
+  stageId: string;
+  total: number;
+  current: number;
+  remaining: number;
+}
+
 interface CombatStore {
   inCombat: boolean;
   paused: boolean;
@@ -63,6 +70,9 @@ interface CombatStore {
   isWorldBoss: boolean;
   isLabyrinth: boolean;
   isSandbox: boolean;
+  isTrial: boolean;
+  trialHeroId: string | null;
+  autoRepeatQueue: AutoRepeatQueueState | null;
   raidTimeRemaining: number;
   raidTimeLimitSec: number;
   raidTotalScore: number;
@@ -127,9 +137,12 @@ interface CombatStore {
   setPerfectDodge: (active: boolean) => void;
   showBannerToast: (msg: string | null) => void;
   setCombatResult: (res: CombatLootSummary | null) => void;
+  startAutoRepeat: (stageId: string, total: number) => void;
+  advanceAutoRepeat: () => AutoRepeatQueueState | null;
+  clearAutoRepeat: () => void;
 }
 
-export const useCombatStore = create<CombatStore>((set) => ({
+export const useCombatStore = create<CombatStore>((set, get) => ({
   inCombat: false,
   paused: false,
   speedMultiplier: 1,
@@ -142,6 +155,9 @@ export const useCombatStore = create<CombatStore>((set) => ({
   isWorldBoss: false,
   isLabyrinth: false,
   isSandbox: false,
+  isTrial: false,
+  trialHeroId: null,
+  autoRepeatQueue: null,
   raidTimeRemaining: 0,
   raidTimeLimitSec: 0,
   raidTotalScore: 0,
@@ -198,6 +214,8 @@ export const useCombatStore = create<CombatStore>((set) => ({
       isWorldBoss: stageId.startsWith('raid__'),
       isLabyrinth: stageId.startsWith('labyrinth__'),
       isSandbox: stageId.startsWith('sandbox__'),
+      isTrial: stageId.startsWith('trial__'),
+      trialHeroId: stageId.startsWith('trial__') ? stageId.slice('trial__'.length) : null,
       raidTimeRemaining: stageId.startsWith('raid__') ? 90 : 0,
       raidTimeLimitSec: stageId.startsWith('raid__') ? 90 : 0,
       raidTotalScore: 0,
@@ -261,4 +279,24 @@ export const useCombatStore = create<CombatStore>((set) => ({
     })),
   showBannerToast: (bannerToast) => set({ bannerToast }),
   setCombatResult: (combatResult) => set({ combatResult }),
+  startAutoRepeat: (stageId, total) =>
+    set({
+      autoRepeatQueue:
+        total > 1 ? { stageId, total, current: 1, remaining: total } : null,
+    }),
+  advanceAutoRepeat: () => {
+    const q = get().autoRepeatQueue;
+    if (!q || q.remaining <= 1) {
+      set({ autoRepeatQueue: null });
+      return null;
+    }
+    const next: AutoRepeatQueueState = {
+      ...q,
+      current: q.current + 1,
+      remaining: q.remaining - 1,
+    };
+    set({ autoRepeatQueue: next });
+    return next;
+  },
+  clearAutoRepeat: () => set({ autoRepeatQueue: null }),
 }));

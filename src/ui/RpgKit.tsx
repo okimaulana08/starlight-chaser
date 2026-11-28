@@ -337,7 +337,80 @@ const SLOT_DISPLAY_LABEL: Record<EquipmentSlot, string> = {
 };
 
 /**
- * Ornate beveled equipment / relic jewel socket with inline SVG filigree & rarity radial backlight.
+ * Reusable AAA Forge Enhancement Spark Burst / Tempered Recoil VFX overlay.
+ * Triggered right over the gear icon when Forge Enhance or Substat Reforge fires.
+ */
+export const ForgeSparkBurst: React.FC<{
+  burstKey: number;
+  outcome: 'SUCCESS' | 'FAIL' | 'MAX';
+}> = ({ burstKey, outcome }) => {
+  if (burstKey <= 0) return null;
+  const sparks = [
+    { x: -34, y: -28, d: 0 },
+    { x: 34, y: -26, d: 0.03 },
+    { x: -38, y: 12, d: 0.05 },
+    { x: 38, y: 14, d: 0.02 },
+    { x: 0, y: -42, d: 0.01 },
+    { x: -20, y: 32, d: 0.06 },
+    { x: 22, y: 30, d: 0.04 },
+    { x: 0, y: 38, d: 0.07 },
+  ];
+  const color =
+    outcome === 'MAX' ? '#e879f9' : outcome === 'SUCCESS' ? '#fde047' : '#94a3b8';
+
+  return (
+    <div
+      key={burstKey}
+      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-visible"
+    >
+      {/* Core anvil flash */}
+      <motion.div
+        initial={{ scale: 0.4, opacity: 0.95 }}
+        animate={{ scale: outcome === 'FAIL' ? 1.45 : 2.1, opacity: 0 }}
+        transition={{ duration: outcome === 'FAIL' ? 0.45 : 0.62, ease: 'easeOut' }}
+        className="w-12 h-12 rounded-full"
+        style={{
+          background:
+            outcome === 'MAX'
+              ? 'radial-gradient(circle, #ffffff 0%, #fde047 35%, #e879f9 68%, transparent 100%)'
+              : outcome === 'SUCCESS'
+                ? 'radial-gradient(circle, #ffffff 0%, #fde047 45%, #fb923c 72%, transparent 100%)'
+                : 'radial-gradient(circle, rgba(226,232,240,0.65) 0%, rgba(100,116,139,0.4) 55%, transparent 100%)',
+        }}
+      />
+      {/* Expanding shock ring */}
+      <motion.div
+        initial={{ scale: 0.45, opacity: 0.95 }}
+        animate={{ scale: outcome === 'FAIL' ? 1.3 : 2.25, opacity: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+        className="absolute w-11 h-11 rounded-full border-2"
+        style={{ borderColor: color }}
+      />
+      {/* Flying anvil embers */}
+      {sparks.map((s, idx) => (
+        <motion.span
+          key={idx}
+          initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+          animate={{
+            x: outcome === 'FAIL' ? s.x * 0.55 : s.x,
+            y: outcome === 'FAIL' ? s.y * 0.55 + 10 : s.y,
+            scale: 0.1,
+            opacity: 0,
+          }}
+          transition={{ duration: 0.56, delay: s.d, ease: 'easeOut' }}
+          className="absolute w-1.5 h-1.5 rounded-full"
+          style={{
+            backgroundColor: idx % 2 === 0 ? '#ffffff' : color,
+            boxShadow: `0 0 8px ${color}`,
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Ornate beveled equipment / relic jewel socket with inline SVG filigree, rarity backlight & +12/+15 aura.
  */
 export const RpgEquipSlot: React.FC<{
   slot?: EquipmentSlot;
@@ -357,6 +430,13 @@ export const RpgEquipSlot: React.FC<{
 
   const label = isRelic ? 'RELIC' : slot ? SLOT_DISPLAY_LABEL[slot] : 'GEAR';
   const filled = isRelic ? Boolean(relicName) : Boolean(item);
+  const enhanceLvl = item?.enhanceLevel ?? 0;
+  const auraClass =
+    !isRelic && enhanceLvl >= 15
+      ? 'gear-aura-15'
+      : !isRelic && enhanceLvl >= 12
+        ? 'gear-aura-12'
+        : '';
 
   return (
     <motion.button
@@ -368,12 +448,12 @@ export const RpgEquipSlot: React.FC<{
       whileHover={{ x: -2, scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-      className="relative sm:w-32 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors"
+      className={`relative sm:w-32 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors ${auraClass}`}
       style={{
         background: selected
           ? `linear-gradient(135deg, ${accentColor}30 0%, rgba(14, 21, 48, 0.95) 60%, rgba(7, 10, 24, 0.98) 100%)`
           : 'linear-gradient(145deg, rgba(18, 26, 56, 0.9) 0%, rgba(7, 10, 24, 0.96) 100%)',
-        border: `1.5px solid ${selected ? '#fde047' : filled ? `${accentColor}99` : 'rgba(100,116,139,0.42)'}`,
+        border: `1.5px solid ${selected ? '#fde047' : enhanceLvl >= 15 ? '#e879f9' : enhanceLvl >= 12 ? '#f5c84c' : filled ? `${accentColor}99` : 'rgba(100,116,139,0.42)'}`,
         boxShadow: selected
           ? `0 0 18px rgba(245,200,76,0.45), inset 0 1px 0 rgba(255,255,255,0.28)`
           : filled
@@ -381,16 +461,16 @@ export const RpgEquipSlot: React.FC<{
             : '0 6px 14px rgba(0,0,0,0.52)',
       }}
     >
-      <CornerFiligree color={selected ? '#fde047' : accentColor} size={7} opacity={selected ? 0.9 : 0.45} />
+      <CornerFiligree color={selected ? '#fde047' : enhanceLvl >= 15 ? '#f0abfc' : accentColor} size={7} opacity={selected || enhanceLvl >= 12 ? 0.92 : 0.45} />
 
       {/* Sculpted Square Jewel Socket Icon */}
       <div
-        className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden"
+        className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
         style={{
           background: filled
             ? `radial-gradient(circle at 50% 45%, ${accentColor}44 0%, rgba(8, 12, 28, 0.96) 76%)`
             : 'rgba(8, 12, 26, 0.85)',
-          border: `1px solid ${filled ? `${accentColor}88` : 'rgba(71, 85, 105, 0.5)'}`,
+          border: `1px solid ${enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : filled ? `${accentColor}88` : 'rgba(71, 85, 105, 0.5)'}`,
         }}
       >
         {isRelic ? (
@@ -407,8 +487,8 @@ export const RpgEquipSlot: React.FC<{
         ) : null}
         {item && (
           <span
-            className="absolute bottom-0 right-0 px-1 rounded-tl text-[8px] font-mono font-black leading-tight bg-slate-950/90"
-            style={{ color: accentColor }}
+            className="absolute bottom-0 right-0 px-1 rounded-tl text-[8px] font-mono font-black leading-tight bg-slate-950/92"
+            style={{ color: enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : accentColor }}
           >
             +{item.enhanceLevel}
           </span>

@@ -7,12 +7,16 @@ import {
   Crown,
   Flame,
   Heart,
+  Medal,
+  Repeat,
   RotateCcw,
   Shield,
   Skull,
   Sparkles,
+  Square,
   Star,
   Swords,
+  Trash2,
   Wind,
   Zap,
 } from 'lucide-react';
@@ -31,6 +35,7 @@ import {
 import { RELIC_MAP } from '../data/relics';
 import { CAMPAIGN_DIFFICULTY_MAP } from '../data/stages';
 import { audioManager } from '../engine/AudioManager';
+import type { AutoRepeatQueueState } from '../store/useCombatStore';
 import { usePlayerStore } from '../store/usePlayerStore';
 import type {
   CombatLootSummary,
@@ -75,6 +80,9 @@ interface VictoryOverlayProps {
   nextStageCode?: string;
   onNextStage?: () => void;
   canReplay?: boolean;
+  autoRepeatQueue?: AutoRepeatQueueState | null;
+  onAutoRepeatNext?: () => void;
+  onCancelAutoRepeat?: () => void;
   exitLabel?: string;
   onReplay: () => void;
   onExit: () => void;
@@ -93,6 +101,9 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   nextStageCode,
   onNextStage,
   canReplay = true,
+  autoRepeatQueue = null,
+  onAutoRepeatNext,
+  onCancelAutoRepeat,
   exitLabel = 'Lobby',
   onReplay,
   onExit,
@@ -108,6 +119,31 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
     result.isSandbox ? 'REPORT' : 'SUMMARY',
   );
   const [reportMetric, setReportMetric] = useState<'DPS' | 'HEAL' | 'TANK' | 'CRIT_BREAK'>('DPS');
+
+  const canAutoContinue = Boolean(
+    result.victory &&
+      canReplay &&
+      autoRepeatQueue &&
+      autoRepeatQueue.remaining > 1 &&
+      onAutoRepeatNext,
+  );
+  const [autoCountdown, setAutoCountdown] = useState<number>(3);
+
+  useEffect(() => {
+    if (!canAutoContinue) return;
+    setAutoCountdown(3);
+    const interval = window.setInterval(() => {
+      setAutoCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          onAutoRepeatNext?.();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [canAutoContinue, autoRepeatQueue?.current, onAutoRepeatNext]);
 
   const safeDurationSec = Math.max(1, result.durationSec);
   const battleReport = useMemo(() => {
@@ -786,14 +822,57 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 </div>
 
                 {/* Sculpted Beveled RPG Treasure Loot Slots */}
+                {result.isTrial && (
+                  <div className="rounded-xl bg-fuchsia-950/35 border border-fuchsia-400/55 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-display font-black uppercase tracking-wider text-fuchsia-200">
+                      ✦ Hero Trial Showcase Complete!
+                    </span>
+                    <span className="text-amber-200 font-semibold">
+                      {result.crystalsEarned > 0
+                        ? `First Trial Clear Bonus: +${result.crystalsEarned} Starlight Crystals!`
+                        : 'First Clear Bonus already claimed — ready to Summon on Banner!'}
+                    </span>
+                  </div>
+                )}
+
+                {(result.autoSalvagedCount ?? 0) > 0 && (
+                  <div className="rounded-xl bg-amber-950/35 border border-amber-400/45 px-3 py-1.5 flex items-center gap-2 text-[11px] text-amber-200">
+                    <Trash2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      Auto-Salvaged <strong>{result.autoSalvagedCount}</strong> low-rarity gear →{' '}
+                      <strong className="font-mono text-amber-300">
+                        +{(result.autoSalvagedGold ?? 0).toLocaleString()}g
+                      </strong>{' '}
+                      •{' '}
+                      <strong className="font-mono text-violet-300">
+                        +{result.autoSalvagedStones ?? 0} Forge Stones
+                      </strong>
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                   {[
-                    {
-                      label: 'Gold',
-                      val: `+${result.goldEarned.toLocaleString()}`,
-                      color: '#f5c84c',
-                      icon: <GameIcon name="gold" className="w-7 h-7" />,
-                    },
+                    ...(result.goldEarned > 0
+                      ? [
+                          {
+                            label: 'Gold',
+                            val: `+${result.goldEarned.toLocaleString()}`,
+                            color: '#f5c84c',
+                            icon: <GameIcon name="gold" className="w-7 h-7" />,
+                          },
+                        ]
+                      : []),
+                    ...((result.raidMedalsEarned ?? 0) > 0
+                      ? [
+                          {
+                            label: 'Raid Medals',
+                            val: `+${result.raidMedalsEarned}`,
+                            color: '#fbbf24',
+                            icon: <Medal className="w-7 h-7 text-amber-300" />,
+                          },
+                        ]
+                      : []),
                     ...(result.crystalsEarned > 0
                       ? [
                           {
@@ -1081,7 +1160,29 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
         </div>
 
         {/* 3. PINNED BOTTOM HEROIC ACTION BAR (Zero Overlap Guaranteed!) */}
-        <div className="ls-victory-footer shrink-0 flex flex-wrap items-center justify-end gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3.5 bg-slate-950/90 backdrop-blur-md border-t border-amber-400/25 safe-bottom">
+        <div className="ls-victory-footer shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3.5 bg-slate-950/90 backdrop-blur-md border-t border-amber-400/25 safe-bottom">
+          {canAutoContinue && autoRepeatQueue ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-violet-950/70 border border-violet-300/75 text-xs">
+              <Repeat className="w-4 h-4 text-violet-300 animate-spin" style={{ animationDuration: '3s' }} />
+              <span className="font-display font-black uppercase text-violet-100">
+                Auto-Repeat {autoRepeatQueue.current + 1}/{autoRepeatQueue.total} in{' '}
+                <span className="font-mono text-amber-300">{autoCountdown}s</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  audioManager.playSfx('button');
+                  onCancelAutoRepeat?.();
+                }}
+                className="ml-1 px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-400/70 text-rose-200 font-display font-black text-[10px] uppercase flex items-center gap-1 hover:bg-rose-500/40 transition"
+              >
+                <Square className="w-2.5 h-2.5 fill-current" /> Stop
+              </button>
+            </div>
+          ) : (
+            <div />
+          )}
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           <button
             disabled={!canReplay}
             onClick={() => {
@@ -1127,10 +1228,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               }}
               className="rpg-battle-cta px-7 sm:px-10 py-2 sm:py-2.5 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-[0.18em] flex items-center gap-2"
             >
-              {result.isDungeon ? `Back to ${exitLabel}` : 'Continue'}{' '}
+              {result.isDungeon || result.isTrial ? `Back to ${exitLabel}` : 'Continue'}{' '}
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
+          </div>
         </div>
       </div>
     </div>

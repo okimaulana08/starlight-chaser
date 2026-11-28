@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { audioManager } from '../engine/AudioManager';
-import type { GameSettings, UltCutInMode } from '../types/game';
+import type { DamageTextScale, GameSettings, UltCutInMode } from '../types/game';
 
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
   bgmVolume: 0.28,
@@ -12,6 +12,7 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   enableUltVideo: true,
   enableScreenShake: true,
   enableDamageNumbers: true,
+  damageTextScale: 'NORMAL',
   defaultBattleSpeed: 1,
   defaultAutoSkill: true,
   defaultAutoMove: true,
@@ -20,6 +21,7 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
 
 interface SettingsStore extends GameSettings {
   ultCutInMode: UltCutInMode;
+  damageTextScale: DamageTextScale;
   setBgmVolume: (volume: number) => void;
   setSfxVolume: (volume: number) => void;
   setMuted: (muted: boolean) => void;
@@ -30,6 +32,7 @@ interface SettingsStore extends GameSettings {
   setEnableUltVideo: (on: boolean) => void;
   setEnableScreenShake: (on: boolean) => void;
   setEnableDamageNumbers: (on: boolean) => void;
+  setDamageTextScale: (scale: DamageTextScale) => void;
   setDefaultBattleSpeed: (speed: 1 | 2) => void;
   setDefaultAutoSkill: (on: boolean) => void;
   setDefaultAutoMove: (on: boolean) => void;
@@ -42,6 +45,7 @@ export const useSettingsStore = create<SettingsStore>()(
     (set, get) => ({
       ...DEFAULT_GAME_SETTINGS,
       ultCutInMode: 'FULL',
+      damageTextScale: 'NORMAL',
 
       setBgmVolume: (volume) => {
         const clamped = Math.max(0, Math.min(1, Number(volume.toFixed(2))));
@@ -80,6 +84,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setEnableUltVideo: (enableUltVideo) => set({ enableUltVideo }),
       setEnableScreenShake: (enableScreenShake) => set({ enableScreenShake }),
       setEnableDamageNumbers: (enableDamageNumbers) => set({ enableDamageNumbers }),
+      setDamageTextScale: (damageTextScale) => set({ damageTextScale }),
       setDefaultBattleSpeed: (defaultBattleSpeed) => set({ defaultBattleSpeed }),
       setDefaultAutoSkill: (defaultAutoSkill) => set({ defaultAutoSkill }),
       setDefaultAutoMove: (defaultAutoMove) => set({ defaultAutoMove }),
@@ -87,12 +92,12 @@ export const useSettingsStore = create<SettingsStore>()(
 
       resetSettings: () => {
         audioManager.applySettings(DEFAULT_GAME_SETTINGS);
-        set({ ...DEFAULT_GAME_SETTINGS, ultCutInMode: 'FULL' });
+        set({ ...DEFAULT_GAME_SETTINGS, ultCutInMode: 'FULL', damageTextScale: 'NORMAL' });
       },
     }),
     {
       name: 'starlight-chasers-settings-v1',
-      version: 3,
+      version: 4,
       migrate: (persisted: unknown, version: number) => {
         const prev = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<GameSettings>;
         const resolvedMode: UltCutInMode =
@@ -101,6 +106,12 @@ export const useSettingsStore = create<SettingsStore>()(
             : prev.enableUltCutIn === false
               ? 'OFF'
               : 'FULL';
+        const resolvedScale: DamageTextScale =
+          prev.damageTextScale === 'COMPACT' ||
+          prev.damageTextScale === 'NORMAL' ||
+          prev.damageTextScale === 'LARGE'
+            ? prev.damageTextScale
+            : 'NORMAL';
         if (version < 2) {
           return {
             ...DEFAULT_GAME_SETTINGS,
@@ -110,6 +121,7 @@ export const useSettingsStore = create<SettingsStore>()(
             lobbySceneId: prev.lobbySceneId ?? 'CITADEL',
             ultCutInMode: resolvedMode,
             enableUltCutIn: resolvedMode !== 'OFF',
+            damageTextScale: resolvedScale,
           };
         }
         return {
@@ -117,6 +129,7 @@ export const useSettingsStore = create<SettingsStore>()(
           ...prev,
           ultCutInMode: resolvedMode,
           enableUltCutIn: resolvedMode !== 'OFF',
+          damageTextScale: resolvedScale,
         };
       },
       onRehydrateStorage: () => (state) => {

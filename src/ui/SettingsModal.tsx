@@ -731,6 +731,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </button>
                       </div>
                     ))}
+
+                    {/* Floating Damage Number Text Scale */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-t border-white/10">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white">Damage Number Size</div>
+                        <div className="text-[11px] text-slate-400">
+                          Tune floating crit &amp; hit number scale for maximum battle clarity
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {(
+                          [
+                            { key: 'COMPACT', label: 'Compact' },
+                            { key: 'NORMAL', label: 'Normal' },
+                            { key: 'LARGE', label: 'Large' },
+                          ] as const
+                        ).map((opt) => {
+                          const active = (settings.damageTextScale ?? 'NORMAL') === opt.key;
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              disabled={!settings.enableDamageNumbers}
+                              onClick={() => {
+                                audioManager.playSfx('button');
+                                settings.setDamageTextScale(opt.key);
+                              }}
+                              className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider transition disabled:opacity-40 ${
+                                active
+                                  ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100 shadow-[0_0_12px_rgba(56,232,255,0.3)]'
+                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

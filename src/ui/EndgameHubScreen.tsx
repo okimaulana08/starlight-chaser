@@ -8,8 +8,10 @@ import {
   Flame,
   Heart,
   Lock,
+  Medal,
   RefreshCw,
   Shield,
+  ShoppingBag,
   Skull,
   Sparkles,
   Swords,
@@ -29,7 +31,10 @@ import {
 } from '../data/labyrinth';
 import { SANDBOX_TARGET_PRESETS, encodeSandboxStageId } from '../data/sandbox';
 import {
+  RAID_MEDAL_SHOP_OFFERS,
   RAID_TIER_CONFIGS,
+  WEEKLY_RAID_LADDER_BENCHMARKS,
+  WEEKLY_RAID_LADDER_REWARDS,
   WEEKLY_RAID_MILESTONES,
   WORLD_BOSSES,
   WORLD_BOSS_MAP,
@@ -49,7 +54,7 @@ import type {
   WorldBossId,
 } from '../types/game';
 import { ArtImage } from './ArtImage';
-import { GameIcon } from './GameIcon';
+import { EquipIcon, GameIcon, MaterialIcon } from './GameIcon';
 import { PartyManagerModal } from './PartyManagerModal';
 import { RewardItemStrip } from './RewardItemTile';
 import {
@@ -103,6 +108,7 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
   // World Boss Raid local selector state
   const [selectedBossId, setSelectedBossId] = useState<WorldBossId>(featuredBossId);
   const [selectedRaidTier, setSelectedRaidTier] = useState<RaidDifficultyTier>(1);
+  const [raidRightTab, setRaidRightTab] = useState<'MILESTONES' | 'LADDER' | 'SHOP'>('MILESTONES');
 
   // Labyrinth Rest choice modal
   const [pendingRestNodeId, setPendingRestNodeId] = useState<string | null>(null);
@@ -157,15 +163,51 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
   const weeklyBestScore = sameRaidWeek ? (player.raidWeeklyBestScore ?? 0) : 0;
   const bestByBoss = sameRaidWeek ? (player.raidBestScoreByBoss ?? {}) : {};
   const claimedRaidMs = sameRaidWeek ? (player.claimedRaidMilestones ?? []) : [];
+  const claimedLadderRanks = sameRaidWeek ? (player.claimedRaidLadderRanks ?? []) : [];
+  const raidMedals = player.raidMedals ?? 0;
+  const raidShopPurchases =
+    player.raidShopWeekKey === weekKey ? (player.raidShopPurchases ?? {}) : {};
   const raidAttempts = player.getRaidAttemptsLeft();
   const activeBoss = WORLD_BOSS_MAP[selectedBossId];
   const activeTierCfg =
     RAID_TIER_CONFIGS.find((t) => t.tier === selectedRaidTier) ?? RAID_TIER_CONFIGS[0];
   const currentRank = getRaidRankForScore(weeklyBestScore);
 
-  const claimableRaidCount = WEEKLY_RAID_MILESTONES.filter(
+  const claimableRaidMilestoneCount = WEEKLY_RAID_MILESTONES.filter(
     (m) => weeklyBestScore >= m.score && !claimedRaidMs.includes(m.score),
   ).length;
+  const claimableLadderCount = WEEKLY_RAID_LADDER_REWARDS.filter(
+    (r) => weeklyBestScore >= r.minScore && !claimedLadderRanks.includes(r.rankCap),
+  ).length;
+  const claimableRaidCount = claimableRaidMilestoneCount + claimableLadderCount;
+
+  const weeklyLadderRows = useMemo(() => {
+    const rivals = WEEKLY_RAID_LADDER_BENCHMARKS.map((b) => ({
+      id: `rival_${b.rank}`,
+      commanderName: b.commanderName,
+      squadTag: b.squadTag,
+      leadHeroId: b.leadHeroId,
+      score: b.score,
+      isPlayer: false,
+    }));
+    const playerSquadTag = player.squadIds
+      .map((hid) => HERO_MAP[hid]?.name ?? hid)
+      .join(' • ');
+    const playerRow = {
+      id: 'player_self',
+      commanderName: `${player.commanderName} (You)`,
+      squadTag: playerSquadTag,
+      leadHeroId: player.favoriteHeroId || player.squadIds[0] || 'vaelen',
+      score: weeklyBestScore,
+      isPlayer: true,
+    };
+    return [...rivals, playerRow]
+      .sort((a, b) => b.score - a.score || (a.isPlayer ? -1 : 1))
+      .map((entry, idx) => ({ ...entry, displayRank: idx + 1 }));
+  }, [player.commanderName, player.favoriteHeroId, player.squadIds, weeklyBestScore]);
+
+  const playerLadderRank =
+    weeklyLadderRows.find((r) => r.isPlayer)?.displayRank ?? weeklyLadderRows.length;
 
   // Starlight Labyrinth state
   const sameLabWeek = player.labyrinthWeekKey === weekKey;
@@ -532,98 +574,388 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
               </div>
             </div>
 
-            {/* RIGHT 5 COLS: Weekly Score Rank + 6 Visual-Icon Milestone Chests */}
-            <div className="lg:col-span-5 rpg-panel rounded-2xl p-4 flex flex-col gap-3 border-amber-400/45">
+            {/* RIGHT 5 COLS: Weekly Score Rank + Milestones / Weekly Ladder / Raid Medal Shop */}
+            <div className="lg:col-span-5 rpg-panel rounded-2xl p-4 flex flex-col gap-3 border-amber-400/45 max-h-[680px]">
               <CornerFiligree color="#f5c84c" size={9} opacity={0.75} />
 
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+              {/* Header Score + Medal Balance + Rank Crest */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                 <div>
-                  <div className="text-[10px] font-display font-black uppercase tracking-[0.18em] text-amber-300">
-                    WEEKLY RAID SCORE RANKING
+                  <div className="text-[10px] font-display font-black uppercase tracking-[0.18em] text-amber-300 flex items-center gap-1.5">
+                    <span>WEEKLY RAID SCORE</span>
+                    <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-400/40 font-mono text-[9px] text-amber-200">
+                      #{playerLadderRank}
+                    </span>
                   </div>
-                  <div className="font-mono text-2xl font-black text-white mt-0.5">
+                  <div className="font-mono text-xl sm:text-2xl font-black text-white mt-0.5">
                     {weeklyBestScore.toLocaleString()}{' '}
                     <span className="text-xs font-sans text-slate-400">PTS</span>
                   </div>
                 </div>
-                <div
-                  className="px-3.5 py-2 rounded-xl border-2 text-center"
-                  style={{
-                    borderColor: currentRank.color,
-                    background: currentRank.badgeBg,
-                  }}
-                >
-                  <div className="text-[9px] font-display font-black uppercase text-slate-200">
-                    RANK
+                <div className="flex items-center gap-2">
+                  <div className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-300/55 text-center">
+                    <div className="text-[8px] font-display font-black uppercase text-amber-200 flex items-center justify-center gap-1">
+                      <Medal className="w-3 h-3 text-amber-300" /> MEDALS
+                    </div>
+                    <div className="font-mono text-sm font-black text-amber-300">
+                      {raidMedals.toLocaleString()}
+                    </div>
                   </div>
                   <div
-                    className="font-display text-sm font-black uppercase tracking-wider"
-                    style={{ color: currentRank.color }}
+                    className="px-3 py-1.5 rounded-xl border-2 text-center"
+                    style={{
+                      borderColor: currentRank.color,
+                      background: currentRank.badgeBg,
+                    }}
                   >
-                    {currentRank.label}
+                    <div className="text-[8px] font-display font-black uppercase text-slate-200">
+                      RANK
+                    </div>
+                    <div
+                      className="font-display text-xs sm:text-sm font-black uppercase tracking-wider"
+                      style={{ color: currentRank.color }}
+                    >
+                      {currentRank.label}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* 6 Weekly Score Milestone Rewards with Visual RPG Item Icon Tiles */}
-              <div className="space-y-2 flex-1 overflow-y-auto pr-0.5">
-                {WEEKLY_RAID_MILESTONES.map((ms) => {
-                  const isClaimed = claimedRaidMs.includes(ms.score);
-                  const isReady = weeklyBestScore >= ms.score && !isClaimed;
-                  return (
-                    <div
-                      key={ms.score}
-                      className={`rounded-xl p-2.5 border flex items-center justify-between gap-2 transition ${
-                        isReady
-                          ? 'bg-amber-500/18 border-amber-300 shadow-[0_0_18px_rgba(245,200,76,0.28)]'
-                          : isClaimed
-                            ? 'bg-emerald-950/25 border-emerald-400/40 opacity-70'
-                            : 'bg-slate-950/80 border-white/10'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <Trophy className="w-3.5 h-3.5 shrink-0" style={{ color: ms.color }} />
-                          <span
-                            className="font-display font-black text-xs uppercase"
-                            style={{ color: ms.color }}
-                          >
-                            {ms.rankLabel}
+              {/* Sub-Panel Switcher: Milestones | Weekly Ladder | Medal Shop + Quick Claim All */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-white/10">
+                  {(
+                    [
+                      { key: 'MILESTONES', label: 'Milestones', badge: claimableRaidMilestoneCount },
+                      { key: 'LADDER', label: 'Weekly Ladder', badge: claimableLadderCount },
+                      { key: 'SHOP', label: 'Medal Shop', badge: 0 },
+                    ] as const
+                  ).map((st) => {
+                    const active = raidRightTab === st.key;
+                    return (
+                      <button
+                        key={st.key}
+                        type="button"
+                        onClick={() => {
+                          audioManager.playSfx('button');
+                          setRaidRightTab(st.key);
+                        }}
+                        className={`relative px-2.5 py-1 rounded-lg text-[10px] font-display font-black uppercase tracking-wider transition flex items-center gap-1 ${
+                          active
+                            ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {st.key === 'SHOP' && <ShoppingBag className="w-3 h-3" />}
+                        {st.key === 'LADDER' && <Crown className="w-3 h-3" />}
+                        {st.key === 'MILESTONES' && <Trophy className="w-3 h-3" />}
+                        <span>{st.label}</span>
+                        {st.badge > 0 && (
+                          <span className="px-1 rounded-full bg-rose-500 text-white text-[8px] font-mono">
+                            {st.badge}
                           </span>
-                          <span className="font-mono text-[10px] font-bold text-slate-300">
-                            {(ms.score / 1000).toLocaleString()}K PTS
-                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {claimableRaidCount > 0 && raidRightTab !== 'SHOP' && (
+                  <RpgButton
+                    variant="gold"
+                    size="xs"
+                    onClick={() => {
+                      const res = player.claimAllRaidMilestones();
+                      audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                      notify(res.message, res.ok);
+                    }}
+                    className="font-display font-black uppercase"
+                  >
+                    <Sparkles className="w-3 h-3" /> Claim All ({claimableRaidCount})
+                  </RpgButton>
+                )}
+              </div>
+
+              {/* SUB-TAB 1: 6 Weekly Score Milestone Rewards */}
+              {raidRightTab === 'MILESTONES' && (
+                <div className="space-y-2 flex-1 min-h-0 overflow-y-auto pr-0.5">
+                  {WEEKLY_RAID_MILESTONES.map((ms) => {
+                    const isClaimed = claimedRaidMs.includes(ms.score);
+                    const isReady = weeklyBestScore >= ms.score && !isClaimed;
+                    return (
+                      <div
+                        key={ms.score}
+                        className={`rounded-xl p-2.5 border flex items-center justify-between gap-2 transition ${
+                          isReady
+                            ? 'bg-amber-500/18 border-amber-300 shadow-[0_0_18px_rgba(245,200,76,0.28)]'
+                            : isClaimed
+                              ? 'bg-emerald-950/25 border-emerald-400/40 opacity-70'
+                              : 'bg-slate-950/80 border-white/10'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Trophy className="w-3.5 h-3.5 shrink-0" style={{ color: ms.color }} />
+                            <span
+                              className="font-display font-black text-xs uppercase"
+                              style={{ color: ms.color }}
+                            >
+                              {ms.rankLabel}
+                            </span>
+                            <span className="font-mono text-[10px] font-bold text-slate-300">
+                              {(ms.score / 1000).toLocaleString()}K PTS
+                            </span>
+                            <span className="px-1.5 py-0.2 rounded bg-amber-400/15 border border-amber-400/35 font-mono text-[9px] font-bold text-amber-200">
+                              +35 Medals
+                            </span>
+                          </div>
+                          <div className="mt-1.5">
+                            <RewardItemStrip reward={ms.reward} size="xs" claimed={isClaimed} />
+                          </div>
                         </div>
-                        <div className="mt-1.5">
-                          <RewardItemStrip reward={ms.reward} size="xs" claimed={isClaimed} />
+
+                        <div className="shrink-0">
+                          {isClaimed ? (
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[9px] font-display font-black uppercase flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" /> Done
+                            </span>
+                          ) : (
+                            <RpgButton
+                              variant={isReady ? 'gold' : 'slate'}
+                              size="xs"
+                              disabled={!isReady}
+                              onClick={() => {
+                                const res = player.claimRaidMilestone(ms.score);
+                                audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                                notify(res.message, res.ok);
+                              }}
+                              className="font-display font-black uppercase"
+                            >
+                              {isReady ? 'Claim' : 'Locked'}
+                            </RpgButton>
+                          )}
                         </div>
                       </div>
+                    );
+                  })}
+                </div>
+              )}
 
-                      <div className="shrink-0">
-                        {isClaimed ? (
-                          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[9px] font-display font-black uppercase flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" /> Done
-                          </span>
-                        ) : (
+              {/* SUB-TAB 2: Weekly Sanctum Ladder + Claimable Rank Bonuses */}
+              {raidRightTab === 'LADDER' && (
+                <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+                  {/* Claimable Weekly Ladder Tier Bonuses */}
+                  <div className="grid grid-cols-2 gap-1.5 shrink-0">
+                    {WEEKLY_RAID_LADDER_REWARDS.map((lr) => {
+                      const claimed = claimedLadderRanks.includes(lr.rankCap);
+                      const unlocked = weeklyBestScore >= lr.minScore;
+                      const ready = unlocked && !claimed;
+                      return (
+                        <div
+                          key={lr.rankCap}
+                          className={`rounded-xl p-2 border flex items-center justify-between gap-1.5 ${
+                            ready
+                              ? 'bg-amber-500/18 border-amber-300 shadow-[0_0_14px_rgba(245,200,76,0.28)]'
+                              : claimed
+                                ? 'bg-emerald-950/25 border-emerald-400/40 opacity-75'
+                                : 'bg-slate-950/80 border-white/10'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div
+                              className="font-display font-black text-[10px] uppercase truncate"
+                              style={{ color: lr.color }}
+                            >
+                              {lr.label}
+                            </div>
+                            <div className="font-mono text-[9px] text-amber-200 font-bold">
+                              +{lr.medals} Medals • +{lr.crystals}💎
+                            </div>
+                          </div>
+                          {claimed ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <RpgButton
+                              variant={ready ? 'gold' : 'slate'}
+                              size="xs"
+                              disabled={!ready}
+                              onClick={() => {
+                                const res = player.claimRaidLadderReward(lr.rankCap);
+                                audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                                notify(res.message, res.ok);
+                              }}
+                              className="font-display font-black uppercase shrink-0"
+                            >
+                              {ready ? 'Claim' : `${(lr.minScore / 1000).toLocaleString()}K`}
+                            </RpgButton>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Top 10 Sanctum Commanders Ladder */}
+                  <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-1.5">
+                    {weeklyLadderRows.map((row) => {
+                      const leadHero = HERO_MAP[row.leadHeroId] ?? HERO_MAP.vaelen;
+                      const isTop3 = row.displayRank <= 3;
+                      const rankColor =
+                        row.displayRank === 1
+                          ? '#fde047'
+                          : row.displayRank === 2
+                            ? '#e2e8f0'
+                            : row.displayRank === 3
+                              ? '#fb923c'
+                              : '#94a3b8';
+                      return (
+                        <div
+                          key={row.id}
+                          className={`rounded-xl px-2.5 py-2 border flex items-center justify-between gap-2 ${
+                            row.isPlayer
+                              ? 'bg-cyan-950/45 border-cyan-300 shadow-[0_0_16px_rgba(56,232,255,0.28)]'
+                              : isTop3
+                                ? 'bg-amber-950/20 border-amber-400/35'
+                                : 'bg-slate-950/75 border-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-6 text-center font-mono text-xs font-black shrink-0"
+                              style={{ color: row.isPlayer ? '#38e8ff' : rankColor }}
+                            >
+                              #{row.displayRank}
+                            </span>
+                            <div
+                              className="w-8 h-8 rounded-lg overflow-hidden border bg-slate-900 shrink-0"
+                              style={{ borderColor: leadHero.themeColor }}
+                            >
+                              <ArtImage
+                                kind="HERO"
+                                id={leadHero.id}
+                                src={leadHero.assets.card}
+                                alt={leadHero.name}
+                                className="w-full h-full object-cover object-top"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <div
+                                className={`font-display font-black text-xs truncate ${
+                                  row.isPlayer ? 'text-cyan-200' : 'text-white'
+                                }`}
+                              >
+                                {row.commanderName}
+                              </div>
+                              <div className="text-[9px] text-slate-400 truncate">{row.squadTag}</div>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <div className="font-mono text-xs font-black text-amber-200">
+                              {row.score.toLocaleString()}
+                            </div>
+                            <div className="text-[8px] uppercase font-bold text-slate-400">
+                              {getRaidRankForScore(row.score).label}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* SUB-TAB 3: Raid Medal Exchange Shop */}
+              {raidRightTab === 'SHOP' && (
+                <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+                  <div className="rounded-xl bg-amber-950/30 border border-amber-400/30 px-3 py-1.5 text-[10px] text-amber-200/90 flex items-center justify-between gap-2 shrink-0">
+                    <span>Earn Raid Medals from every World Boss run, Milestone &amp; Ladder Tier.</span>
+                    <span className="font-mono font-black text-amber-300 shrink-0">Resets Mon</span>
+                  </div>
+                  <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2">
+                    {RAID_MEDAL_SHOP_OFFERS.map((offer) => {
+                      const bought = raidShopPurchases[offer.id] ?? 0;
+                      const left = Math.max(0, offer.weeklyLimit - bought);
+                      const soldOut = offer.weeklyLimit > 0 && left <= 0;
+                      const canBuy = !soldOut && raidMedals >= offer.medalCost;
+
+                      return (
+                        <div
+                          key={offer.id}
+                          className={`rounded-xl p-2.5 border flex items-center justify-between gap-2.5 transition ${
+                            soldOut
+                              ? 'bg-slate-950/50 border-white/5 opacity-60'
+                              : 'bg-slate-950/85 border-white/12 hover:border-amber-400/50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className="w-11 h-11 rounded-xl border-2 flex items-center justify-center shrink-0"
+                              style={{
+                                borderColor: `${offer.accentColor}aa`,
+                                background: `radial-gradient(circle, ${offer.accentColor}28 0%, rgba(8,12,26,0.96) 76%)`,
+                              }}
+                            >
+                              {offer.reward.kind === 'GEAR_CRATE' ? (
+                                <EquipIcon slot="WEAPON" rarity="LEGENDARY" className="w-8 h-8" />
+                              ) : offer.reward.kind === 'STAR_DUST' ? (
+                                <GameIcon name="summon" className="w-7 h-7" />
+                              ) : (
+                                <MaterialIcon material={offer.reward.material} className="w-8 h-8" />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-display font-black text-xs text-white truncate">
+                                  {offer.name}
+                                </span>
+                                {offer.badge && (
+                                  <span
+                                    className="px-1.5 py-0.2 rounded text-[8px] font-display font-black uppercase border"
+                                    style={{
+                                      borderColor: `${offer.accentColor}88`,
+                                      color: offer.accentColor,
+                                    }}
+                                  >
+                                    {offer.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                                {offer.subtitle}
+                              </div>
+                              <div className="text-[9px] font-mono text-slate-300 mt-0.5">
+                                Weekly Stock:{' '}
+                                <span className={soldOut ? 'text-rose-400' : 'text-emerald-300 font-bold'}>
+                                  {left}/{offer.weeklyLimit}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
                           <RpgButton
-                            variant={isReady ? 'gold' : 'slate'}
+                            variant={canBuy ? 'gold' : 'slate'}
                             size="xs"
-                            disabled={!isReady}
+                            disabled={!canBuy}
                             onClick={() => {
-                              const res = player.claimRaidMilestone(ms.score);
+                              const res = player.buyRaidShopItem(offer.id);
                               audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
                               notify(res.message, res.ok);
                             }}
-                            className="font-display font-black uppercase"
+                            className="shrink-0 font-display font-black uppercase"
                           >
-                            {isReady ? 'Claim' : 'Locked'}
+                            {soldOut ? (
+                              'Sold Out'
+                            ) : (
+                              <>
+                                <Medal className="w-3 h-3" /> {offer.medalCost}
+                              </>
+                            )}
                           </RpgButton>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -953,13 +1285,29 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
               {/* RIGHT 4 COLS: Weekly Labyrinth Clear Rewards */}
               <div className="lg:col-span-4 rpg-panel rounded-2xl p-4 border-fuchsia-400/45 space-y-3">
                 <CornerFiligree color="#e879f9" size={9} opacity={0.75} />
-                <div>
-                  <div className="text-[10px] font-display font-black uppercase tracking-[0.18em] text-fuchsia-300">
-                    WEEKLY EXPEDITION REWARDS
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-display font-black uppercase tracking-[0.18em] text-fuchsia-300">
+                      WEEKLY EXPEDITION REWARDS
+                    </div>
+                    <div className="font-display text-lg font-black text-white">
+                      {labWeeklyClears} / 3 Full Clears This Week
+                    </div>
                   </div>
-                  <div className="font-display text-lg font-black text-white">
-                    {labWeeklyClears} / 3 Full Clears This Week
-                  </div>
+                  {claimableLabCount > 0 && (
+                    <RpgButton
+                      variant="gold"
+                      size="xs"
+                      onClick={() => {
+                        const res = player.claimAllLabyrinthMilestones();
+                        audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                        notify(res.message, res.ok);
+                      }}
+                      className="shrink-0 font-display font-black uppercase"
+                    >
+                      <Sparkles className="w-3 h-3" /> Claim All
+                    </RpgButton>
+                  )}
                 </div>
 
                 <div className="space-y-2.5">

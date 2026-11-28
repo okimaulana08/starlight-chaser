@@ -4,6 +4,145 @@ import type { Faction, RaidDifficultyTier, StageDef, WorldBossId } from '../type
 export const DAILY_RAID_ATTEMPTS = 3;
 export const RAID_TIME_LIMIT_SEC = 90;
 
+export interface RaidShopOfferDef {
+  id: string;
+  name: string;
+  subtitle: string;
+  medalCost: number;
+  weeklyLimit: number;
+  accentColor: string;
+  badge?: string;
+  reward:
+    | { kind: 'GEAR_CRATE'; rarity: 'LEGENDARY' }
+    | { kind: 'STAR_DUST'; amount: number }
+    | {
+        kind: 'MATERIAL';
+        material:
+          | 'astralAnvilCores'
+          | 'starCores'
+          | 'dungeonTickets'
+          | 'relicFragments'
+          | 'bondGifts';
+        amount: number;
+      };
+}
+
+export const RAID_MEDAL_SHOP_OFFERS: RaidShopOfferDef[] = [
+  {
+    id: 'raid_shop_leg_gear',
+    name: 'Sovereign Gear Crate',
+    subtitle: 'Guaranteed Legendary 4-Substat Equipment',
+    medalCost: 180,
+    weeklyLimit: 2,
+    accentColor: '#f5c84c',
+    badge: 'LEGENDARY',
+    reward: { kind: 'GEAR_CRATE', rarity: 'LEGENDARY' },
+  },
+  {
+    id: 'raid_shop_anvil',
+    name: 'Astral Anvil Cores ×4',
+    subtitle: 'High-tier +11–+15 Forge & Substat Reforge',
+    medalCost: 90,
+    weeklyLimit: 3,
+    accentColor: '#38e8ff',
+    badge: 'FORGE',
+    reward: { kind: 'MATERIAL', material: 'astralAnvilCores', amount: 4 },
+  },
+  {
+    id: 'raid_shop_star_cores',
+    name: 'Starlight Cores ×5',
+    subtitle: 'Awakening ★1–★6 & Transcendence Catalyst',
+    medalCost: 80,
+    weeklyLimit: 4,
+    accentColor: '#e879f9',
+    reward: { kind: 'MATERIAL', material: 'starCores', amount: 5 },
+  },
+  {
+    id: 'raid_shop_star_dust',
+    name: 'Celestial Star Dust ×40',
+    subtitle: 'Exchange for UR / SSR Hero Shards in Shop',
+    medalCost: 75,
+    weeklyLimit: 3,
+    accentColor: '#c084fc',
+    reward: { kind: 'STAR_DUST', amount: 40 },
+  },
+  {
+    id: 'raid_shop_tickets',
+    name: 'Rift Dungeon Tickets ×3',
+    subtitle: 'Extra Rift entries for Auto-Repeat & Sweeps',
+    medalCost: 60,
+    weeklyLimit: 4,
+    accentColor: '#34d399',
+    reward: { kind: 'MATERIAL', material: 'dungeonTickets', amount: 3 },
+  },
+  {
+    id: 'raid_shop_relic_frags',
+    name: 'Relic Fragments ×15',
+    subtitle: 'Craft & refine Starlight Relics in Relic Vault',
+    medalCost: 70,
+    weeklyLimit: 3,
+    accentColor: '#22d3ee',
+    reward: { kind: 'MATERIAL', material: 'relicFragments', amount: 15 },
+  },
+  {
+    id: 'raid_shop_bond_gifts',
+    name: 'Starlight Bond Gifts ×5',
+    subtitle: 'Raise Hero Bond Levels for permanent stats',
+    medalCost: 50,
+    weeklyLimit: 3,
+    accentColor: '#fb7185',
+    reward: { kind: 'MATERIAL', material: 'bondGifts', amount: 5 },
+  },
+];
+
+export interface RaidLadderBenchmark {
+  rank: number;
+  commanderName: string;
+  squadTag: string;
+  leadHeroId: string;
+  score: number;
+}
+
+export const WEEKLY_RAID_LADDER_BENCHMARKS: RaidLadderBenchmark[] = [
+  { rank: 1, commanderName: 'Archon Lysander', squadTag: 'Malakhia • Velaris • Astraea • Aurelia', leadHeroId: 'malakhia', score: 26400000 },
+  { rank: 2, commanderName: 'Valkyrie Soren', squadTag: 'Velaris • Astraea • Vespera • Aurelia', leadHeroId: 'velaris', score: 18900000 },
+  { rank: 3, commanderName: 'Nova Kestrel', squadTag: 'Astraea • Zephyrion • Vaelen • Aurelia', leadHeroId: 'astraea', score: 13200000 },
+  { rank: 4, commanderName: 'Cinder Warden', squadTag: 'Malakhia • Draven • Vespera • Sylvaris', leadHeroId: 'vespera', score: 9100000 },
+  { rank: 5, commanderName: 'Aegis Solara', squadTag: 'Draven • Vaelen • Seraphina • Aurelia', leadHeroId: 'aurelia', score: 5800000 },
+  { rank: 6, commanderName: 'Chrono Weaver', squadTag: 'Garrick • Zephyrion • Elara • Lyra', leadHeroId: 'zephyrion', score: 3400000 },
+  { rank: 7, commanderName: 'Starfall Rhea', squadTag: 'Garrick • Vaelen • Seraphina • Sylvaris', leadHeroId: 'vaelen', score: 1950000 },
+  { rank: 8, commanderName: 'Eclipse Kairo', squadTag: 'Garrick • Elara • Ignis • Clara', leadHeroId: 'seraphina', score: 1100000 },
+  { rank: 9, commanderName: 'Verdant Orin', squadTag: 'Bram • Kael • Raze • Sylvaris', leadHeroId: 'sylvaris', score: 560000 },
+  { rank: 10, commanderName: 'Vanguard Nyx', squadTag: 'Garrick • Vaelen • Nyx • Clara', leadHeroId: 'draven', score: 250000 },
+];
+
+export interface RaidLadderTierReward {
+  rankCap: number; // e.g., 10 = Top 10, 5 = Top 5, 3 = Top 3, 1 = Rank #1
+  label: string;
+  minScore: number;
+  medals: number;
+  crystals: number;
+  color: string;
+}
+
+export const WEEKLY_RAID_LADDER_REWARDS: RaidLadderTierReward[] = [
+  { rankCap: 10, label: 'Sanctum Top 10', minScore: 250000, medals: 60, crystals: 150, color: '#cbd5e1' },
+  { rankCap: 5, label: 'Sanctum Top 5', minScore: 3400000, medals: 110, crystals: 300, color: '#38e8ff' },
+  { rankCap: 3, label: 'Sanctum Top 3', minScore: 9100000, medals: 170, crystals: 480, color: '#e879f9' },
+  { rankCap: 1, label: 'Rank #1 Sovereign', minScore: 26400000, medals: 260, crystals: 750, color: '#fde047' },
+];
+
+export function computeRaidRunMedals(
+  score: number,
+  barsCleared: number,
+  tier: RaidDifficultyTier = 1,
+): number {
+  const base = 24 + tier * 14;
+  const barBonus = barsCleared * 10;
+  const scoreBonus = Math.min(110, Math.floor(score / 180000) * 4);
+  return Math.max(20, Math.round(base + barBonus + scoreBonus));
+}
+
 export interface WorldBossDef {
   id: WorldBossId;
   enemyId: string;
