@@ -13,7 +13,7 @@ import { getReforgeCost } from '../systems/ForgeSystem';
 import type { EquipmentInstance, EquipmentSubStat } from '../types/game';
 import { EquipIcon, MaterialIcon } from './GameIcon';
 import type { FarmableResourceKey } from './MaterialSourceModal';
-import { CornerFiligree, ForgeSparkBurst, RpgButton } from './RpgKit';
+import { CornerFiligree, ForgeSparkBurst, GearAuraShine, RpgButton } from './RpgKit';
 
 interface GearReforgeModalProps {
   open: boolean;
@@ -130,6 +130,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
                   }}
                 >
                   <EquipIcon slot={item.slot} rarity={item.rarity} className="w-8 h-8" />
+                  <GearAuraShine level={item.enhanceLevel} />
                   <ForgeSparkBurst
                     burstKey={sparkKey}
                     outcome={item.enhanceLevel >= 15 ? 'MAX' : 'SUCCESS'}

@@ -51,9 +51,12 @@ export class SquadController {
   }
 
   private getFormationOffset(hero: HeroUnit): { dx: number; dy: number } {
-    // Dynamically bias tanks to front and healers/ranged behind with crisp non-overlapping silhouette spacing
+    // Dynamically bias tanks to front, ranged/mages to safe mid-rear, and healers behind — even when a ranged UR/SSR is Slot 1 Leader!
     if (hero.def.role === 'TANK') return { dx: 88, dy: hero.slotIndex % 2 === 0 ? -16 : 16 };
     if (hero.def.role === 'HEALER') return { dx: -92, dy: hero.slotIndex % 2 === 0 ? -14 : 14 };
+    if (hero.def.role === 'MAGE' || hero.def.role === 'RANGER') {
+      return { dx: -44, dy: hero.slotIndex % 2 === 0 ? -56 : 56 };
+    }
     return DIAMOND_OFFSETS[hero.slotIndex] ?? { dx: 0, dy: 0 };
   }
 

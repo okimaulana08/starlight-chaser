@@ -18,6 +18,7 @@ import { audioManager } from '../engine/AudioManager';
 import {
   computeHeroStats,
   getActiveFactionBonuses,
+  getActivePartyLeader,
   getActivePetPower,
 } from '../engine/CombatMath';
 import { usePlayerStore } from '../store/usePlayerStore';
@@ -32,8 +33,8 @@ interface PartyManagerModalProps {
 }
 
 const SLOT_LABELS = [
-  { short: 'S1', title: 'Frontline', hint: 'Lead / Tank' },
-  { short: 'S2', title: 'Vanguard', hint: 'Primary DPS' },
+  { short: 'S1', title: 'Leader', hint: 'Party Leader (UR/SSR)' },
+  { short: 'S2', title: 'Vanguard', hint: 'Primary DPS / Tank' },
   { short: 'S3', title: 'Flanker', hint: 'Sub-DPS / CC' },
   { short: 'S4', title: 'Support', hint: 'Healer / Buffer' },
 ];
@@ -98,6 +99,12 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
     () => getActiveFactionBonuses(currentHeroIds),
     [currentHeroIds],
   );
+
+  const activeLeader = useMemo(
+    () => getActivePartyLeader(currentHeroIds),
+    [currentHeroIds],
+  );
+  const slot1Hero = HERO_MAP[currentHeroIds[0]] ?? null;
 
   const roleCounts = useMemo(() => {
     const counts: Record<Role, number> = {
@@ -188,8 +195,8 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                   <h2 className="font-display text-base sm:text-xl font-black text-white tracking-[0.12em] text-glow-gold leading-none">
                     PARTY FORMATION
                   </h2>
-                  <p className="text-[10px] sm:text-xs text-slate-300 mt-0.5">
-                    Tap a slot (S1–S4), then tap any Chaser below to deploy or swap
+                    <p className="text-[10px] sm:text-xs text-slate-300 mt-0.5">
+                    Slot 1 (Leftmost) is <strong className="text-amber-300">Party Leader</strong> — deploy an SSR or UR Chaser to activate a Squad Leader Aura
                   </p>
                 </div>
               </div>
@@ -322,6 +329,11 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                   const owned = roster[hid];
                   if (!hero || !owned) return null;
                   const isSel = selectedSlot === idx;
+                  const isLeaderSlot = idx === 0;
+                  const hasLeaderSkill = Boolean(
+                    isLeaderSlot && (hero.tier === 'UR' || hero.tier === 'SSR') && hero.leaderSkill,
+                  );
+                  const isUrLeader = hasLeaderSkill && hero.tier === 'UR';
                   const meta = SLOT_LABELS[idx];
 
                   return (
@@ -332,26 +344,43 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                       onClick={() => handleSlotClick(idx)}
                       className={`relative rounded-2xl p-2.5 border-2 cursor-pointer transition overflow-hidden ${
                         isSel
-                          ? 'bg-gradient-to-b from-amber-500/20 via-slate-900/90 to-slate-950 border-amber-300 shadow-[0_0_24px_rgba(245,200,76,0.38)]'
-                          : 'bg-slate-950/85 border-slate-700/80 hover:border-amber-400/50'
+                          ? isUrLeader
+                            ? 'bg-gradient-to-b from-fuchsia-500/20 via-amber-500/15 to-slate-950 border-amber-200 shadow-[0_0_26px_rgba(232,121,249,0.42)]'
+                            : 'bg-gradient-to-b from-amber-500/20 via-slate-900/90 to-slate-950 border-amber-300 shadow-[0_0_24px_rgba(245,200,76,0.38)]'
+                          : isUrLeader
+                            ? 'bg-gradient-to-b from-fuchsia-950/35 via-slate-950/90 to-slate-950 border-fuchsia-300/75 hover:border-amber-300 shadow-[0_0_18px_rgba(232,121,249,0.22)]'
+                            : hasLeaderSkill
+                              ? 'bg-gradient-to-b from-amber-950/30 via-slate-950/90 to-slate-950 border-amber-400/65 hover:border-amber-300'
+                              : 'bg-slate-950/85 border-slate-700/80 hover:border-amber-400/50'
                       }`}
                     >
                       <CornerFiligree
-                        color={isSel ? '#fde047' : hero.themeColor}
+                        color={isUrLeader ? '#f0abfc' : isSel || hasLeaderSkill ? '#fde047' : hero.themeColor}
                         size={7}
-                        opacity={isSel ? 0.9 : 0.45}
+                        opacity={isSel || hasLeaderSkill ? 0.92 : 0.45}
                       />
 
                       {/* Slot Position Ribbon */}
                       <div className="flex items-center justify-between gap-1 mb-2">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[9px] font-display font-black uppercase tracking-wider ${
-                            isSel
-                              ? 'bg-amber-300 text-slate-950'
-                              : 'bg-slate-900 text-amber-200 border border-amber-400/30'
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-display font-black uppercase tracking-wider inline-flex items-center gap-1 ${
+                            isLeaderSlot
+                              ? isUrLeader
+                                ? 'bg-gradient-to-r from-amber-300 via-fuchsia-300 to-cyan-300 text-slate-950 shadow-[0_0_12px_rgba(232,121,249,0.55)]'
+                                : hasLeaderSkill
+                                  ? 'bg-gradient-to-r from-amber-300 to-yellow-400 text-slate-950 shadow-[0_0_10px_rgba(245,200,76,0.45)]'
+                                  : isSel
+                                    ? 'bg-amber-300 text-slate-950'
+                                    : 'bg-slate-900 text-amber-200 border border-amber-400/45'
+                              : isSel
+                                ? 'bg-amber-300 text-slate-950'
+                                : 'bg-slate-900 text-amber-200 border border-amber-400/30'
                           }`}
                         >
-                          {meta.short} • {meta.title}
+                          {isLeaderSlot && <Crown className="w-2.5 h-2.5" />}
+                          <span>
+                            {meta.short} • {meta.title}
+                          </span>
                         </span>
                         {!isSel && (
                           <button
@@ -406,14 +435,117 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                         </div>
                       </div>
 
+                      {isLeaderSlot && (
+                        <div
+                          className={`mt-2 px-2 py-1 rounded-lg border text-[9px] font-bold leading-tight truncate ${
+                            isUrLeader
+                              ? 'bg-fuchsia-500/15 border-fuchsia-300/60 text-fuchsia-100'
+                              : hasLeaderSkill
+                                ? 'bg-amber-400/15 border-amber-300/55 text-amber-100'
+                                : 'bg-slate-900/90 border-slate-700/80 text-slate-400'
+                          }`}
+                          title={hero.leaderSkill?.description ?? 'Only SSR & UR heroes have Party Leader skills'}
+                        >
+                          {hasLeaderSkill && hero.leaderSkill
+                            ? `👑 ${hero.leaderSkill.shortSummary}`
+                            : 'No Leader Effect (SSR / UR only)'}
+                        </div>
+                      )}
+
                       {isSel && (
                         <div className="mt-2 pt-1.5 border-t border-amber-400/25 text-[10px] font-bold text-amber-200 flex items-center justify-center gap-1">
-                          <Sparkles className="w-3 h-3" /> Editing Slot {idx + 1} — Pick Hero Below
+                          <Sparkles className="w-3 h-3" />{' '}
+                          {isLeaderSlot
+                            ? 'Editing Leader — Pick UR/SSR Below'
+                            : `Editing Slot ${idx + 1} — Pick Hero Below`}
                         </div>
                       )}
                     </motion.div>
                   );
                 })}
+              </div>
+
+              {/* ACTIVE PARTY LEADER SKILL BANNER (Slot 1 — UR & SSR Exclusive!) */}
+              <div
+                className={`relative rounded-2xl p-3 border-2 overflow-hidden flex flex-wrap items-center justify-between gap-2.5 ${
+                  activeLeader
+                    ? activeLeader.hero.tier === 'UR'
+                      ? 'bg-gradient-to-r from-fuchsia-950/65 via-purple-950/55 to-amber-950/45 border-fuchsia-300/75 shadow-[0_0_24px_rgba(232,121,249,0.24)]'
+                      : 'bg-gradient-to-r from-amber-950/55 via-slate-900/90 to-slate-950/90 border-amber-400/65 shadow-[0_0_20px_rgba(245,200,76,0.2)]'
+                    : 'bg-slate-950/80 border-slate-700/75'
+                }`}
+              >
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                  <div
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${
+                      activeLeader
+                        ? activeLeader.hero.tier === 'UR'
+                          ? 'bg-gradient-to-br from-amber-300/30 via-fuchsia-500/30 to-cyan-400/25 border-fuchsia-300 text-amber-200'
+                          : 'bg-amber-400/20 border-amber-300 text-amber-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    <Crown className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    {activeLeader ? (
+                      <>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className={`text-[10px] font-display font-black uppercase tracking-[0.18em] ${
+                              activeLeader.hero.tier === 'UR' ? 'text-fuchsia-200' : 'text-amber-300'
+                            }`}
+                          >
+                            {activeLeader.hero.tier === 'UR'
+                              ? '❖ UR PARTY LEADER ACTIVE'
+                              : '★ SSR PARTY LEADER ACTIVE'}
+                          </span>
+                          <span className="text-xs font-display font-black text-white">
+                            • {activeLeader.hero.name}: {activeLeader.skill.name}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.2 rounded-full text-[8px] font-display font-black uppercase border ${
+                              activeLeader.hero.tier === 'UR'
+                                ? 'bg-fuchsia-500/25 border-fuchsia-300/80 text-amber-200'
+                                : 'bg-amber-400/20 border-amber-300/70 text-amber-200'
+                            }`}
+                          >
+                            {activeLeader.hero.tier === 'UR' ? 'UR SOVEREIGN BUFF' : 'SSR LEADER BUFF'}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-200 mt-0.5 leading-snug">
+                          {activeLeader.skill.description}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-[10px] font-display font-black uppercase tracking-[0.18em] text-slate-400">
+                          PARTY LEADER SLOT (S1) — INACTIVE
+                        </div>
+                        <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                          {slot1Hero ? `${slot1Hero.name} (${slot1Hero.tier})` : 'Current Slot 1 hero'} has no
+                          Leader Skill. Deploy an <strong className="text-amber-300">SSR</strong> or{' '}
+                          <strong className="text-fuchsia-300">UR</strong> Chaser in{' '}
+                          <strong className="text-white">Slot 1 (Leader)</strong> to buff the entire squad!
+                          <span className="text-fuchsia-200/90"> (UR Leaders grant superior buffs)</span>
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+                {!activeLeader && (
+                  <RpgButton
+                    variant="gold"
+                    size="xs"
+                    onClick={() => {
+                      audioManager.playSfx('button');
+                      setSelectedSlot(0);
+                    }}
+                    className="shrink-0 font-display font-black uppercase"
+                  >
+                    <Crown className="w-3 h-3" /> Pick Leader
+                  </RpgButton>
+                )}
               </div>
 
               {/* COMPANION PET SLOT SELECTOR */}
@@ -564,15 +696,40 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="font-display font-bold text-xs text-white truncate">
-                          {hero.name}
+                        <div className="flex items-center gap-1">
+                          <span className="font-display font-bold text-xs text-white truncate">
+                            {hero.name}
+                          </span>
+                          {hero.leaderSkill && (hero.tier === 'UR' || hero.tier === 'SSR') && (
+                            <span
+                              title={`Leader Skill (${hero.leaderSkill.name}): ${hero.leaderSkill.description}`}
+                              className={`px-1 py-0.2 rounded text-[7px] font-display font-black uppercase shrink-0 border ${
+                                hero.tier === 'UR'
+                                  ? 'bg-fuchsia-500/25 border-fuchsia-300/75 text-amber-200'
+                                  : 'bg-amber-400/20 border-amber-300/60 text-amber-200'
+                              }`}
+                            >
+                              👑 Lead
+                            </span>
+                          )}
                         </div>
                         <div className="text-[10px] font-mono text-amber-300">
                           Lv.{own.level} • ★{own.awakening}
                         </div>
-                        <div className="text-[9px] font-mono text-slate-400">
-                          PWR {(powerMap[hero.id] ?? 0).toLocaleString()}
-                        </div>
+                        {selectedSlot === 0 && hero.leaderSkill ? (
+                          <div
+                            className={`text-[9px] font-bold truncate ${
+                              hero.tier === 'UR' ? 'text-fuchsia-200' : 'text-amber-200'
+                            }`}
+                            title={hero.leaderSkill.description}
+                          >
+                            {hero.leaderSkill.shortSummary}
+                          </div>
+                        ) : (
+                          <div className="text-[9px] font-mono text-slate-400">
+                            PWR {(powerMap[hero.id] ?? 0).toLocaleString()}
+                          </div>
+                        )}
                         <div className="mt-0.5">
                           {inSlotIdx !== -1 ? (
                             <span
@@ -582,11 +739,17 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                                   : 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40'
                               }`}
                             >
-                              {isTargetSlot ? `ACTIVE S${inSlotIdx + 1}` : `IN SLOT S${inSlotIdx + 1}`}
+                              {isTargetSlot
+                                ? inSlotIdx === 0
+                                  ? '👑 ACTIVE LEADER'
+                                  : `ACTIVE S${inSlotIdx + 1}`
+                                : inSlotIdx === 0
+                                  ? '👑 LEADER (S1)'
+                                  : `IN SLOT S${inSlotIdx + 1}`}
                             </span>
                           ) : (
                             <span className="inline-block px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-[8px] font-bold uppercase">
-                              + Deploy S{selectedSlot + 1}
+                              {selectedSlot === 0 ? '+ Set Leader' : `+ Deploy S${selectedSlot + 1}`}
                             </span>
                           )}
                         </div>

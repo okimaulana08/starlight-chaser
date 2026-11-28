@@ -575,6 +575,21 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
                   <p className="text-xs text-amber-200 italic">"{inspect.data.quote}"</p>
                   <p className="text-xs text-slate-200 leading-relaxed">{inspect.data.lore}</p>
                   <div className="space-y-1.5 pt-2 border-t border-slate-800 text-xs">
+                    {inspect.data.leaderSkill &&
+                      (inspect.data.tier === 'UR' || inspect.data.tier === 'SSR') && (
+                        <div
+                          className={`rounded-lg p-2 border ${
+                            inspect.data.tier === 'UR'
+                              ? 'bg-gradient-to-r from-fuchsia-500/18 via-amber-500/16 to-cyan-500/16 border-amber-300/75'
+                              : 'bg-gradient-to-r from-amber-500/15 to-slate-900/90 border-amber-400/55'
+                          }`}
+                        >
+                          <strong className="text-amber-200 uppercase tracking-wider text-[10px] block">
+                            👑 {inspect.data.tier} Party Leader Skill — Slot 1 ({inspect.data.leaderSkill.name})
+                          </strong>
+                          <span className="text-slate-100">{inspect.data.leaderSkill.description}</span>
+                        </div>
+                      )}
                     {inspect.data.sovereignAura && (
                       <div className="rounded-lg p-2 bg-gradient-to-r from-amber-500/15 via-fuchsia-500/20 to-cyan-500/15 border border-fuchsia-300/65">
                         <strong className="text-fuchsia-200 uppercase tracking-wider text-[10px] block">

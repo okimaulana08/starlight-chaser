@@ -59,6 +59,7 @@ import {
   AnimatedNumber,
   CornerFiligree,
   ForgeSparkBurst,
+  GearAuraShine,
   RpgBackButton,
   RpgButton,
   RpgEquipSlot,
@@ -357,8 +358,14 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   </div>
                   <div className="text-left hidden md:block">
                     <div className="text-[10px] font-bold text-white leading-none">{h.name}</div>
-                    <div className="text-[9px] text-amber-300 font-mono font-bold mt-0.5">
-                      S{idx + 1}
+                    <div className="text-[9px] text-amber-300 font-mono font-bold mt-0.5 flex items-center gap-0.5">
+                      {idx === 0 && h.leaderSkill && (h.tier === 'UR' || h.tier === 'SSR') ? (
+                        <span className={h.tier === 'UR' ? 'text-fuchsia-300' : 'text-amber-300'}>
+                          👑 LEAD
+                        </span>
+                      ) : (
+                        <span>S{idx + 1}</span>
+                      )}
                     </div>
                   </div>
                 </motion.button>
@@ -1096,6 +1103,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                           rarity={equippedItemForSlot.rarity}
                           className="w-10 h-10"
                         />
+                        <GearAuraShine level={equippedItemForSlot.enhanceLevel} />
                         <ForgeSparkBurst burstKey={forgeBurst.key} outcome={forgeBurst.outcome} />
                       </div>
                       <div className="min-w-0">
@@ -1313,9 +1321,10 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                           }}
                         >
                           <EquipIcon slot={eq.slot} rarity={eq.rarity} className="w-8 h-8" />
+                          <GearAuraShine level={eq.enhanceLevel} />
                           {wearerHero && (
                             <div
-                              className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full overflow-hidden border-[1.5px] bg-slate-950 shadow-md"
+                              className="absolute -bottom-1 -right-1 z-10 w-5 h-5 rounded-full overflow-hidden border-[1.5px] bg-slate-950 shadow-md"
                               style={{
                                 borderColor: isEquippedHere ? '#34d399' : wearerHero.themeColor,
                               }}

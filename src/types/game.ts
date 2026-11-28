@@ -265,6 +265,27 @@ export interface SkillDef {
   cutInKey?: string;
 }
 
+export interface HeroLeaderSkillDef {
+  name: string;
+  shortSummary: string;
+  description: string;
+  bonuses: {
+    hpPct?: number;
+    atkPct?: number;
+    defPct?: number;
+    critRate?: number;
+    critDmg?: number;
+    atkSpeedBonus?: number;
+    cdr?: number;
+    skillDmgBonus?: number;
+    ultDmgBonus?: number;
+    ultGaugeBonus?: number;
+    breakDmgBonus?: number;
+    healBonus?: number;
+    shieldPower?: number;
+  };
+}
+
 export interface HeroDef {
   id: string;
   name: string;
@@ -276,6 +297,8 @@ export interface HeroDef {
   /** ISO creation/release timestamp used to sort Codex oldest → newest (latest at the end). */
   createdAt?: string;
   baseStats: BaseStats;
+  /** Exclusive to UR & SSR heroes when deployed in Slot 1 (Party Leader). UR Leader Skills are stronger than SSR. */
+  leaderSkill?: HeroLeaderSkillDef;
   sovereignAura?: {
     name: string;
     description: string;

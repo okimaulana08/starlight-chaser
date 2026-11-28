@@ -13,6 +13,7 @@ import type {
   EquipmentSetId,
   Faction,
   HeroDef,
+  HeroLeaderSkillDef,
   OwnedHeroState,
   OwnedPetState,
 } from '../types/game';
@@ -57,6 +58,18 @@ export interface ComputedHeroStats {
   startShieldRatio: number;
   activeSets: Array<{ setId: EquipmentSetId; count: number }>;
   powerRating: number;
+}
+
+export function getActivePartyLeader(
+  squadIds: string[],
+): { hero: HeroDef; skill: HeroLeaderSkillDef } | null {
+  const leaderId = squadIds[0];
+  if (!leaderId) return null;
+  const hero = HERO_MAP[leaderId];
+  if (!hero || (hero.tier !== 'UR' && hero.tier !== 'SSR') || !hero.leaderSkill) {
+    return null;
+  }
+  return { hero, skill: hero.leaderSkill };
 }
 
 export function getActiveSovereignHero(squadIds: string[]): HeroDef | null {
@@ -126,6 +139,19 @@ export function getSquadSynergyPills(
   ownedPets?: Record<string, OwnedPetState>,
 ): SquadSynergyPill[] {
   const pills: SquadSynergyPill[] = [];
+  const activeLeader = getActivePartyLeader(squadIds);
+  if (activeLeader) {
+    const isUr = activeLeader.hero.tier === 'UR';
+    pills.push({
+      id: `LEADER_${activeLeader.hero.id}`,
+      label: `Leader: ${activeLeader.hero.name} (${activeLeader.skill.name})`,
+      shortLabel: isUr
+        ? `👑 UR LEAD: ${activeLeader.hero.name.toUpperCase()}`
+        : `👑 LEAD: ${activeLeader.hero.name.toUpperCase()}`,
+      color: isUr ? '#f0abfc' : '#f5c84c',
+      desc: activeLeader.skill.description,
+    });
+  }
   const sovereign = getActiveSovereignHero(squadIds);
   if (sovereign?.sovereignAura) {
     const isTranscended = Boolean(
@@ -433,6 +459,25 @@ export function computeHeroStats(
     spRegenBonus += petAura.spRegenBonus;
     breakDmgBonus += petAura.breakDmgBonus;
     ultGaugeBonus += petAura.ultGaugeBonus;
+  }
+
+  // 4D. Active Party Leader Skill (Slot 1 — UR & SSR Exclusive; UR superior to SSR!)
+  const partyLeader = getActivePartyLeader(squadIds);
+  if (partyLeader) {
+    const lb = partyLeader.skill.bonuses;
+    if (lb.hpPct) hpPct += lb.hpPct;
+    if (lb.atkPct) atkPct += lb.atkPct;
+    if (lb.defPct) defPct += lb.defPct;
+    if (lb.critRate) critRate += lb.critRate;
+    if (lb.critDmg) critDmg += lb.critDmg;
+    if (lb.atkSpeedBonus) atkSpeedBonus += lb.atkSpeedBonus;
+    if (lb.cdr) cdr += lb.cdr;
+    if (lb.skillDmgBonus) skillDmgBonus += lb.skillDmgBonus;
+    if (lb.ultDmgBonus) ultDmgBonus += lb.ultDmgBonus;
+    if (lb.ultGaugeBonus) ultGaugeBonus += lb.ultGaugeBonus;
+    if (lb.breakDmgBonus) breakDmgBonus += lb.breakDmgBonus;
+    if (lb.healBonus) healBonus += lb.healBonus;
+    if (lb.shieldPower) shieldPower += lb.shieldPower;
   }
 
   const maxHp = Math.round(flatHp * (1 + hpPct));

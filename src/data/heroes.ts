@@ -30,6 +30,17 @@ export const HEROES: HeroDef[] = [
       linkBurstBonus: 0.5,
       wildcardFaction: true,
     },
+    leaderSkill: {
+      name: 'Edict of the Fifth Pillar',
+      shortSummary: 'ATK +24% • Skill DMG +20% • Crit DMG +15%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +24% ATK, +20% Skill DMG, and +15% Crit DMG.',
+      bonuses: {
+        atkPct: 0.24,
+        skillDmgBonus: 0.2,
+        critDmg: 0.15,
+      },
+    },
     passive: {
       id: 'crown_of_six_stars',
       name: 'Crown of Six Stars',
@@ -154,6 +165,17 @@ export const HEROES: HeroDef[] = [
       squadBreakDmgBonus: 0.15,
       linkBurstBonus: 0.5,
       wildcardFaction: true,
+    },
+    leaderSkill: {
+      name: 'Zero Meridian Supremacy',
+      shortSummary: 'ATK +25% • Crit Rate +12% • Crit DMG +25%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +25% ATK, +12% Crit Rate, and +25% Crit DMG.',
+      bonuses: {
+        atkPct: 0.25,
+        critRate: 0.12,
+        critDmg: 0.25,
+      },
     },
     passive: {
       id: 'singularity_edge',
@@ -281,6 +303,18 @@ export const HEROES: HeroDef[] = [
       linkBurstBonus: 0.5,
       wildcardFaction: true,
     },
+    leaderSkill: {
+      name: 'Dominion of the Shattered Halo',
+      shortSummary: 'HP +28% • DEF +25% • Break +25% • ATK +18%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +28% Max HP, +25% DEF, +25% Boss Break DMG, and +18% ATK.',
+      bonuses: {
+        hpPct: 0.28,
+        defPct: 0.25,
+        breakDmgBonus: 0.25,
+        atkPct: 0.18,
+      },
+    },
     passive: {
       id: 'cinder_retribution',
       name: 'Cinder Retribution',
@@ -398,6 +432,16 @@ export const HEROES: HeroDef[] = [
       moveSpeed: 206,
       attackRange: 345,
     },
+    leaderSkill: {
+      name: 'Caldera Siege Doctrine',
+      shortSummary: 'ATK +14% • Boss Break +12%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +14% ATK and +12% Boss Break DMG.',
+      bonuses: {
+        atkPct: 0.14,
+        breakDmgBonus: 0.12,
+      },
+    },
     passive: {
       id: 'thermal_overcharge',
       name: 'Thermal Overcharge',
@@ -483,6 +527,16 @@ export const HEROES: HeroDef[] = [
       moveSpeed: 215,
       attackRange: 84,
     },
+    leaderSkill: {
+      name: 'Solaris Vanguard Command',
+      shortSummary: 'ATK +16% • Skill DMG +8%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +16% ATK and +8% Skill DMG.',
+      bonuses: {
+        atkPct: 0.16,
+        skillDmgBonus: 0.08,
+      },
+    },
     passive: {
       id: 'starfall_mark',
       name: 'Starfall Mark',
@@ -566,6 +620,16 @@ export const HEROES: HeroDef[] = [
       atkSpeed: 0.95,
       moveSpeed: 190,
       attackRange: 300,
+    },
+    leaderSkill: {
+      name: 'Celestial Star-Weave',
+      shortSummary: 'Skill DMG +15% • Ult Gain +12%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +15% Skill DMG and +12% Ultimate Gauge Gain.',
+      bonuses: {
+        skillDmgBonus: 0.15,
+        ultGaugeBonus: 0.12,
+      },
     },
     passive: {
       id: 'astral_orbit',
@@ -652,6 +716,16 @@ export const HEROES: HeroDef[] = [
       moveSpeed: 180,
       attackRange: 78,
     },
+    leaderSkill: {
+      name: 'Volcanic Bulwark Command',
+      shortSummary: 'HP +18% • DEF +16%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +18% Max HP and +16% DEF.',
+      bonuses: {
+        hpPct: 0.18,
+        defPct: 0.16,
+      },
+    },
     passive: {
       id: 'molten_core',
       name: 'Molten Core',
@@ -736,6 +810,16 @@ export const HEROES: HeroDef[] = [
       atkSpeed: 1.3,
       moveSpeed: 210,
       attackRange: 335,
+    },
+    leaderSkill: {
+      name: 'Starlight Huntmaster',
+      shortSummary: 'Crit Rate +10% • Crit DMG +12%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +10% Crit Rate and +12% Crit DMG.',
+      bonuses: {
+        critRate: 0.1,
+        critDmg: 0.12,
+      },
     },
     passive: {
       id: 'moonlit_resonance',
@@ -822,6 +906,17 @@ export const HEROES: HeroDef[] = [
       moveSpeed: 195,
       attackRange: 295,
     },
+    leaderSkill: {
+      name: 'World-Tree Benediction',
+      shortSummary: 'HP +16% • Heal +16% • Shield +10%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +16% Max HP, +16% Healing Received, and +10% Shield Power.',
+      bonuses: {
+        hpPct: 0.16,
+        healBonus: 0.16,
+        shieldPower: 0.1,
+      },
+    },
     passive: {
       id: 'blossom_covenant',
       name: 'Blossom Covenant',
@@ -904,6 +999,17 @@ export const HEROES: HeroDef[] = [
       atkSpeed: 1.32,
       moveSpeed: 230,
       attackRange: 88,
+    },
+    leaderSkill: {
+      name: 'Chrono Tempo Directive',
+      shortSummary: 'ATK +12% • ATK SPD +10% • CDR +8%',
+      description:
+        'When deployed as Party Leader (Slot 1), all allies gain +12% ATK, +10% Attack Speed, and +8% Cooldown Reduction.',
+      bonuses: {
+        atkPct: 0.12,
+        atkSpeedBonus: 0.1,
+        cdr: 0.08,
+      },
     },
     passive: {
       id: 'chrono_acceleration',

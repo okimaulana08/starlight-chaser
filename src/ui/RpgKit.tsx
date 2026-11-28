@@ -410,6 +410,16 @@ export const ForgeSparkBurst: React.FC<{
 };
 
 /**
+ * Clipped inner shimmer overlay for +12..+14 (golden-ember) and +15 (celestial prismatic) gear icons.
+ * Guaranteed strictly clipped inside the square equipment image frame so shine never bleeds onto text.
+ */
+export const GearAuraShine: React.FC<{ level: number }> = ({ level }) => {
+  if (level >= 15) return <span aria-hidden="true" className="gear-shine-15" />;
+  if (level >= 12) return <span aria-hidden="true" className="gear-shine-12" />;
+  return null;
+};
+
+/**
  * Ornate beveled equipment / relic jewel socket with inline SVG filigree, rarity backlight & +12/+15 aura.
  */
 export const RpgEquipSlot: React.FC<{
@@ -448,7 +458,7 @@ export const RpgEquipSlot: React.FC<{
       whileHover={{ x: -2, scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-      className={`relative sm:w-32 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors ${auraClass}`}
+      className="relative sm:w-32 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors"
       style={{
         background: selected
           ? `linear-gradient(135deg, ${accentColor}30 0%, rgba(14, 21, 48, 0.95) 60%, rgba(7, 10, 24, 0.98) 100%)`
@@ -463,7 +473,7 @@ export const RpgEquipSlot: React.FC<{
     >
       <CornerFiligree color={selected ? '#fde047' : enhanceLvl >= 15 ? '#f0abfc' : accentColor} size={7} opacity={selected || enhanceLvl >= 12 ? 0.92 : 0.45} />
 
-      {/* Sculpted Square Jewel Socket Icon */}
+      {/* Sculpted Square Jewel Socket Icon (Aura & Shine strictly inside this square frame!) */}
       <div
         className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
         style={{
@@ -485,9 +495,10 @@ export const RpgEquipSlot: React.FC<{
             className={`w-5 h-5 sm:w-6 sm:h-6 ${filled ? '' : 'opacity-35 grayscale'}`}
           />
         ) : null}
+        {!isRelic && <GearAuraShine level={enhanceLvl} />}
         {item && (
           <span
-            className="absolute bottom-0 right-0 px-1 rounded-tl text-[8px] font-mono font-black leading-tight bg-slate-950/92"
+            className="relative z-10 absolute bottom-0 right-0 px-1 rounded-tl text-[8px] font-mono font-black leading-tight bg-slate-950/92"
             style={{ color: enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : accentColor }}
           >
             +{item.enhanceLevel}

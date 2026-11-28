@@ -1203,47 +1203,61 @@
   }
 }
 
-/* +12..+14 Golden-Ember Forge Aura */
+/* +12..+14 Golden-Ember Forge Aura (outer icon glow ONLY — shine lives inside clipped .gear-shine-12) */
 .gear-aura-12 {
   position: relative;
   animation: gear-aura-ember-pulse 2.4s ease-in-out infinite;
 }
-.gear-aura-12::after {
-  content: '';
+
+.gear-shine-12 {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gear-shine-12::after {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(253, 224, 71, 0.24) 46%,
-    rgba(255, 255, 255, 0.42) 52%,
-    rgba(251, 146, 60, 0.2) 60%,
-    transparent 82%
+    transparent 24%,
+    rgba(253, 224, 71, 0.28) 46%,
+    rgba(255, 255, 255, 0.5) 52%,
+    rgba(251, 146, 60, 0.24) 60%,
+    transparent 80%
   );
   animation: gear-sheen-sweep 3.1s ease-in-out infinite;
 }
 
-/* +15 MAX Celestial Prismatic Solar Aura */
+/* +15 MAX Celestial Prismatic Solar Aura (outer icon glow ONLY — shine lives inside clipped .gear-shine-15) */
 .gear-aura-15 {
   position: relative;
   animation: gear-aura-celestial-pulse 2.1s ease-in-out infinite;
 }
-.gear-aura-15::after {
-  content: '';
+
+.gear-shine-15 {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gear-shine-15::after {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
   background: linear-gradient(
     112deg,
-    transparent 14%,
-    rgba(56, 232, 255, 0.26) 36%,
-    rgba(255, 255, 255, 0.55) 48%,
-    rgba(232, 121, 249, 0.34) 58%,
+    transparent 18%,
+    rgba(56, 232, 255, 0.3) 38%,
+    rgba(255, 255, 255, 0.58) 49%,
+    rgba(232, 121, 249, 0.36) 58%,
     rgba(253, 224, 71, 0.28) 68%,
-    transparent 86%
+    transparent 84%
   );
   animation: gear-sheen-sweep 2.4s ease-in-out infinite;
 }

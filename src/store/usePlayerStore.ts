@@ -1140,6 +1140,25 @@ export const usePlayerStore = create<PlayerStore>()(
         }
 
         const nextIds = picked.slice(0, 4) as [string, string, string, string];
+        // Promote the strongest UR (first priority) or SSR Leader into Slot 1 (Party Leader)!
+        const leaderCandidateIdx = nextIds.reduce((bestIdx, id, idx) => {
+          const def = HERO_MAP[id];
+          if (!def?.leaderSkill || (def.tier !== 'UR' && def.tier !== 'SSR')) return bestIdx;
+          if (bestIdx === -1) return idx;
+          const bestDef = HERO_MAP[nextIds[bestIdx]];
+          const tierScore = (t?: string) => (t === 'UR' ? 2 : t === 'SSR' ? 1 : 0);
+          if (tierScore(def.tier) !== tierScore(bestDef?.tier)) {
+            return tierScore(def.tier) > tierScore(bestDef?.tier) ? idx : bestIdx;
+          }
+          const curPwr = scored.find((s) => s.id === id)?.pwr ?? 0;
+          const bestPwr = scored.find((s) => s.id === nextIds[bestIdx])?.pwr ?? 0;
+          return curPwr > bestPwr ? idx : bestIdx;
+        }, -1);
+        if (leaderCandidateIdx > 0) {
+          const tmp = nextIds[0];
+          nextIds[0] = nextIds[leaderCandidateIdx];
+          nextIds[leaderCandidateIdx] = tmp;
+        }
         const nextPresets = state.partyPresets.map((p, i) =>
           i === presetIndex ? { ...p, heroIds: nextIds } : p,
         ) as [PartyPreset, PartyPreset, PartyPreset];

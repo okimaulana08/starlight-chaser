@@ -240,7 +240,40 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
 
   return (
     <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto pr-0.5">
-      {/* 0. UR EXCLUSIVE SOVEREIGN LEADER AURA PLAQUE (UPGRADES ON TRANSCENDENCE) */}
+      {/* 0A. PARTY LEADER SKILL PLAQUE (UR & SSR EXCLUSIVE — SLOT 1) */}
+      {hero.leaderSkill && (hero.tier === 'UR' || hero.tier === 'SSR') && (
+        <div
+          className={`rounded-xl p-2.5 border ${
+            hero.tier === 'UR'
+              ? 'bg-gradient-to-r from-fuchsia-500/18 via-amber-500/16 to-cyan-500/16 border-amber-300/75 shadow-[0_0_22px_rgba(245,200,76,0.26)]'
+              : 'bg-gradient-to-r from-amber-500/15 via-slate-900/85 to-slate-950/90 border-amber-400/55 shadow-[0_0_16px_rgba(245,200,76,0.18)]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div
+              className={`text-[10px] font-display font-black uppercase tracking-[0.18em] ${
+                hero.tier === 'UR' ? 'text-amber-200' : 'text-amber-300'
+              }`}
+            >
+              👑 {hero.tier} PARTY LEADER (SLOT 1) — {hero.leaderSkill.name}
+            </div>
+            <span
+              className={`shrink-0 px-1.5 py-0.5 rounded text-[8px] font-display font-black uppercase border ${
+                hero.tier === 'UR'
+                  ? 'bg-fuchsia-500/25 border-fuchsia-300/75 text-amber-200'
+                  : 'bg-amber-400/20 border-amber-300/60 text-amber-200'
+              }`}
+            >
+              {hero.tier === 'UR' ? 'UR SUPERIOR' : 'SSR LEADER'}
+            </span>
+          </div>
+          <p className="text-[11px] text-amber-50/95 leading-relaxed mt-1">
+            {renderHighlightedText(hero.leaderSkill.description)}
+          </p>
+        </div>
+      )}
+
+      {/* 0B. UR EXCLUSIVE SOVEREIGN LEADER AURA PLAQUE (UPGRADES ON TRANSCENDENCE) */}
       {activeAura && (
         <div
           className={`rounded-xl p-2.5 border ${

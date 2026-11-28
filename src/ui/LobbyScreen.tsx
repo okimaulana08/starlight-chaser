@@ -817,11 +817,24 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               {squadIds.map((hid, idx) => {
                 const h = HERO_MAP[hid];
                 if (!h) return null;
+                const isActiveLeader =
+                  idx === 0 && Boolean(h.leaderSkill) && (h.tier === 'UR' || h.tier === 'SSR');
                 return (
                   <div
                     key={`${hid}_${idx}`}
                     className="relative w-9 h-9 sm:w-9 sm:h-9 md:w-11 md:h-11 rounded-lg overflow-hidden border-2 bg-slate-950 shadow-md"
-                    style={{ borderColor: h.themeColor }}
+                    style={{
+                      borderColor: isActiveLeader
+                        ? h.tier === 'UR'
+                          ? '#f0abfc'
+                          : '#fde047'
+                        : h.themeColor,
+                    }}
+                    title={
+                      isActiveLeader && h.leaderSkill
+                        ? `Party Leader (${h.tier}): ${h.leaderSkill.name} — ${h.leaderSkill.shortSummary}`
+                        : h.name
+                    }
                   >
                     <ArtImage
                       kind="HERO"
@@ -830,6 +843,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                       alt={h.name}
                       className="w-full h-full object-cover object-top"
                     />
+                    {isActiveLeader && (
+                      <span
+                        className={`absolute top-0 left-0 px-1 py-0.2 rounded-br text-[7px] font-display font-black leading-tight shadow ${
+                          h.tier === 'UR'
+                            ? 'bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950'
+                            : 'bg-amber-300 text-slate-950'
+                        }`}
+                      >
+                        ★L
+                      </span>
+                    )}
                     <span className="absolute bottom-0 inset-x-0 bg-black/85 text-[8px] font-mono font-bold text-center text-amber-300 leading-tight">
                       {roster[hid]?.level ?? 1}
                     </span>
