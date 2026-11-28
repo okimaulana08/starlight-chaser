@@ -152,6 +152,19 @@ export const MATERIAL_META: Record<MaterialKey, MaterialMeta> = {
     description: 'Grants +1 extra entry into any Rift Dungeon once its 3 free daily runs are used.',
     farmHint: 'Earned from 4h Daily Supply & Starlight Emporium Shop.',
   },
+  sweepTickets: {
+    key: 'sweepTickets',
+    name: 'Campaign Sweep Ticket',
+    shortName: 'Sweep Ticket',
+    color: '#38e8ff',
+    iconAsset: '/assets/icons/icon_dungeon_ticket.webp',
+    fallbackIcon: 'battle',
+    category: 'GROWTH',
+    description:
+      'Grants +1 extra instant Campaign Quick Sweep after exhausting your 8 daily free Campaign Sweeps.',
+    farmHint:
+      'Drops from manual Campaign clears (100% Mini-Boss/Boss), 4h Daily Supply, Daily/Weekly Quests & Shop.',
+  },
 };
 
 export function factionToEssenceKey(faction: Faction): MaterialKey {
@@ -500,6 +513,18 @@ export const SHOP_OFFERS: ShopOffer[] = [
     badge: 'DUNGEON',
     accentColor: '#c084fc',
     reward: { kind: 'MATERIAL', material: 'dungeonTickets', amount: 2 },
+  },
+  {
+    id: 'shop_sweep_ticket_5',
+    category: 'GROWTH',
+    name: 'Campaign Sweep Tickets ×5',
+    subtitle: 'Extra Campaign Quick Sweeps after your 8/8 daily free sweeps',
+    currency: 'GOLD',
+    price: 3200,
+    dailyLimit: 3,
+    badge: 'CAMPAIGN',
+    accentColor: '#38e8ff',
+    reward: { kind: 'MATERIAL', material: 'sweepTickets', amount: 5 },
   },
 
   // AWAKEN TAB

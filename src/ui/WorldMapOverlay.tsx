@@ -12,6 +12,7 @@ import {
   Minus,
   Plus,
   ShieldAlert,
+  ShoppingBag,
   Skull,
   Sparkles,
   Star,
@@ -52,6 +53,7 @@ import { usePlayerStore } from '../store/usePlayerStore';
 import type { CampaignDifficulty, CombatLootSummary, Faction, RegionDef } from '../types/game';
 import { ArtImage } from './ArtImage';
 import { EquipIcon, GameIcon, MaterialIcon } from './GameIcon';
+import { MaterialSourceModal } from './MaterialSourceModal';
 import { PartyManagerModal } from './PartyManagerModal';
 import { RegionChestModal } from './RegionChestModal';
 import { CornerFiligree, RpgButton, RpgLootTile, RpgProgressBar } from './RpgKit';
@@ -60,6 +62,7 @@ interface WorldMapOverlayProps {
   squadPower: number;
   onClose: () => void;
   onDeploy: (stageId: string) => void;
+  onOpenShop?: () => void;
 }
 
 const MAP_ASPECT = 16 / 9;
@@ -136,6 +139,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
   squadPower: initialSquadPower,
   onClose,
   onDeploy,
+  onOpenShop,
 }) => {
   const {
     clearedStages,
@@ -155,11 +159,22 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
     ownedPets,
     activePetId,
     favoriteHeroId,
+    sweepTickets: _sweepTicketsSub,
+    campaignSweepsUsedToday: _sweepsUsedSub,
+    campaignSweepResetDay: _sweepResetSub,
+    getCampaignSweepsLeft,
     sweepCampaignStage,
   } = usePlayerStore();
+  void _sweepTicketsSub;
+  void _sweepsUsedSub;
+  void _sweepResetSub;
+  const sweepInfo = getCampaignSweepsLeft();
   const [showPartyModal, setShowPartyModal] = useState(false);
   const [showChestModal, setShowChestModal] = useState(false);
+  const [showSweepSource, setShowSweepSource] = useState(false);
   const [sweepResult, setSweepResult] = useState<CombatLootSummary | null>(null);
+  const [sweepCostNote, setSweepCostNote] = useState<string | null>(null);
+  const [sweepError, setSweepError] = useState<string | null>(null);
   const [lastSweepCount, setLastSweepCount] = useState<1 | 5>(1);
 
   const [worldDifficulty, setWorldDifficulty] = useState<CampaignDifficulty>(() => {
@@ -1249,6 +1264,37 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <div className="hidden md:block">{renderWorldLevelSwitcher(true)}</div>
+              <button
+                type="button"
+                onClick={() => {
+                  audioManager.playSfx('button');
+                  setShowSweepSource(true);
+                }}
+                className={`flex items-center gap-1.5 rpg-panel-subtle px-2.5 py-1 text-[10px] sm:text-xs transition ${
+                  sweepInfo.canSweep
+                    ? 'border-cyan-400/45 hover:border-cyan-300'
+                    : 'border-rose-400/50 hover:border-amber-300'
+                }`}
+                title={`Daily Free Campaign Sweeps (${sweepInfo.freeLeft}/${sweepInfo.maxFree}) + Sweep Tickets (${sweepInfo.tickets}). Tap for sources.`}
+              >
+                <FastForward className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                <span
+                  className={`font-mono font-black ${
+                    sweepInfo.freeLeft > 0 ? 'text-emerald-300' : 'text-slate-400'
+                  }`}
+                >
+                  {sweepInfo.freeLeft}/{sweepInfo.maxFree}
+                </span>
+                <span className="text-slate-600">•</span>
+                <MaterialIcon material="sweepTickets" className="w-4 h-4" />
+                <span
+                  className={`font-mono font-black ${
+                    sweepInfo.tickets > 0 ? 'text-cyan-200' : 'text-slate-400'
+                  }`}
+                >
+                  {sweepInfo.tickets}
+                </span>
+              </button>
               {(() => {
                 const regCleared = getRegionClearedCount(focusedRegion.id);
                 const chestKey = encodeRegionChestKey(focusedRegion.id, worldDifficulty);
@@ -1753,6 +1799,17 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                             Relic Drop {Math.round((activeStage.rewards.relicDropChance ?? 0) * 100)}%
                           </span>
                         )}
+                      <span
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-950/75 border border-cyan-400/45 text-cyan-200"
+                        title="Manual Campaign victories drop Campaign Sweep Tickets (never dropped from Quick Sweep)"
+                      >
+                        <MaterialIcon material="sweepTickets" className="w-3 h-3" />
+                        {activeStage.isBossStage
+                          ? `Sweep Tkt ×${worldDifficulty === 'NORMAL' ? 1 : 2} (Manual)`
+                          : activeStage.isMiniBoss
+                            ? 'Sweep Tkt ×1 (Manual)'
+                            : `Sweep Tkt ${worldDifficulty === 'NORMAL' ? '45%' : '65%'} (Manual)`}
+                      </span>
                     </div>
                   </div>
 
@@ -1825,44 +1882,147 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   </div>
                 </div>
 
-                {/* DEPLOY & INSTANT QUICK SWEEP (1× / 5× FOR CLEARED STAGES!) */}
+                {/* DEPLOY & INSTANT QUICK SWEEP (HYBRID: DAILY FREE QUOTA + SWEEP TICKETS) */}
                 <div className="pt-1.5 border-t border-amber-400/20 space-y-2">
                   {activeStageUnlocked ? (
                     <>
-                      {clearedStages.includes(activeStage.id) && (
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <RpgButton
-                            variant="cyan"
-                            size="sm"
-                            onClick={() => {
-                              const res = sweepCampaignStage(activeStage.id, 1);
-                              if (res.ok && res.summary) {
-                                audioManager.playSfx('victory');
-                                setLastSweepCount(1);
-                                setSweepResult(res.summary);
+                      {clearedStages.includes(activeStage.id) &&
+                        (() => {
+                          const oneCostLabel =
+                            sweepInfo.freeLeft >= 1
+                              ? 'FREE'
+                              : sweepInfo.tickets >= 1
+                                ? '1 TKT'
+                                : '0 LEFT';
+                          const multiRuns =
+                            sweepInfo.totalAvailable >= 5
+                              ? 5
+                              : sweepInfo.totalAvailable >= 2
+                                ? sweepInfo.totalAvailable
+                                : 5;
+                          const canMulti = sweepInfo.totalAvailable >= 2;
+                          const multiFree = Math.min(multiRuns, sweepInfo.freeLeft);
+                          const multiTkts = Math.max(0, multiRuns - multiFree);
+                          const multiCostLabel = !canMulti
+                            ? 'NEED 2+'
+                            : multiTkts === 0
+                              ? 'FREE'
+                              : multiFree === 0
+                                ? `${multiTkts} TKT`
+                                : `${multiFree}F+${multiTkts}T`;
+
+                          const runCampaignSweep = (req: 1 | 5) => {
+                            const res = sweepCampaignStage(activeStage.id, req);
+                            if (res.ok && res.summary) {
+                              audioManager.playSfx('victory');
+                              setSweepError(null);
+                              setLastSweepCount(req);
+                              const parts: string[] = [];
+                              if (res.freeUsed) parts.push(`${res.freeUsed} Free`);
+                              if (res.ticketsUsed) {
+                                parts.push(
+                                  `${res.ticketsUsed} Sweep Ticket${res.ticketsUsed > 1 ? 's' : ''}`,
+                                );
                               }
-                            }}
-                            className="font-display font-black uppercase tracking-wider w-full"
-                          >
-                            <FastForward className="w-3.5 h-3.5" /> Quick Sweep 1×
-                          </RpgButton>
-                          <RpgButton
-                            variant="emerald"
-                            size="sm"
-                            onClick={() => {
-                              const res = sweepCampaignStage(activeStage.id, 5);
-                              if (res.ok && res.summary) {
-                                audioManager.playSfx('victory');
-                                setLastSweepCount(5);
-                                setSweepResult(res.summary);
-                              }
-                            }}
-                            className="font-display font-black uppercase tracking-wider w-full"
-                          >
-                            <FastForward className="w-3.5 h-3.5" /> Quick Sweep 5×
-                          </RpgButton>
-                        </div>
-                      )}
+                              setSweepCostNote(parts.length > 0 ? `Used ${parts.join(' + ')}` : null);
+                              setSweepResult(res.summary);
+                            } else {
+                              audioManager.playSfx('button');
+                              setSweepError(res.message);
+                            }
+                          };
+
+                          return (
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-950/90 border border-cyan-400/25 text-[10px]">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-display font-black uppercase tracking-wider text-slate-300">
+                                    Sweeps
+                                  </span>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded font-mono font-black ${
+                                      sweepInfo.freeLeft > 0
+                                        ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
+                                        : 'bg-slate-900 border border-slate-700 text-slate-400'
+                                    }`}
+                                  >
+                                    FREE {sweepInfo.freeLeft}/{sweepInfo.maxFree}
+                                  </span>
+                                  <span
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono font-black ${
+                                      sweepInfo.tickets > 0
+                                        ? 'bg-cyan-500/15 border border-cyan-400/40 text-cyan-200'
+                                        : 'bg-slate-900 border border-slate-700 text-slate-400'
+                                    }`}
+                                  >
+                                    <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5" />
+                                    {sweepInfo.tickets}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    audioManager.playSfx('button');
+                                    setShowSweepSource(true);
+                                  }}
+                                  className="text-[9px] font-display font-black uppercase tracking-wider text-cyan-300 hover:text-amber-200 transition shrink-0"
+                                >
+                                  Sources →
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <RpgButton
+                                  variant="cyan"
+                                  size="sm"
+                                  disabled={!sweepInfo.canSweep}
+                                  onClick={() => runCampaignSweep(1)}
+                                  className="font-display font-black uppercase tracking-wider w-full"
+                                >
+                                  <FastForward className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Sweep 1×</span>
+                                  <span className="px-1 py-0.5 rounded bg-slate-950/65 text-[8px] font-mono text-cyan-100">
+                                    {oneCostLabel}
+                                  </span>
+                                </RpgButton>
+                                <RpgButton
+                                  variant="emerald"
+                                  size="sm"
+                                  disabled={!canMulti}
+                                  onClick={() => runCampaignSweep(5)}
+                                  className="font-display font-black uppercase tracking-wider w-full"
+                                >
+                                  <FastForward className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Sweep {multiRuns}×</span>
+                                  <span className="px-1 py-0.5 rounded bg-slate-950/65 text-[8px] font-mono text-emerald-100">
+                                    {multiCostLabel}
+                                  </span>
+                                </RpgButton>
+                              </div>
+
+                              {(!sweepInfo.canSweep || sweepError) && (
+                                <div className="rounded-lg bg-amber-950/45 border border-amber-400/40 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] text-amber-200">
+                                  <span className="leading-snug">
+                                    {sweepError ??
+                                      'Daily Free Sweeps & Tickets exhausted! Play Campaign manually for Ticket drops, claim Daily Supply, or visit Shop.'}
+                                  </span>
+                                  {onOpenShop && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        audioManager.playSfx('button');
+                                        onOpenShop();
+                                      }}
+                                      className="px-2 py-1 rounded-md bg-amber-400/20 border border-amber-300/60 text-amber-200 hover:bg-amber-400/35 font-display font-black uppercase text-[9px] flex items-center gap-1 shrink-0 transition"
+                                    >
+                                      <ShoppingBag className="w-3 h-3" /> Shop
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       <button
                         onClick={() => {
                           audioManager.playSfx('button');
@@ -1901,6 +2061,19 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
         onClose={() => setShowChestModal(false)}
       />
 
+      <MaterialSourceModal
+        resourceKey={showSweepSource ? 'sweepTickets' : null}
+        onClose={() => setShowSweepSource(false)}
+        onOpenShop={
+          onOpenShop
+            ? () => {
+                setShowSweepSource(false);
+                onOpenShop();
+              }
+            : undefined
+        }
+      />
+
       {/* CAMPAIGN QUICK SWEEP RESULT MODAL */}
       <AnimatePresence>
         {sweepResult && (
@@ -1923,8 +2096,13 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   <div>
-                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-emerald-300">
-                      INSTANT CAMPAIGN QUICK SWEEP COMPLETE
+                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-emerald-300 flex items-center gap-2 flex-wrap">
+                      <span>INSTANT CAMPAIGN QUICK SWEEP COMPLETE</span>
+                      {sweepCostNote && (
+                        <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-mono text-[9px] tracking-normal normal-case">
+                          {sweepCostNote}
+                        </span>
+                      )}
                     </div>
                     <h3 className="font-display text-base sm:text-lg font-black text-white">
                       {sweepResult.stageName}
@@ -2092,25 +2270,51 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-                  {activeStage && clearedStages.includes(activeStage.id) && (
-                    <RpgButton
-                      variant="emerald"
-                      size="sm"
-                      onClick={() => {
-                        const res = sweepCampaignStage(activeStage.id, lastSweepCount);
-                        if (res.ok && res.summary) {
-                          audioManager.playSfx('victory');
-                          setSweepResult(res.summary);
-                        }
-                      }}
-                    >
-                      <FastForward className="w-3.5 h-3.5" /> Sweep {lastSweepCount}× Again
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                    <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-emerald-400/35 text-emerald-300 font-bold">
+                      FREE {sweepInfo.freeLeft}/{sweepInfo.maxFree}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-400/35 text-cyan-200 font-bold">
+                      <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5" />
+                      {sweepInfo.tickets}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {activeStage && clearedStages.includes(activeStage.id) && (
+                      <RpgButton
+                        variant="emerald"
+                        size="sm"
+                        disabled={!sweepInfo.canSweep}
+                        onClick={() => {
+                          const res = sweepCampaignStage(activeStage.id, lastSweepCount);
+                          if (res.ok && res.summary) {
+                            audioManager.playSfx('victory');
+                            const parts: string[] = [];
+                            if (res.freeUsed) parts.push(`${res.freeUsed} Free`);
+                            if (res.ticketsUsed) {
+                              parts.push(
+                                `${res.ticketsUsed} Sweep Ticket${res.ticketsUsed > 1 ? 's' : ''}`,
+                              );
+                            }
+                            setSweepCostNote(parts.length > 0 ? `Used ${parts.join(' + ')}` : null);
+                            setSweepResult(res.summary);
+                          } else {
+                            audioManager.playSfx('button');
+                            setSweepError(res.message);
+                          }
+                        }}
+                      >
+                        <FastForward className="w-3.5 h-3.5" />{' '}
+                        {sweepInfo.canSweep
+                          ? `Sweep ${Math.min(lastSweepCount, sweepInfo.totalAvailable)}× Again`
+                          : 'No Sweeps Left'}
+                      </RpgButton>
+                    )}
+                    <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)}>
+                      Awesome!
                     </RpgButton>
-                  )}
-                  <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)}>
-                    Awesome!
-                  </RpgButton>
+                  </div>
                 </div>
               </div>
             </motion.div>

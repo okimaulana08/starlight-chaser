@@ -101,6 +101,16 @@ export function buildVisualRewards(
       gameIcon: 'dungeon_ticket',
     });
   }
+  if (reward.sweepTickets) {
+    list.push({
+      key: 'sweepTickets',
+      label: `${MATERIAL_META.sweepTickets.name} ×${reward.sweepTickets}`,
+      qtyText: `×${reward.sweepTickets}`,
+      color: MATERIAL_META.sweepTickets.color,
+      iconKind: 'MATERIAL',
+      materialKey: 'sweepTickets',
+    });
+  }
   if (reward.starIronIngots) {
     list.push({
       key: 'starIronIngots',

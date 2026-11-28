@@ -534,7 +534,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 window.setTimeout(() => setSupplyToast(null), 3000);
                 audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
               }}
-              title="Claim 4h Commander Supply Dispatch (Gold, Crystals, EXP, Stones & Essences)"
+              title="Claim 4h Commander Supply Dispatch (Gold, Crystals, EXP, Stones, Essences, Rift & Sweep Tickets)"
               className={`rpg-panel-subtle hover:border-amber-400 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] font-extrabold uppercase flex items-center gap-1.5 transition relative ${
                 dailySupplyReady ? 'text-amber-300 border-amber-400/60' : 'text-slate-400'
               }`}
@@ -1123,6 +1123,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         <WorldMapOverlay
           squadPower={squadPower}
           onClose={() => setShowMap(false)}
+          onOpenShop={() => {
+            setShowMap(false);
+            onNavigate('SHOP');
+          }}
           onDeploy={(stageId) => {
             setShowMap(false);
             onStartCombat(stageId);

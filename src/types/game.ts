@@ -111,7 +111,8 @@ export type MaterialKey =
   | 'essence_ASTRAL'
   | 'essence_VERDANT'
   | 'essence_ASHEN'
-  | 'dungeonTickets';
+  | 'dungeonTickets'
+  | 'sweepTickets';
 
 export interface PartyPreset {
   id: string;
@@ -685,6 +686,9 @@ export interface PlayerSaveState {
   dungeonEntriesUsed: Record<string, number>;
   dungeonResetDay: string;
   dungeonBestStars: Record<string, number>;
+  sweepTickets?: number;
+  campaignSweepsUsedToday?: number;
+  campaignSweepResetDay?: string;
   spireHighestFloor: number;
   spireLastSweepDay: string;
   commissionResetDay: string;
@@ -871,6 +875,7 @@ export interface CombatLootSummary {
   relicFragmentsEarned: number;
   essencesEarned: Partial<Record<Faction, number>>;
   bondGiftsEarned: number;
+  sweepTicketsEarned?: number;
   isFirstClear: boolean;
   isDungeon?: boolean;
   dungeonId?: DungeonId;

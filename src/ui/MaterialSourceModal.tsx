@@ -96,6 +96,16 @@ const RESOURCE_SOURCE_MAP: Record<FarmableResourceKey, ResourceSourceConfig> = {
     shopTab: 'GROWTH',
     extraHints: ['Daily Supply Dispatch, Weekly Commissions, and World Boss Raid Medal Shop.'],
   },
+  sweepTickets: {
+    name: MATERIAL_META.sweepTickets.name,
+    subtitle: MATERIAL_META.sweepTickets.description,
+    accentColor: MATERIAL_META.sweepTickets.color,
+    shopTab: 'GROWTH',
+    extraHints: [
+      'Manual Campaign victories (100% drop on Mini-Boss & Boss stages; +2 on Hard/Hell Bosses).',
+      '4h Daily Supply Dispatch (+2 Tickets), Daily/Weekly Quests & Starlight Emporium.',
+    ],
+  },
   essence_SOLARIS: {
     name: MATERIAL_META.essence_SOLARIS.name,
     subtitle: MATERIAL_META.essence_SOLARIS.description,
@@ -164,6 +174,7 @@ export const MaterialSourceModal: React.FC<MaterialSourceModalProps> = ({
     if (resourceKey === 'starCores') return player.starCores;
     if (resourceKey === 'relicFragments') return player.relicFragments;
     if (resourceKey === 'dungeonTickets') return player.dungeonTickets ?? 0;
+    if (resourceKey === 'sweepTickets') return player.sweepTickets ?? 5;
     return 0;
   })();
 

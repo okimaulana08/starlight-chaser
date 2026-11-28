@@ -47,6 +47,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
     starCores,
     factionEssences,
     dungeonTickets,
+    sweepTickets,
     roster,
     ownedRelics,
     relicRanks,
@@ -201,6 +202,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-fuchsia-400/35 text-fuchsia-200 font-bold flex items-center gap-1.5" title="Rift Dungeon Tickets">
                 <GameIcon name="dungeon_ticket" className="w-4 h-4" /> {dungeonTickets ?? 0}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/35 text-cyan-200 font-bold flex items-center gap-1.5" title="Campaign Sweep Tickets">
+                <MaterialIcon material="sweepTickets" className="w-4 h-4" /> {sweepTickets ?? 5}
               </span>
             </>
           )}

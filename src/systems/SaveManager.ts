@@ -119,6 +119,14 @@ export function extractPlayerSaveState(raw: PlayerSaveState): PlayerSaveState {
     dungeonEntriesUsed: raw.dungeonEntriesUsed && typeof raw.dungeonEntriesUsed === 'object' ? raw.dungeonEntriesUsed : {},
     dungeonResetDay: typeof raw.dungeonResetDay === 'string' ? raw.dungeonResetDay : base.dungeonResetDay,
     dungeonBestStars: raw.dungeonBestStars && typeof raw.dungeonBestStars === 'object' ? raw.dungeonBestStars : {},
+    sweepTickets: Number.isFinite(raw.sweepTickets) ? Math.max(0, Math.round(raw.sweepTickets as number)) : base.sweepTickets,
+    campaignSweepsUsedToday: Number.isFinite(raw.campaignSweepsUsedToday)
+      ? Math.max(0, Math.round(raw.campaignSweepsUsedToday as number))
+      : 0,
+    campaignSweepResetDay:
+      typeof raw.campaignSweepResetDay === 'string'
+        ? raw.campaignSweepResetDay
+        : base.campaignSweepResetDay,
     spireHighestFloor: Number.isFinite(raw.spireHighestFloor)
       ? Math.max(0, Math.min(SPIRE_MAX_FLOOR, Math.round(raw.spireHighestFloor)))
       : 0,

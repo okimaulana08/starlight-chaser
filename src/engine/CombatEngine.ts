@@ -3707,6 +3707,25 @@ export class CombatEngine {
       : undefined;
 
     const isZeroLootMode = Boolean(stage.isSandbox || stage.isTrial);
+    const isManualCampaignStage = Boolean(
+      victory &&
+        !isZeroLootMode &&
+        !stage.isDungeon &&
+        !stage.isSpire &&
+        !stage.isWorldBoss &&
+        !stage.isLabyrinth,
+    );
+    const sweepTicketsEarned = !isManualCampaignStage
+      ? 0
+      : stage.isBossStage
+        ? stage.difficulty === 'NORMAL' || !stage.difficulty
+          ? 1
+          : 2
+        : stage.isMiniBoss
+          ? 1
+          : Math.random() < (stage.difficulty === 'NORMAL' || !stage.difficulty ? 0.45 : 0.65)
+            ? 1
+            : 0;
     const trialCrystals =
       stage.isTrial && victory && isFirstClear ? HERO_TRIAL_FIRST_CLEAR_CRYSTALS : 0;
     const summary: CombatLootSummary = {
@@ -3757,6 +3776,7 @@ export class CombatEngine {
                   ? 1
                   : 0
           : 0,
+      sweepTicketsEarned: sweepTicketsEarned > 0 ? sweepTicketsEarned : undefined,
       isFirstClear: stage.isSandbox ? false : isFirstClear,
       isDungeon: stage.isDungeon,
       dungeonId: stage.dungeonId,

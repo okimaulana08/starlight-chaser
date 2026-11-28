@@ -11,6 +11,7 @@ export interface CommissionReward {
   relicFragments?: number;
   bondGifts?: number;
   dungeonTickets?: number;
+  sweepTickets?: number;
   gearCrateRarity?: 'EPIC' | 'LEGENDARY';
 }
 
@@ -68,7 +69,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Clear or Quick Sweep 3 Campaign, Dungeon, or Spire battles',
     target: 3,
     activityPoints: 20,
-    reward: { gold: 1800, expPotions: 3 },
+    reward: { gold: 1800, expPotions: 3, sweepTickets: 2 },
   },
   {
     id: 'daily_boss_break',
@@ -121,7 +122,7 @@ export const DAILY_ACTIVITY_MILESTONES: ActivityMilestoneDef[] = [
   {
     points: 50,
     label: 'Vanguard Chest',
-    reward: { crystals: 120, forgeStones: 6 },
+    reward: { crystals: 120, forgeStones: 6, sweepTickets: 2 },
   },
   {
     points: 75,
@@ -190,7 +191,7 @@ export const WEEKLY_ACTIVITY_MILESTONES: ActivityMilestoneDef[] = [
   {
     points: 25,
     label: 'Weekly Supply Crate',
-    reward: { gold: 8000, expPotions: 12, forgeStones: 8 },
+    reward: { gold: 8000, expPotions: 12, forgeStones: 8, sweepTickets: 5 },
   },
   {
     points: 50,
@@ -438,6 +439,7 @@ export function formatCommissionRewardTags(r: CommissionReward): string[] {
   if (r.relicFragments) tags.push(`×${r.relicFragments} Relic Frags`);
   if (r.bondGifts) tags.push(`×${r.bondGifts} Bond`);
   if (r.dungeonTickets) tags.push(`×${r.dungeonTickets} Rift Ticket`);
+  if (r.sweepTickets) tags.push(`×${r.sweepTickets} Sweep Ticket${r.sweepTickets > 1 ? 's' : ''}`);
   if (r.gearCrateRarity) tags.push(`${r.gearCrateRarity} Gear Crate`);
   return tags;
 }

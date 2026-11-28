@@ -903,6 +903,16 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                           },
                         ]
                       : []),
+                    ...((result.sweepTicketsEarned ?? 0) > 0
+                      ? [
+                          {
+                            label: 'Sweep Tkt',
+                            val: `×${result.sweepTicketsEarned}`,
+                            color: '#38e8ff',
+                            icon: <MaterialIcon material="sweepTickets" className="w-7 h-7" />,
+                          },
+                        ]
+                      : []),
                     ...(result.forgeStonesEarned > 0
                       ? [
                           {

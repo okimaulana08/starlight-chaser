@@ -110,6 +110,8 @@ export const CODEX_MILESTONES: CodexMilestone[] = [
 ];
 
 export const DAILY_SUPPLY_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 hours
+export const DAILY_CAMPAIGN_FREE_SWEEPS = 8;
+export const STARTER_SWEEP_TICKETS = 5;
 export const SHOP_RESTOCK_GOLD_COST = 6000;
 export const MAX_RELIC_RANK = 5;
 
@@ -227,6 +229,9 @@ export function buildDefaultSaveState(): PlayerSaveState {
     dungeonEntriesUsed: {},
     dungeonResetDay: getTodayKey(),
     dungeonBestStars: {},
+    sweepTickets: STARTER_SWEEP_TICKETS,
+    campaignSweepsUsedToday: 0,
+    campaignSweepResetDay: getTodayKey(),
     spireHighestFloor: 0,
     spireLastSweepDay: '',
     commissionResetDay: getTodayKey(),
@@ -274,6 +279,13 @@ interface PlayerStore extends PlayerSaveState {
     tickets: number;
     canEnter: boolean;
   };
+  getCampaignSweepsLeft: () => {
+    freeLeft: number;
+    maxFree: number;
+    tickets: number;
+    totalAvailable: number;
+    canSweep: boolean;
+  };
   sweepDungeonTier: (
     dungeonId: DungeonId,
     tier: DungeonTierNumber,
@@ -288,7 +300,14 @@ interface PlayerStore extends PlayerSaveState {
   sweepCampaignStage: (
     stageId: string,
     count?: 1 | 5,
-  ) => { ok: boolean; count: number; message: string; summary?: CombatLootSummary };
+  ) => {
+    ok: boolean;
+    count: number;
+    freeUsed?: number;
+    ticketsUsed?: number;
+    message: string;
+    summary?: CombatLootSummary;
+  };
   selectPreset: (presetIndex: 0 | 1 | 2) => void;
   renamePreset: (presetIndex: 0 | 1 | 2, name: string) => void;
   setSquadSlot: (slotIndex: number, heroId: string) => void;
@@ -487,6 +506,9 @@ function applyCommissionReward(
   if (reward.relicFragments) patch.relicFragments = state.relicFragments + reward.relicFragments;
   if (reward.bondGifts) patch.bondGifts = state.bondGifts + reward.bondGifts;
   if (reward.dungeonTickets) patch.dungeonTickets = (state.dungeonTickets ?? 0) + reward.dungeonTickets;
+  if (reward.sweepTickets) {
+    patch.sweepTickets = (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + reward.sweepTickets;
+  }
   if (reward.gearCrateRarity) {
     const gear = generateEquipment({ rarity: reward.gearCrateRarity });
     patch.equipmentInventory = [gear, ...state.equipmentInventory];
@@ -579,6 +601,23 @@ export const usePlayerStore = create<PlayerStore>()(
           freeLeft,
           tickets,
           canEnter: freeLeft > 0 || tickets > 0,
+        };
+      },
+
+      getCampaignSweepsLeft: () => {
+        const state = get();
+        const today = getTodayKey();
+        const used =
+          state.campaignSweepResetDay === today ? (state.campaignSweepsUsedToday ?? 0) : 0;
+        const freeLeft = Math.max(0, DAILY_CAMPAIGN_FREE_SWEEPS - used);
+        const tickets = state.sweepTickets ?? STARTER_SWEEP_TICKETS;
+        const totalAvailable = freeLeft + tickets;
+        return {
+          freeLeft,
+          maxFree: DAILY_CAMPAIGN_FREE_SWEEPS,
+          tickets,
+          totalAvailable,
+          canSweep: totalAvailable > 0,
         };
       },
 
@@ -828,7 +867,20 @@ export const usePlayerStore = create<PlayerStore>()(
           };
         }
 
-        const runs = count === 5 ? 5 : 1;
+        const sweepInfo = get().getCampaignSweepsLeft();
+        if (!sweepInfo.canSweep) {
+          return {
+            ok: false,
+            count: 0,
+            message:
+              'No Free Daily Sweeps or Sweep Tickets left! Clear Campaign stages manually for Ticket drops, claim Daily Supply, or visit Shop.',
+          };
+        }
+
+        const requested = count === 5 ? 5 : 1;
+        const runs = Math.min(requested, sweepInfo.totalAvailable);
+        const freeUsed = Math.min(runs, sweepInfo.freeLeft);
+        const ticketsUsed = Math.max(0, runs - freeUsed);
         const randBetween = ([a, b]: [number, number]) =>
           Math.round(a + Math.random() * (b - a));
         const rollWeightedRarity = (weights: Record<EquipmentRarity, number>): EquipmentRarity => {
@@ -1007,10 +1059,30 @@ export const usePlayerStore = create<PlayerStore>()(
         };
 
         get().applyCombatRewards(summary);
+
+        // Deduct daily free sweeps first, then Campaign Sweep Tickets
+        const latest = get();
+        const today = getTodayKey();
+        const prevUsed =
+          latest.campaignSweepResetDay === today ? (latest.campaignSweepsUsedToday ?? 0) : 0;
+        const prevTickets = latest.sweepTickets ?? STARTER_SWEEP_TICKETS;
+        set({
+          campaignSweepResetDay: today,
+          campaignSweepsUsedToday: prevUsed + freeUsed,
+          sweepTickets: Math.max(0, prevTickets - ticketsUsed),
+        });
+
+        const costParts: string[] = [];
+        if (freeUsed > 0) costParts.push(`${freeUsed} Free`);
+        if (ticketsUsed > 0) {
+          costParts.push(`${ticketsUsed} Ticket${ticketsUsed > 1 ? 's' : ''}`);
+        }
         return {
           ok: true,
           count: runs,
-          message: `Completed ${runs}× Quick Sweep on ${stage.code}!`,
+          freeUsed,
+          ticketsUsed,
+          message: `Completed ${runs}× Quick Sweep on ${stage.code} (${costParts.join(' + ')})!`,
           summary,
         };
       },
@@ -1992,6 +2064,8 @@ export const usePlayerStore = create<PlayerStore>()(
             patch.relicFragments = (patch.relicFragments ?? state.relicFragments) + amount;
           } else if (material === 'dungeonTickets') {
             patch.dungeonTickets = (state.dungeonTickets ?? 0) + amount;
+          } else if (material === 'sweepTickets') {
+            patch.sweepTickets = (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + amount;
           }
         } else if (offer.reward.kind === 'OMNI_ESSENCE') {
           const amt = offer.reward.amountEach;
@@ -2618,6 +2692,8 @@ export const usePlayerStore = create<PlayerStore>()(
           dungeonEntriesUsed: nextDungeonEntriesUsed,
           dungeonResetDay: nextDungeonResetDay,
           dungeonBestStars: nextDungeonBestStars,
+          sweepTickets:
+            (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + (summary.sweepTicketsEarned ?? 0),
           spireHighestFloor: nextSpireHighest,
           raidWeekKey: nextRaidWeekKey,
           raidBestScoreByBoss: nextRaidBestByBoss,
@@ -2656,6 +2732,7 @@ export const usePlayerStore = create<PlayerStore>()(
           forgeStones: state.forgeStones + 5,
           starCores: state.starCores + 1,
           dungeonTickets: (state.dungeonTickets ?? 0) + 1,
+          sweepTickets: (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + 2,
           factionEssences: {
             SOLARIS: state.factionEssences.SOLARIS + 1,
             ASTRAL: state.factionEssences.ASTRAL + 1,
@@ -2668,7 +2745,8 @@ export const usePlayerStore = create<PlayerStore>()(
         });
         return {
           ok: true,
-          message: 'Claimed Supply! +1,800g • +160 Crystals • +4 EXP • +5 Stones • +1 Core • +1 Rift Ticket',
+          message:
+            'Claimed Supply! +1,800g • +160 Crystals • +4 EXP • +5 Stones • +1 Core • +1 Rift Ticket • +2 Sweep Tickets',
         };
       },
 
