@@ -51,11 +51,14 @@ export type DungeonId =
   | 'FORGE_FOUNDRY'
   | 'RELIC_ABYSS';
 
+export type UltCutInMode = 'FULL' | 'ONCE' | 'OFF';
+
 export interface GameSettings {
   bgmVolume: number; // 0..1
   sfxVolume: number; // 0..1
   muted: boolean;
   enableUltCutIn: boolean;
+  ultCutInMode?: UltCutInMode;
   enableUltVideo: boolean;
   enableScreenShake: boolean;
   enableDamageNumbers: boolean;
@@ -745,6 +748,7 @@ export interface BattleReportSummary {
 }
 
 export interface ActiveCutInState {
+  cutInId?: number;
   heroId: string;
   heroName: string;
   heroTitle: string;

@@ -272,6 +272,7 @@ export class CombatEngine {
   private setupCombatContext(): void {
     const stage = resolveAnyStageDef(this.stageId);
     const settings = useSettingsStore.getState();
+    this.ultDirector.resetForBattle();
     useCombatStore.getState().resetForStage(stage.id, `${stage.code} ${stage.name}`, stage.waves.length);
     useCombatStore.getState().setSnapshot({
       speedMultiplier: settings.defaultBattleSpeed,
@@ -1926,14 +1927,12 @@ export class CombatEngine {
 
     // 1. Update Ultimate Choreography, Perfect Dodge Bullet-Time & Micro-Hitstop on REAL time
     let speedMult = 1.0;
-    if (this.evadeCooldown > 0) {
+    if (this.evadeCooldown > 0 && !this.ultDirector.isRunning()) {
       this.evadeCooldown = Math.max(0, this.evadeCooldown - realDt);
     }
-    if (this.breakZoomTimer > 0) {
+    if (this.breakZoomTimer > 0 && !this.ultDirector.isRunning()) {
       this.breakZoomTimer = Math.max(0, this.breakZoomTimer - realDt);
-      if (!this.ultDirector.isRunning()) {
-        this.ctx.cameraZoomTarget = this.breakZoomTimer > 0 ? 1.08 : 1.0;
-      }
+      this.ctx.cameraZoomTarget = this.breakZoomTimer > 0 ? 1.08 : 1.0;
     }
     if (this.ultDirector.isRunning()) {
       this.ultDirector.update(this.ctx, realDt);
@@ -1958,8 +1957,8 @@ export class CombatEngine {
     const dt = realDt * this.ctx.timeScale * speedMult;
     this.elapsedSec += dt;
 
-    // Combo & Starlight Link Window timers (Link Window pauses during active Cut-In!)
-    if (this.comboTimer > 0) {
+    // Combo & Starlight Link Window timers (both freeze during active Ultimate Cut-In!)
+    if (this.comboTimer > 0 && !this.ultDirector.isRunning()) {
       this.comboTimer = Math.max(0, this.comboTimer - realDt);
       if (this.comboTimer <= 0) this.comboCount = 0;
     }

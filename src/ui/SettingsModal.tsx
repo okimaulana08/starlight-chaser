@@ -648,16 +648,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <Film className="w-3.5 h-3.5" /> Visual & Performance
                     </div>
 
+                    {/* 3-Mode Ultimate Cut-In Selector: FULL / 1x/BATTLE / OFF */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white">Ultimate Cut-In Mode</div>
+                        <div className="text-[11px] text-slate-400">
+                          FULL plays complete videos to climax with True Battle Freeze &amp; Tap-to-Skip; 1×/BATTLE plays each hero’s first Ult in full then fast callouts; OFF uses fast callouts only.
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/90 border border-white/10 shrink-0 self-start sm:self-center">
+                        {(
+                          [
+                            { id: 'FULL', label: 'FULL', activeCls: 'bg-fuchsia-500/25 border-fuchsia-300 text-fuchsia-100 shadow-[0_0_12px_rgba(232,121,249,0.35)]' },
+                            { id: 'ONCE', label: '1×/BATTLE', activeCls: 'bg-amber-500/25 border-amber-300 text-amber-100 shadow-[0_0_12px_rgba(245,200,76,0.35)]' },
+                            { id: 'OFF', label: 'OFF', activeCls: 'bg-slate-700/60 border-slate-400 text-white' },
+                          ] as const
+                        ).map((opt) => {
+                          const active =
+                            (settings.ultCutInMode ?? (settings.enableUltCutIn === false ? 'OFF' : 'FULL')) ===
+                            opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                audioManager.playSfx('button');
+                                settings.setUltCutInMode(opt.id);
+                              }}
+                              className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider transition ${
+                                active
+                                  ? opt.activeCls
+                                  : 'bg-transparent border-transparent text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {[
                       {
-                        label: 'Ultimate Cut-In Animation',
-                        desc: 'Turn OFF to skip full-screen Ultimate Cut-Ins and display a fast left-side callout banner like normal skills',
-                        value: settings.enableUltCutIn ?? true,
-                        onToggle: () => settings.setEnableUltCutIn(!(settings.enableUltCutIn ?? true)),
-                      },
-                      {
                         label: 'SSR / UR 1080p Animated Ultimate Video Cut-Ins',
-                        desc: 'When Ultimate Cut-In is ON, turn OFF for lighter static Cut-Ins during fast farming',
+                        desc: 'When Ultimate Cut-In is FULL or 1×/BATTLE, turn OFF for lighter static Cut-Ins during fast farming',
                         value: settings.enableUltVideo,
                         onToggle: () => settings.setEnableUltVideo(!settings.enableUltVideo),
                       },
@@ -676,7 +710,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     ].map((row) => (
                       <div
                         key={row.label}
-                        className="flex items-center justify-between gap-3 py-2 border-t border-white/10 first:border-t-0 first:pt-0"
+                        className="flex items-center justify-between gap-3 py-2 border-t border-white/10"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-white">{row.label}</div>

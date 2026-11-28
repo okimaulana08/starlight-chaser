@@ -96,6 +96,8 @@ interface CombatStore {
   activePet: PetCombatSnapshot | null;
   boss: BossCombatSnapshot | null;
   activeCutIn: ActiveCutInState | null;
+  cutInFinishNonce: number;
+  cutInVideoFallbackNonce: number;
   activeBanter: ActiveBossBanter | null;
   linkWindow: LinkWindowState | null;
   activeLinkBurst: ActiveLinkBurstState | null;
@@ -112,6 +114,8 @@ interface CombatStore {
   togglePause: () => void;
   setAiming: (aiming: AimingState | null) => void;
   setActiveCutIn: (cutIn: ActiveCutInState | null) => void;
+  requestFinishActiveCutIn: () => void;
+  notifyCutInVideoFallback: () => void;
   setActiveBanter: (banter: ActiveBossBanter | null) => void;
   setLinkWindow: (win: LinkWindowState | null) => void;
   setActiveLinkBurst: (burst: ActiveLinkBurstState | null) => void;
@@ -171,6 +175,8 @@ export const useCombatStore = create<CombatStore>((set) => ({
   activePet: null,
   boss: null,
   activeCutIn: null,
+  cutInFinishNonce: 0,
+  cutInVideoFallbackNonce: 0,
   activeBanter: null,
   linkWindow: null,
   activeLinkBurst: null,
@@ -236,6 +242,10 @@ export const useCombatStore = create<CombatStore>((set) => ({
   togglePause: () => set((s) => ({ paused: !s.paused })),
   setAiming: (aiming) => set({ aiming }),
   setActiveCutIn: (activeCutIn) => set({ activeCutIn }),
+  requestFinishActiveCutIn: () =>
+    set((s) => ({ cutInFinishNonce: s.cutInFinishNonce + 1 })),
+  notifyCutInVideoFallback: () =>
+    set((s) => ({ cutInVideoFallbackNonce: s.cutInVideoFallbackNonce + 1 })),
   setActiveBanter: (activeBanter) => set({ activeBanter }),
   setLinkWindow: (linkWindow) => set({ linkWindow }),
   setActiveLinkBurst: (activeLinkBurst) => set({ activeLinkBurst }),

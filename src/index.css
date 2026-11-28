@@ -730,8 +730,23 @@
   }
 }
 
+@keyframes cutin-enter {
+  0% {
+    transform: translateX(-22%) skewX(-10deg) scaleY(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0%) skewX(-10deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
 .animate-cutin-slide {
   animation: cutin-slide 1.02s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cutin-enter {
+  animation: cutin-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-skill-callout {

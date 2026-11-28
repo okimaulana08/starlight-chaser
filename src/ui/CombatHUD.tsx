@@ -87,7 +87,9 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
   const engineRef = useRef<CombatEngine | null>(null);
   const [runSeed, setRunSeed] = useState(0);
   const [showCombatSettings, setShowCombatSettings] = useState(false);
-  const { muted, toggleMuted, enableUltCutIn, setEnableUltCutIn } = useSettingsStore();
+  const { muted, toggleMuted, enableUltCutIn, ultCutInMode, cycleUltCutInMode } =
+    useSettingsStore();
+  const activeCutInMode = ultCutInMode ?? (enableUltCutIn === false ? 'OFF' : 'FULL');
   const clearedStages = usePlayerStore((s) => s.clearedStages);
   const squadIds = usePlayerStore((s) => s.squadIds);
   const roster = usePlayerStore((s) => s.roster);
@@ -387,21 +389,29 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               <button
                 onClick={() => {
                   audioManager.playSfx('button');
-                  setEnableUltCutIn(!(enableUltCutIn ?? true));
+                  cycleUltCutInMode();
                 }}
                 title={
-                  (enableUltCutIn ?? true)
-                    ? 'Ultimate Cut-In ON (click to switch to fast left-side callout banner)'
-                    : 'Ultimate Cut-In OFF (showing fast left-side callout banner)'
+                  activeCutInMode === 'FULL'
+                    ? 'Ultimate Cut-In: FULL (plays full video to climax with True Freeze & Tap-to-Skip — click for 1×/Battle)'
+                    : activeCutInMode === 'ONCE'
+                      ? 'Ultimate Cut-In: 1×/BATTLE (full video on each hero’s first Ult, fast callout on repeat — click for OFF)'
+                      : 'Ultimate Cut-In: OFF (fast left-side callout banner — click for FULL)'
                 }
                 className={`px-2 sm:px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
-                  (enableUltCutIn ?? true)
-                    ? 'bg-slate-950/95 border-fuchsia-300 text-fuchsia-200 shadow-[0_0_12px_rgba(232,121,249,0.4)]'
-                    : 'bg-slate-950/90 border-slate-700 text-slate-400 hover:text-white'
+                  activeCutInMode === 'FULL'
+                    ? 'bg-slate-950/95 border-fuchsia-300 text-fuchsia-200 shadow-[0_0_12px_rgba(232,121,249,0.45)]'
+                    : activeCutInMode === 'ONCE'
+                      ? 'bg-slate-950/95 border-amber-300 text-amber-200 shadow-[0_0_12px_rgba(245,200,76,0.42)]'
+                      : 'bg-slate-950/90 border-slate-700 text-slate-400 hover:text-white'
                 }`}
               >
-                <span className="sm:hidden">CUT {(enableUltCutIn ?? true) ? 'ON' : 'OFF'}</span>
-                <span className="hidden sm:inline">CUT-IN {(enableUltCutIn ?? true) ? 'ON' : 'OFF'}</span>
+                <span className="sm:hidden">
+                  CUT {activeCutInMode === 'ONCE' ? '1×' : activeCutInMode}
+                </span>
+                <span className="hidden sm:inline">
+                  CUT-IN {activeCutInMode === 'ONCE' ? '1×' : activeCutInMode}
+                </span>
               </button>
               <button
                 onClick={() => toggleMuted()}
