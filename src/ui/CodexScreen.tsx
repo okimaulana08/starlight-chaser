@@ -487,10 +487,10 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
             exit={{ opacity: 0, scale: 0.94, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative rpg-panel p-5 sm:p-6 w-full max-h-[90dvh] border-amber-400/50 ${
+            className={`relative rpg-panel p-4 sm:p-6 w-full border-amber-400/50 ${
               inspect.kind === 'HERO'
-                ? 'max-w-4xl overflow-hidden'
-                : 'max-w-3xl overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5'
+                ? 'max-w-4xl h-[88dvh] max-h-[760px] flex flex-col overflow-hidden'
+                : 'max-w-3xl max-h-[88dvh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5'
             }`}
           >
             <CornerFiligree color="#f5c84c" size={11} opacity={0.7} />

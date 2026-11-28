@@ -246,9 +246,9 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
       : hero.sovereignAura;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 max-h-[84dvh] md:max-h-[78dvh]">
+    <div className="flex flex-col md:flex-row gap-4 sm:gap-5 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
       {/* LEFT COLUMN: Collectible Hero Showcase + Quick Actions */}
-      <div className="md:col-span-4 flex flex-col gap-2.5 shrink-0">
+      <div className="md:w-[270px] lg:w-[295px] flex flex-col gap-2.5 shrink-0 md:overflow-y-auto md:pr-1">
         <div className="max-w-[260px] md:max-w-none mx-auto w-full">
           <CollectibleCard
             kind="HERO"
@@ -323,7 +323,7 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
       </div>
 
       {/* RIGHT COLUMN: Clean Identity Header + Visual Tabs (Zero Wall of Text!) */}
-      <div className="md:col-span-8 flex flex-col min-h-0 gap-3">
+      <div className="flex-1 min-w-0 flex flex-col md:min-h-0 md:overflow-hidden gap-3">
         {/* Identity Header */}
         <div className="shrink-0 space-y-2.5 pb-2.5 border-b border-white/10">
           <div className="flex items-start justify-between gap-2">
@@ -495,7 +495,7 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
         )}
 
         {/* TAB CONTENT AREA (Scrollable cleanly with visual cards!) */}
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2.5">
+        <div className="md:flex-1 md:min-h-0 md:overflow-y-auto pr-1.5 pb-4 space-y-2.5">
           {activeTab === 'SKILLS' && (
             <>
               {skillEntries.map((entry) => {
