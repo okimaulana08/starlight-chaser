@@ -306,6 +306,7 @@ const FACTION_ARENA_INFO: Record<
 };
 
 const ALL_SSR_RELICS = [
+  'relic_primordial_chalice',
   'relic_first_eclipse',
   'relic_astrolabe_lumina',
   'relic_obsidian_forge',
@@ -324,28 +325,28 @@ const RELIC_BOSS_BY_TIER: Array<{
     bossName: 'Vault-Keeper Sentinel',
     bossTitle: 'Tier I Relic Guardian',
     bossAsset: '/assets/enemies/boss_aurelian_sentinel.webp',
-    relicPool: ['relic_dawnlight_lantern', 'relic_cinder_chain', 'relic_prism_aegis'],
+    relicPool: ['relic_dawnlight_lantern', 'relic_cinder_chain', 'relic_prism_aegis', 'relic_zero_chronometer'],
   },
   {
     bossId: 'astral_archon',
     bossName: 'Lumina Rift Archon',
     bossTitle: 'Tier II Relic Guardian',
     bossAsset: '/assets/enemies/boss_region_2.webp',
-    relicPool: ['relic_cinder_chain', 'relic_world_tree_tear', 'relic_prism_aegis', 'relic_astrolabe_lumina'],
+    relicPool: ['relic_cinder_chain', 'relic_world_tree_tear', 'relic_zero_chronometer', 'relic_prism_aegis', 'relic_astrolabe_lumina'],
   },
   {
     bossId: 'elder_briar_warden',
     bossName: 'Sylva Root Sovereign',
     bossTitle: 'Tier III Relic Guardian',
     bossAsset: '/assets/enemies/boss_region_3.webp',
-    relicPool: ['relic_world_tree_tear', 'relic_prism_aegis', 'relic_obsidian_forge', 'relic_astrolabe_lumina'],
+    relicPool: ['relic_world_tree_tear', 'relic_zero_chronometer', 'relic_primordial_chalice', 'relic_obsidian_forge', 'relic_astrolabe_lumina'],
   },
   {
     bossId: 'molten_iron_colossus',
     bossName: 'Caldera Forge Colossus',
     bossTitle: 'Tier IV Relic Guardian',
     bossAsset: '/assets/enemies/boss_region_4.webp',
-    relicPool: ['relic_falling_star_bow', 'relic_obsidian_forge', 'relic_first_eclipse', 'relic_astrolabe_lumina'],
+    relicPool: ['relic_primordial_chalice', 'relic_falling_star_bow', 'relic_obsidian_forge', 'relic_first_eclipse', 'relic_astrolabe_lumina'],
   },
   {
     bossId: 'cryo_sovereign',

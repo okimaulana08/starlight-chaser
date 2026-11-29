@@ -388,6 +388,10 @@ export function computeHeroStats(
         dmgBonusVsDebuffed += relic.bonuses.dmgBonusVsDebuffed * rankMult;
       }
       if (relic.bonuses.healBonus) healBonus += relic.bonuses.healBonus * rankMult;
+      if (relic.bonuses.spRegenBonus) spRegenBonus += relic.bonuses.spRegenBonus * rankMult;
+      if (relic.bonuses.cdr) cdr += relic.bonuses.cdr * rankMult;
+      if (relic.bonuses.breakDmgBonus) breakDmgBonus += relic.bonuses.breakDmgBonus * rankMult;
+      if (relic.bonuses.skillDmgBonus) skillDmgBonus += relic.bonuses.skillDmgBonus * rankMult;
       if (relic.id === 'relic_prism_aegis') {
         startShieldRatio = Math.max(startShieldRatio, 0.15 * rankMult);
       }
@@ -441,6 +445,11 @@ export function computeHeroStats(
       sovTranscended && up
         ? (up.squadBreakDmgBonus ?? 0)
         : (sovereign.sovereignAura.squadBreakDmgBonus ?? 0);
+    const sovHeal = sovereign.sovereignAura.squadHealBonus ?? 0;
+    if (sovHeal) {
+      healBonus += sovHeal;
+      shieldPower += sovHeal;
+    }
     // UR C6 Pinnacle Squad-Wide Resonance (+4% ATK & HP to entire squad!)
     if ((sovereignOwned?.constellation ?? 0) >= 6) {
       atkPct += 0.04;
@@ -478,6 +487,7 @@ export function computeHeroStats(
     if (lb.breakDmgBonus) breakDmgBonus += lb.breakDmgBonus;
     if (lb.healBonus) healBonus += lb.healBonus;
     if (lb.shieldPower) shieldPower += lb.shieldPower;
+    if (lb.startShieldRatio) startShieldRatio = Math.max(startShieldRatio, lb.startShieldRatio);
   }
 
   const maxHp = Math.round(flatHp * (1 + hpPct));

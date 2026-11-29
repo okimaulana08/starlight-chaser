@@ -62,6 +62,38 @@ export const RELICS: RelicDef[] = [
     assetCard: '/assets/relics/relic_falling_star_bow.webp',
   },
   {
+    id: 'relic_primordial_chalice',
+    name: 'Chalice of the Primordial Dew',
+    tier: 'SSR',
+    preferredRole: 'HEALER',
+    passiveDesc:
+      'Healing or shielding an ally grants them +14% ATK & +10% Damage Reduction for 5s. When an ally drops below 30% HP, grants an automatic 18% Max HP Emerald Shield (15s CD).',
+    lore: 'An emerald-crystal chalice cradled in living World-Tree roots, brimming with star-dew shed when the First Canopy bloomed.',
+    bonuses: {
+      hp: 380,
+      atk: 58,
+      healBonus: 0.22,
+      spRegenBonus: 0.12,
+    },
+    assetCard: '/assets/relics/relic_primordial_chalice.webp',
+  },
+  {
+    id: 'relic_zero_chronometer',
+    name: 'Chronometer of the Zero Hour',
+    tier: 'SR',
+    preferredRole: 'MAGE',
+    passiveDesc:
+      'Grants +20% Boss Break DMG & +12% Skill DMG. Triggering Cancel-Cast or Boss Break refunds +1.0 Squad SP and cuts the wearer’s skill cooldowns by 2.0s (8s CD).',
+    lore: 'A fractured obsidian-and-silver astrolabe timepiece frozen at the exact millisecond the Fifth Pillar shattered.',
+    bonuses: {
+      atk: 58,
+      cdr: 0.1,
+      breakDmgBonus: 0.2,
+      skillDmgBonus: 0.12,
+    },
+    assetCard: '/assets/relics/relic_zero_chronometer.webp',
+  },
+  {
     id: 'relic_world_tree_tear',
     name: 'Tear of the World Tree',
     tier: 'SR',

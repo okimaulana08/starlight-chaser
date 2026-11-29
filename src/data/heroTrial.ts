@@ -74,7 +74,7 @@ const ROLE_TRIAL_RELIC: Record<Role, string> = {
   ASSAULT: 'relic_first_eclipse',
   RANGER: 'relic_falling_star_bow',
   MAGE: 'relic_astrolabe_lumina',
-  HEALER: 'relic_world_tree_tear',
+  HEALER: 'relic_primordial_chalice',
 };
 
 export function buildHeroTrialStageDef(heroId: string): StageDef {

@@ -97,9 +97,12 @@ export interface HeroUnit {
   hotTimer: number;
   hotTickAmount: number;
   // Internal cooldowns
+  veridionRebirthUsed?: boolean; // Veridion UR once-per-battle Seed of Rebirth
   lyraPassiveCd: number;
   claraPassiveCd: number;
   obsidianForgeCd: number;
+  primordialChaliceCd: number;
+  zeroChronometerCd: number;
   aegisSetCd: number;
   verdantSetCd: number;
   hitFlashTimer: number;

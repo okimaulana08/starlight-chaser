@@ -12,6 +12,18 @@ export interface AttackSpriteConfig {
  */
 export const HERO_ATTACK_SPRITES: Partial<Record<string, AttackSpriteConfig>> = {
   // UR Sovereigns & New SSR
+  veridion: {
+    url: '/assets/sprites/battle_veridion_atk.webp',
+    scaleBoost: 1.15,
+  },
+  arcturus: {
+    url: '/assets/sprites/battle_arcturus_atk.webp',
+    scaleBoost: 1.14,
+  },
+  khorvus: {
+    url: '/assets/sprites/battle_khorvus_atk.webp',
+    scaleBoost: 1.16,
+  },
   astraea: {
     url: '/assets/sprites/battle_astraea_atk.webp',
     scaleBoost: 1.12,

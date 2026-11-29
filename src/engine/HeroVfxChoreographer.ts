@@ -39,6 +39,216 @@ export function playHeroSkillVfx(
     ctx.triggerShake(16);
 
     switch (hero.heroId) {
+      case 'veridion': {
+        // VERIDION UR ULT: EDEN OF THE FALLEN STAR — Twin Emerald-Gold World-Tree Mandalas + 5 Starlight Canopy Pillars + 28 Ascending Petals!
+        ctx.triggerArenaDim(0x041e18, 2.0, 0.52);
+        fx({
+          tex: 'magicCircle',
+          x: tx,
+          y: ty,
+          spin: 1.4,
+          scaleX: 1.2,
+          scaleY: 0.75,
+          endScaleX: 2.95,
+          endScaleY: 1.85,
+          tint: 0x34d399,
+          alpha: 1,
+          life: 1.5,
+          darkHalo: true,
+          groundLayer: true,
+        });
+        fx({
+          tex: 'magicCircle',
+          x: tx,
+          y: ty,
+          spin: -1.9,
+          scaleX: 0.85,
+          scaleY: 0.54,
+          endScaleX: 2.3,
+          endScaleY: 1.45,
+          tint: 0xfde047,
+          alpha: 0.94,
+          life: 1.35,
+          groundLayer: true,
+        });
+        fx({
+          tex: 'explosionNova',
+          x: tx,
+          y: ty - 28,
+          spin: 1.2,
+          scaleX: 0.45,
+          endScaleX: 2.4,
+          tint: 0x34d399,
+          alpha: 0.94,
+          life: 0.76,
+          delay: 0.12,
+          additive: true,
+        });
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          const dist = i === 0 ? 0 : 105;
+          const lx = tx + Math.cos(a) * dist;
+          const ly = ty + Math.sin(a) * dist * 0.6;
+          ctx.spawnSkyPillar(lx, ly, i === 0 ? 115 : 78, i % 2 === 0 ? 0x34d399 : 0xfde047, i === 0);
+        }
+        for (let i = 0; i < 28; i++) {
+          const a = (i * Math.PI * 2) / 14;
+          const dist = 28 + Math.random() * 210;
+          fx({
+            tex: i % 4 === 0 ? 'softGlow' : 'petalLeaf',
+            x: tx + Math.cos(a) * dist,
+            y: ty + Math.sin(a) * dist * 0.6,
+            vx: -Math.sin(a) * 60,
+            vy: -105 - Math.random() * 95,
+            spin: (Math.random() - 0.5) * 6.5,
+            scaleX: 0.42 + Math.random() * 0.22,
+            endScaleX: 0.12,
+            tint: i % 3 === 0 ? 0xfde047 : i % 2 === 0 ? 0x34d399 : 0xa7f3d0,
+            alpha: 0.98,
+            life: 0.95,
+            delay: Math.random() * 0.22,
+            darkHalo: true,
+          });
+        }
+        ctx.spawnRingWave(tx, ty, effectiveRadius * 1.15, 0x34d399, 0.72);
+        ctx.spawnBurst(tx, ty - 28, 0xfde047, 26, 98);
+        return;
+      }
+
+      case 'arcturus': {
+        // ARCTURUS SSR ULT: AEGIS OF THE SEVENTH SUN — Cathedral Citadel Golden Dome + 6 Solar Pillars + Radiant Starburst!
+        ctx.triggerArenaDim(0x281c04, 1.45, 0.46);
+        fx({
+          tex: 'magicCircle',
+          x: tx,
+          y: ty,
+          spin: 1.15,
+          scaleX: 1.0,
+          scaleY: 0.64,
+          endScaleX: 2.55,
+          endScaleY: 1.62,
+          tint: 0xf5c84c,
+          alpha: 0.98,
+          life: 1.25,
+          darkHalo: true,
+          groundLayer: true,
+        });
+        fx({
+          tex: 'hexDome',
+          x: hero.x,
+          y: hero.y - 34,
+          scaleX: 0.6,
+          scaleY: 0.48,
+          endScaleX: 2.5,
+          endScaleY: 1.85,
+          tint: 0xfde047,
+          alpha: 0.94,
+          life: 1.1,
+          darkHalo: true,
+        });
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI * 2) / 6;
+          const dist = i === 0 ? 0 : 98;
+          ctx.spawnSkyPillar(
+            tx + Math.cos(a) * dist,
+            ty + Math.sin(a) * dist * 0.6,
+            i === 0 ? 110 : 72,
+            i % 2 === 0 ? 0xf5c84c : 0xfef9c3,
+            i === 0,
+          );
+        }
+        fx({
+          tex: 'impactFlare',
+          x: tx,
+          y: ty - 28,
+          spin: 1.6,
+          scaleX: 0.85,
+          endScaleX: 2.5,
+          tint: 0xfef08a,
+          alpha: 1,
+          life: 0.56,
+          delay: 0.16,
+        });
+        ctx.spawnRingWave(tx, ty, effectiveRadius * 1.1, 0xf5c84c, 0.65);
+        ctx.spawnBurst(tx, ty - 24, 0xfde047, 26, 95);
+        return;
+      }
+
+      case 'khorvus': {
+        // KHORVUS SSR ULT: REQUIEM OF THE OBSIDIAN MURDER — Crimson Grimoire Seal + 5 Burning Raven Pillars + Ember Storm!
+        ctx.triggerArenaDim(0x23080b, 1.5, 0.5);
+        fx({
+          tex: 'magicCircle',
+          x: tx,
+          y: ty,
+          spin: -1.8,
+          scaleX: 1.05,
+          scaleY: 0.66,
+          endScaleX: 2.6,
+          endScaleY: 1.64,
+          tint: 0xf97316,
+          alpha: 0.98,
+          life: 1.3,
+          darkHalo: true,
+          groundLayer: true,
+        });
+        fx({
+          tex: 'explosionNova',
+          x: tx,
+          y: ty - 26,
+          spin: -1.4,
+          scaleX: 0.42,
+          endScaleX: 2.2,
+          tint: 0xef4444,
+          alpha: 0.95,
+          life: 0.68,
+          delay: 0.14,
+          additive: true,
+        });
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          const lx = tx + Math.cos(a) * (i === 0 ? 0 : 88);
+          const ly = ty + Math.sin(a) * (i === 0 ? 0 : 54);
+          ctx.spawnSkyPillar(lx, ly, 82, i % 2 === 0 ? 0xf97316 : 0xdc2626, i === 0);
+          fx({
+            tex: 'crescentSlash',
+            x: lx,
+            y: ly - 24,
+            rotation: a + 0.6,
+            scaleX: 0.95,
+            scaleY: 0.95,
+            endScaleX: 1.7,
+            endScaleY: 1.4,
+            tint: i % 2 === 0 ? 0xfb923c : 0xef4444,
+            alpha: 0.96,
+            life: 0.36,
+            delay: i * 0.08,
+            darkHalo: true,
+          });
+        }
+        for (let i = 0; i < 20; i++) {
+          const a = (i * Math.PI * 2) / 20;
+          const spd = 95 + Math.random() * 140;
+          fx({
+            tex: i % 3 === 0 ? 'smokePuff' : 'fireWisp',
+            x: tx,
+            y: ty - 20,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd * 0.6 - 105,
+            gravity: 140,
+            scaleX: 0.68,
+            endScaleX: 0.14,
+            tint: i % 3 === 0 ? 0x1c1917 : i % 2 === 0 ? 0xf97316 : 0xef4444,
+            alpha: 0.94,
+            life: 0.64,
+            delay: Math.random() * 0.2,
+            darkHalo: i % 3 !== 0,
+          });
+        }
+        ctx.spawnRingWave(tx, ty, effectiveRadius * 1.12, 0xf97316, 0.65);
+        return;
+      }
+
       case 'malakhia': {
         // MALAKHIA UR ULT: JUDGMENT OF THE FALLEN SERAPH — Crimson-Gold Eclipse Seal + Chained Hellfire Pillars + Supernova Blast!
         ctx.triggerArenaDim(0x28060d, 2.0, 0.54);
@@ -1793,6 +2003,7 @@ export function playHeroSkillVfx(
       }
       return;
     }
+    case 'veridion_s1':
     case 'aurelia_s1':
     case 'aurelia_s2':
     case 'clara_s1':
@@ -1815,6 +2026,150 @@ export function playHeroSkillVfx(
           darkHalo: true,
         });
       }
+      return;
+    }
+    case 'veridion_s2': {
+      // Antler Judgement: 3 cascading emerald-gold canopy pillars + petal ring
+      fx({
+        tex: 'magicCircle',
+        x: tx,
+        y: ty,
+        spin: 1.8,
+        scaleX: 0.85,
+        scaleY: 0.52,
+        endScaleX: 1.75,
+        endScaleY: 1.1,
+        tint: 0x34d399,
+        alpha: 0.92,
+        life: 0.72,
+        groundLayer: true,
+      });
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3;
+        ctx.spawnSkyPillar(
+          tx + Math.cos(a) * 52,
+          ty + Math.sin(a) * 32,
+          68,
+          i === 0 ? 0xfde047 : 0x34d399,
+          false,
+        );
+      }
+      ctx.spawnRingWave(tx, ty, effectiveRadius, 0x34d399, 0.5);
+      return;
+    }
+    case 'arcturus_s1': {
+      // Cathedral Bulwark: golden tower shield shockwave + hex barrier pulse
+      fx({
+        tex: 'hexDome',
+        x: hero.x,
+        y: hero.y - 24,
+        scaleX: 0.45,
+        scaleY: 0.4,
+        endScaleX: 1.45,
+        endScaleY: 1.15,
+        tint: 0xf5c84c,
+        alpha: 0.9,
+        life: 0.58,
+        darkHalo: true,
+      });
+      fx({
+        tex: 'groundCrack',
+        x: tx,
+        y: ty,
+        scaleX: 0.6,
+        scaleY: 0.38,
+        endScaleX: 1.55,
+        endScaleY: 0.98,
+        tint: 0xfde047,
+        alpha: 0.95,
+        life: 0.62,
+        groundLayer: true,
+      });
+      ctx.spawnRingWave(tx, ty, effectiveRadius, 0xf5c84c, 0.48);
+      return;
+    }
+    case 'arcturus_s2': {
+      // Sunlance Judgement: wide golden sunlance sweep + radiant piercing bolt
+      ctx.spawnSlashArc(hero.x + Math.cos(angle) * 28, hero.y - 24, angle, effectiveRadius * 1.05, 0xf5c84c);
+      fx({
+        tex: 'lightningBolt',
+        x: tx,
+        y: ty - 22,
+        rotation: angle,
+        scaleX: 1.25,
+        scaleY: 0.78,
+        tint: 0xfef08a,
+        alpha: 1,
+        life: 0.32,
+        darkHalo: true,
+      });
+      ctx.spawnBurst(tx, ty - 22, 0xf5c84c, 16, 52);
+      return;
+    }
+    case 'khorvus_s1': {
+      // Flock of Embers: 4 blazing ember-raven arcs + dark ash puffs
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + 0.35;
+        fx({
+          tex: 'crescentSlash',
+          x: tx + Math.cos(a) * 34,
+          y: ty - 22 + Math.sin(a) * 22,
+          rotation: a + 0.5,
+          scaleX: 0.68,
+          scaleY: 0.68,
+          endScaleX: 1.25,
+          endScaleY: 0.95,
+          tint: i % 2 === 0 ? 0xf97316 : 0xef4444,
+          alpha: 0.95,
+          life: 0.32,
+          delay: i * 0.06,
+          darkHalo: true,
+        });
+      }
+      fx({
+        tex: 'smokePuff',
+        x: tx,
+        y: ty - 16,
+        vy: -42,
+        scaleX: 0.55,
+        endScaleX: 1.3,
+        tint: 0x1c1917,
+        alpha: 0.6,
+        life: 0.55,
+      });
+      ctx.spawnRingWave(tx, ty, effectiveRadius * 0.92, 0xf97316, 0.46);
+      return;
+    }
+    case 'khorvus_s2': {
+      // Pyre Bell Verdict: iron-obsidian verdict pillar + seismic ember blast
+      ctx.spawnSkyPillar(tx, ty, 110, 0xf97316, true);
+      fx({
+        tex: 'groundCrack',
+        x: tx,
+        y: ty,
+        scaleX: 0.65,
+        scaleY: 0.42,
+        endScaleX: 1.75,
+        endScaleY: 1.12,
+        tint: 0xef4444,
+        alpha: 0.96,
+        life: 0.72,
+        darkHalo: true,
+        groundLayer: true,
+      });
+      fx({
+        tex: 'explosionNova',
+        x: tx,
+        y: ty - 24,
+        spin: -1.5,
+        scaleX: 0.36,
+        endScaleX: 1.55,
+        tint: 0xf97316,
+        alpha: 0.94,
+        life: 0.48,
+        additive: true,
+      });
+      ctx.spawnRingWave(tx, ty, effectiveRadius, 0xef4444, 0.52);
       return;
     }
     default: {

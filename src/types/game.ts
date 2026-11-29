@@ -290,6 +290,7 @@ export interface HeroLeaderSkillDef {
     breakDmgBonus?: number;
     healBonus?: number;
     shieldPower?: number;
+    startShieldRatio?: number;
   };
 }
 
@@ -312,6 +313,7 @@ export interface HeroDef {
     squadFinalDmgBonus: number;
     squadCritDmgBonus: number;
     squadBreakDmgBonus?: number;
+    squadHealBonus?: number;
     linkBurstBonus: number;
     wildcardFaction?: boolean;
   };
@@ -345,6 +347,10 @@ export interface RelicDef {
     shieldBonus?: number;
     dmgBonusVsDebuffed?: number;
     healBonus?: number;
+    spRegenBonus?: number;
+    cdr?: number;
+    breakDmgBonus?: number;
+    skillDmgBonus?: number;
   };
   assetCard: string;
 }

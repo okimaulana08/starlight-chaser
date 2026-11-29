@@ -406,8 +406,18 @@ export class SkillExecutor {
       return;
     }
 
-    // HEALER & SUPPORT SKILLS (Lyra, Clara, Garrick S2/Ult, Draven S2, Titus S2/Ult)
-    if (skill.effects.includes('HEAL') || (skill.aimType === 'SELF' && skill.effects.includes('SHIELD') && !skill.effects.includes('BURN_DETONATE') && skill.id !== 'raze_s2' && skill.id !== 'draven_ult')) {
+    // HEALER & SUPPORT SKILLS (Lyra, Clara, Veridion S1, Garrick S2/Ult, Draven S2, Titus S2/Ult)
+    if (
+      (skill.effects.includes('HEAL') &&
+        skill.id !== 'veridion_s2' &&
+        skill.id !== 'veridion_ult' &&
+        skill.id !== 'arcturus_s2') ||
+      (skill.aimType === 'SELF' &&
+        skill.effects.includes('SHIELD') &&
+        !skill.effects.includes('BURN_DETONATE') &&
+        skill.id !== 'raze_s2' &&
+        skill.id !== 'draven_ult')
+    ) {
       const centerX = skill.aimType === 'SELF' ? hero.x : tx;
       const centerY = skill.aimType === 'SELF' ? hero.y : ty;
       const allies = ctx.heroes.filter(
@@ -456,6 +466,11 @@ export class SkillExecutor {
             ally.atkBuffValue = Math.max(ally.atkBuffValue, 0.12);
           }
 
+          // Veridion S1 (Sanctuary Chime): excess Overheal converts into an Emerald Shield (up to 15% Max HP)
+          if (skill.id === 'veridion_s1' && overflow > 0) {
+            ctx.grantShield(hero, ally, Math.min(Math.round(ally.maxHp * 0.15), overflow), false);
+          }
+
           if (skill.id === 'lyra_s1' || skill.id === 'aurelia_s2') {
             ally.hotTimer = 4.5;
             ally.hotTickAmount = calculateHealAmount(hero.stats.atk, 0.38, hero.stats.healBonus);
@@ -467,7 +482,7 @@ export class SkillExecutor {
           }
         }
 
-        if (skill.effects.includes('SHIELD')) {
+        if (skill.effects.includes('SHIELD') && skill.id !== 'veridion_s1') {
           const isSelfOnly = skill.id === 'titus_s2';
           if (!isSelfOnly || ally.heroId === hero.heroId) {
             const shieldAmt =
@@ -485,7 +500,14 @@ export class SkillExecutor {
 
         if (skill.effects.includes('ATK_BUFF')) {
           ally.atkBuffTimer = isUlt ? (skill.id === 'aurelia_ult' ? 9.0 : 8.0) : 6.0;
-          ally.atkBuffValue = skill.id === 'aurelia_ult' ? 0.25 : isUlt ? 0.2 : 0.18;
+          ally.atkBuffValue =
+            skill.id === 'aurelia_ult'
+              ? 0.25
+              : skill.id === 'veridion_s1'
+                ? 0.15
+                : isUlt
+                  ? 0.2
+                  : 0.18;
         }
         if (skill.effects.includes('INVINCIBLE')) {
           ally.invincibleTimer = skill.id === 'aurelia_ult' ? 2.0 : 1.5;
@@ -653,6 +675,68 @@ export class SkillExecutor {
           ? '❖ APOTHEOSIS OF THE CRIMSON ECLIPSE — SERAPHIC OVERDRIVE! ❖'
           : '❖ ASHEN ECLIPSE DOMAIN — JUDGMENT OF THE FALLEN SERAPH! ❖',
       );
+    } else if (skill.id === 'veridion_s2') {
+      // Antler Judgement also heals the lowest-HP ally for 140% ATK
+      const lowestAlly = [...ctx.heroes]
+        .filter((a) => a.alive)
+        .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      if (lowestAlly) {
+        const healAmt = calculateHealAmount(hero.stats.atk, 1.4, hero.stats.healBonus);
+        ctx.healHero(hero, lowestAlly, healAmt, true);
+        ctx.spawnRingWave(lowestAlly.x, lowestAlly.y, 72, 0x34d399, 0.36);
+      }
+    } else if (skill.id === 'veridion_ult') {
+      // UR EDEN OF THE FALLEN STAR: 8s Primordial World-Tree Dome + Full Squad Heal + 1.5s Invincible + HoT + Crit/ATK Surge + 1.5 SP!
+      for (const ally of ctx.heroes) {
+        if (!ally.alive) continue;
+        const healAmt = calculateHealAmount(hero.stats.atk, 3.1, hero.stats.healBonus);
+        ctx.healHero(hero, ally, healAmt, true);
+        ally.invincibleTimer = Math.max(ally.invincibleTimer, 1.5);
+        ally.hotTimer = Math.max(ally.hotTimer, 6.0);
+        ally.hotTickAmount = Math.max(
+          ally.hotTickAmount,
+          calculateHealAmount(hero.stats.atk, 0.45, hero.stats.healBonus),
+        );
+        ally.critBuffTimer = Math.max(ally.critBuffTimer, 8.0);
+        ally.critBuffValue = Math.max(ally.critBuffValue, 0.25);
+        ally.atkBuffTimer = Math.max(ally.atkBuffTimer, 8.0);
+        ally.atkBuffValue = Math.max(ally.atkBuffValue, 0.2);
+      }
+      ctx.addSp(1.5);
+      ctx.spawnDamageText(hero.x, hero.y - 62, '+1.5 SP', 0x38e8ff, true);
+      ctx.addZone({
+        id: `veridion_eden_${Date.now()}`,
+        kind: 'VERDANT_SANCTUARY',
+        ownerHeroId: hero.heroId,
+        x: tx,
+        y: ty,
+        radius: effectiveRadius + 65,
+        remaining: 8.0,
+        maxDuration: 8.0,
+        tickTimer: 0.4,
+        color: 0x34d399,
+      });
+      ctx.notifyBanner('❖ EDEN OF THE FALLEN STAR — PRIMORDIAL WORLD-TREE DOME! ❖');
+      audioManager.playSfx('heal');
+    } else if (skill.id === 'arcturus_s1') {
+      // Cathedral Bulwark forges a 26% Max HP Solar Shield on Arcturus
+      const shAmt = calculateShieldAmount(hero.maxHp, 0.26, hero.stats.shieldPower);
+      ctx.grantShield(hero, hero, shAmt, false);
+    } else if (skill.id === 'arcturus_s2') {
+      // Sunlance Judgement restores 10% Max HP to Arcturus
+      const selfHeal = Math.round(hero.maxHp * 0.1 * (1 + hero.stats.healBonus));
+      ctx.healHero(hero, hero, selfHeal, true);
+    } else if (skill.id === 'arcturus_ult') {
+      // Aegis of the Seventh Sun wraps the entire squad in a 28% Max HP Solar Shield + 22% DMG Reduction (6s)
+      for (const ally of ctx.heroes) {
+        if (!ally.alive) continue;
+        const shAmt = calculateShieldAmount(ally.maxHp, 0.28, hero.stats.shieldPower);
+        ctx.grantShield(hero, ally, shAmt, false);
+        ally.dmgReduceTimer = Math.max(ally.dmgReduceTimer, 6.0);
+        ally.dmgReduceValue = Math.max(ally.dmgReduceValue, 0.22);
+      }
+      ctx.notifyBanner('☀ AEGIS OF THE SEVENTH SUN — CATHEDRAL CITADEL RAISED! ☀');
+      audioManager.playSfx('shield');
     } else if (skill.id === 'sylvaris_ult') {
       // Awakening of Sylva blooms a 6s Verdant Sanctuary Zone (HP & SP regen!)
       ctx.addZone({
@@ -910,20 +994,27 @@ export class SkillExecutor {
           enemy.provokeTargetHeroId = hero.heroId;
         }
         if (skill.effects.includes('DEF_SHRED')) {
-          enemy.defShredTimer = skill.id === 'malakhia_ult' ? 7.0 : 5.0;
+          enemy.defShredTimer =
+            skill.id === 'malakhia_ult' || skill.id === 'khorvus_ult' ? 7.0 : 5.0;
           enemy.defShredValue = Math.max(
             enemy.defShredValue,
-            skill.id === 'malakhia_ult'
+            skill.id === 'malakhia_ult' || skill.id === 'khorvus_ult'
               ? 0.25
               : skill.id === 'seraphina_s1'
                 ? 0.2
                 : skill.id === 'ignis_s1' || skill.id === 'ignis_ult'
                   ? 0.18
-                  : 0.12,
+                  : skill.id === 'khorvus_s1'
+                    ? 0.15
+                    : 0.12,
           );
         }
-        if (hero.heroId === 'sylvaris') {
+        if (hero.heroId === 'sylvaris' || skill.id === 'veridion_s2') {
           enemy.verdantBloomTimer = 6.0;
+        }
+        if (skill.id === 'arcturus_s2') {
+          enemy.atkDownTimer = Math.max(enemy.atkDownTimer, 5.0);
+          enemy.atkDownValue = Math.max(enemy.atkDownValue, 0.18);
         }
         if (skill.effects.includes('FREEZE') && !enemy.def.isBoss) {
           enemy.freezeTimer = Math.max(enemy.freezeTimer, 2.5);
@@ -931,15 +1022,23 @@ export class SkillExecutor {
         if (skill.id === 'elara_ult') {
           enemy.lunarTraceTimer = 5.0;
         }
-        if (skill.effects.includes('BURN') || hero.heroId === 'nyx' || hero.heroId === 'ignis') {
+        if (
+          skill.effects.includes('BURN') ||
+          hero.heroId === 'nyx' ||
+          hero.heroId === 'ignis' ||
+          hero.heroId === 'khorvus'
+        ) {
           const addStacks =
             skill.id === 'nyx_ult'
               ? 5
               : skill.id === 'ignis_ult'
                 ? 4
-                : skill.id === 'bram_ult'
+                : skill.id === 'bram_ult' || skill.id === 'khorvus_ult'
                   ? 3
-                  : skill.id === 'nyx_s1' || skill.id === 'draven_s1' || skill.id === 'ignis_s1'
+                  : skill.id === 'nyx_s1' ||
+                      skill.id === 'draven_s1' ||
+                      skill.id === 'ignis_s1' ||
+                      skill.id === 'khorvus_s1'
                     ? 2
                     : 1;
           enemy.burnStacks = Math.min(5, Math.max(enemy.burnStacks + addStacks, maxBurnToSpread));
@@ -997,8 +1096,15 @@ export class SkillExecutor {
     }
 
     let bonusDmg = 0;
-    if (skill.effects.includes('EXECUTE') && enemy.hp / enemy.maxHp < 0.35) {
-      bonusDmg += 0.4;
+    if (skill.effects.includes('EXECUTE') && enemy.hp / enemy.maxHp < (skill.id === 'khorvus_ult' ? 0.4 : 0.35)) {
+      bonusDmg += skill.id === 'khorvus_ult' ? 0.35 : 0.4;
+    }
+    if (skill.id === 'khorvus_s2' && enemy.burnStacks > 0) {
+      bonusDmg += 0.25 * enemy.burnStacks;
+      if (applyCC) {
+        ctx.spawnBurst(enemy.x, enemy.y - 24, 0xf97316, 14, 38);
+        ctx.spawnDamageText(enemy.x, enemy.y - 54, 'PYRE VERDICT!', 0xfb923c, true);
+      }
     }
     if (hero.heroId === 'zephyrion' && (enemy.isBroken || enemy.hp / enemy.maxHp < 0.4)) {
       bonusDmg += 0.3;
@@ -1055,6 +1161,18 @@ export class SkillExecutor {
       });
       ctx.spawnBurst(enemy.x, enemy.y - 24, 0xff4d2e, 14, 38);
       ctx.spawnDamageText(enemy.x, enemy.y - 52, 'THERMAL DETONATE!', 0xfdba74, true);
+    }
+    // Khorvus Passive (Cinder Carrion): Active skills vs enemies with 3+ Burn stacks unleash an Ember Crow (70% ATK + 15% DEF Shred)!
+    if (applyCC && hero.heroId === 'khorvus' && enemy.alive && enemy.burnStacks >= 3) {
+      enemy.defShredTimer = Math.max(enemy.defShredTimer, 5.0);
+      enemy.defShredValue = Math.max(enemy.defShredValue, 0.15);
+      ctx.damageEnemy(hero, enemy, {
+        multiplier: 0.7,
+        isSkill: true,
+        canTriggerMark: false,
+      });
+      ctx.spawnBurst(enemy.x, enemy.y - 26, 0xf97316, 12, 36);
+      ctx.spawnDamageText(enemy.x, enemy.y - 52, 'EMBER CROW!', 0xfb923c, true);
     }
     if (hero.heroId === 'zephyrion' && res.isCrit) {
       hero.cd1 = Math.max(0, hero.cd1 - 0.5);

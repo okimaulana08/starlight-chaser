@@ -5,6 +5,50 @@ import { HEROES } from './heroes';
  * Active Event Banners displayed under the Summon > EVENT tab (with sub-tabs).
  * Any hero featured here (UR or SSR rate-up) is automatically excluded from the permanent Hero Summon pool!
  */
+export const HERO_BANNER_UR_VERIDION: BannerDef = {
+  id: 'banner_hero_primordial_canopy_ur',
+  type: 'HERO',
+  name: 'Sovereign of the Primordial Canopy',
+  eventSubTabLabel: '❖ UR • Primordial Canopy',
+  subtitle:
+    'NEW LIMITED UR EVENT — Featured: Veridion (UR Verdant Masked Stag-Spirit Healer • Seed of Rebirth Anti-Wipe & World-Tree Dome)',
+  featuredIds: ['veridion'],
+  poolUR: ['veridion'],
+  poolSSR: ['arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
+  poolSR: ['sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
+  poolR: ['bram', 'kael', 'nyx', 'titus', 'clara'],
+  isLimitedEvent: true,
+  urBaseRate: 0.006,
+  softPity: 70,
+  hardPity: 100,
+  singleCost: 160,
+  tenCost: 1600,
+  sparkCost: 160,
+  accentColor: '#34d399',
+  backgroundAsset: '/assets/banners/bg_summon_veridion_ur.webp',
+};
+
+export const HERO_BANNER_EVENT_SUN_AND_ASH: BannerDef = {
+  id: 'banner_hero_sun_and_ash_ssr',
+  type: 'HERO',
+  name: 'Oath of Sun & Ash',
+  eventSubTabLabel: '★ SSR • Sun & Ash',
+  subtitle:
+    'NEW LIMITED SSR EVENT — Featured: Arcturus (Solaris Hollow Sun-Templar Tank) & Khorvus (Ashen Raven-Masked Mage)',
+  featuredIds: ['arcturus', 'khorvus'],
+  poolSSR: ['arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
+  poolSR: ['sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
+  poolR: ['bram', 'kael', 'nyx', 'titus', 'clara'],
+  isLimitedEvent: true,
+  softPity: 60,
+  hardPity: 80,
+  singleCost: 160,
+  tenCost: 1600,
+  sparkCost: 120,
+  accentColor: '#f5c84c',
+  backgroundAsset: '/assets/banners/bg_summon_sun_and_ash_ssr.webp',
+};
+
 export const HERO_BANNER_UR_MALAKHIA: BannerDef = {
   id: 'banner_hero_shattered_halo_ur',
   type: 'HERO',
@@ -98,6 +142,8 @@ export const HERO_BANNER_EVENT_SSR: BannerDef = {
 export const HERO_BANNER_NEW = HERO_BANNER_EVENT_SSR;
 
 export const EVENT_HERO_BANNERS: BannerDef[] = [
+  HERO_BANNER_UR_VERIDION,
+  HERO_BANNER_EVENT_SUN_AND_ASH,
   HERO_BANNER_UR_MALAKHIA,
   HERO_BANNER_UR_VELARIS,
   HERO_BANNER_UR,
@@ -149,15 +195,22 @@ export const RELIC_BANNER: BannerDef = {
   id: 'banner_relic_starfall',
   type: 'RELIC',
   name: 'Echoes of the Fallen Pillars',
-  subtitle: 'Featured SSR Relics: Blade of the First Eclipse & Astrolabe of Lumina',
-  featuredIds: ['relic_first_eclipse', 'relic_astrolabe_lumina'],
+  subtitle:
+    'Featured SSR Relics: Chalice of the Primordial Dew (NEW!), Blade of the First Eclipse & Astrolabe of Lumina',
+  featuredIds: ['relic_primordial_chalice', 'relic_first_eclipse', 'relic_astrolabe_lumina'],
   poolSSR: [
+    'relic_primordial_chalice',
     'relic_first_eclipse',
     'relic_astrolabe_lumina',
     'relic_obsidian_forge',
     'relic_falling_star_bow',
   ],
-  poolSR: ['relic_world_tree_tear', 'relic_cinder_chain', 'relic_prism_aegis'],
+  poolSR: [
+    'relic_zero_chronometer',
+    'relic_world_tree_tear',
+    'relic_cinder_chain',
+    'relic_prism_aegis',
+  ],
   poolR: ['relic_dawnlight_lantern'],
   softPity: 45,
   hardPity: 60,

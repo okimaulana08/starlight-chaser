@@ -6,6 +6,24 @@ import { HERO_MAP } from './heroes';
  * tactical remarks, and Bond reflections.
  */
 const HERO_EXTRA_LINES: Record<string, string[]> = {
+  veridion: [
+    'Beneath these crystal boughs, even a fallen star blooms anew.',
+    'Do not fear the abyss, Commander. My Seed of Rebirth keeps silent vigil over every heartbeat in your squad.',
+    'Listen to the bronze bells upon my canopy staff—when they chime in unison, the World-Tree shelters the living.',
+    'Neither mortal nor mortal-born, yet I choose to walk beside those who refuse to let the dawn wither.',
+  ],
+  arcturus: [
+    'Flesh falters. Light endures. None shall pass this threshold.',
+    'Strike this hollow cathedral plate if you dare—every blow returns as blinding solar starfire.',
+    'My visor sees neither fear nor fatigue, Commander. Name the bastion we must hold.',
+    'When the Seventh Sun rises over my tower shield, your entire vanguard stands unbreakable.',
+  ],
+  khorvus: [
+    'The bell tolls once for cinder, twice for ash — and thrice for your end.',
+    'My chained ledger already carries the Boss’s name. Let my ember-ravens finish the sentence.',
+    'Three stacks of Burn are all my carrion flock requires to strip a tyrant’s armor clean.',
+    'Every fallen Chaser is written in crimson ink inside this grimoire—none shall be forgotten by the Void.',
+  ],
   astraea: [
     'When the Fifth Pillar awakens, even fractured heavens bow to our edict.',
     'Six constellation blades answer your command, Chaser Commander—speak, and the sky shall part.',

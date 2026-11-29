@@ -548,7 +548,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                   className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-fuchsia-500/25 via-amber-400/20 to-cyan-500/25 border border-fuchsia-400/65 hover:border-amber-300 text-amber-200 text-xs font-display font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-[0_0_18px_rgba(232,121,249,0.22)]"
                 >
                   <Film className="w-4 h-4 text-fuchsia-300" />
-                  <span>Preview 1080p SSR Ultimate Cut-In</span>
+                  <span>Preview 1080p {hero.tier} Ultimate Cut-In</span>
                 </motion.button>
               ) : (
                 <div

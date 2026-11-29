@@ -181,6 +181,8 @@ export class SquadController {
       hero.lyraPassiveCd = Math.max(0, hero.lyraPassiveCd - dt);
       hero.claraPassiveCd = Math.max(0, hero.claraPassiveCd - dt);
       hero.obsidianForgeCd = Math.max(0, hero.obsidianForgeCd - dt);
+      hero.primordialChaliceCd = Math.max(0, hero.primordialChaliceCd - dt);
+      hero.zeroChronometerCd = Math.max(0, hero.zeroChronometerCd - dt);
       hero.aegisSetCd = Math.max(0, hero.aegisSetCd - dt);
       hero.verdantSetCd = Math.max(0, hero.verdantSetCd - dt);
 

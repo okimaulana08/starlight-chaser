@@ -9,7 +9,7 @@ import {
   type ShopCategory,
   type ShopOffer,
 } from '../data/materials';
-import { RELIC_MAP } from '../data/relics';
+import { RELICS, RELIC_MAP } from '../data/relics';
 import { audioManager } from '../engine/AudioManager';
 import {
   MAX_RELIC_RANK,
@@ -242,7 +242,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
           )}
           {tab === 'RELIC' && (
             <span className="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-cyan-400/40 text-cyan-200">
-              Owned Relics: {ownedRelics.length}/8 • Bosses drop Relics & Fragments!
+              Owned Relics: {ownedRelics.length}/{RELICS.length} • Bosses drop Relics & Fragments!
             </span>
           )}
         </div>

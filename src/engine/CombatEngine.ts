@@ -650,9 +650,12 @@ export class CombatEngine {
         critBuffValue: 0,
         hotTimer: 0,
         hotTickAmount: 0,
+        veridionRebirthUsed: false,
         lyraPassiveCd: 0,
         claraPassiveCd: 0,
         obsidianForgeCd: 0,
+        primordialChaliceCd: 0,
+        zeroChronometerCd: 0,
         aegisSetCd: 0,
         verdantSetCd: 0,
         hitFlashTimer: 0,
@@ -1774,6 +1777,18 @@ export class CombatEngine {
         attacker.defShredTimer = 5.0;
         attacker.defShredValue = Math.max(attacker.defShredValue, 0.15);
       }
+      // Arcturus Passive (Hollow Radiance): shielded hits reflect 60% DEF True DMG & restore +2.0 Ult Gauge!
+      if (hero.heroId === 'arcturus' && attacker && attacker.alive) {
+        this.ctx.addUltGauge(2.0, 1);
+        this.pool.spawnRingWave(hero.x, hero.y, 120, 0xf5c84c, 0.34);
+        this.pool.spawnBeam(hero.x, hero.y - 26, attacker.x, attacker.y - 24, 0xfde047, 8);
+        this.handleDamageEnemy(hero, attacker, {
+          multiplier: 0.6,
+          scalesWithDef: true,
+          isTrueDamage: true,
+          isSkill: false,
+        });
+      }
       const absorbed = Math.min(hero.shield, dmg);
       hero.shield -= absorbed;
       dmg -= absorbed;
@@ -1836,6 +1851,40 @@ export class CombatEngine {
       }
     }
 
+    // Relic: Chalice of the Primordial Dew (<30% HP emergency 18% Max HP Emerald Shield, 15s CD)
+    if (hero.hp > 0 && hero.hp / hero.maxHp < 0.3) {
+      const chaliceHolder = this.ctx.heroes.find(
+        (h) => h.alive && h.relicId === 'relic_primordial_chalice' && h.primordialChaliceCd <= 0,
+      );
+      if (chaliceHolder) {
+        chaliceHolder.primordialChaliceCd = 15.0;
+        const shAmt = Math.round(hero.maxHp * 0.18 * chaliceHolder.stats.shieldPower);
+        this.handleGrantShield(chaliceHolder, hero, shAmt, false);
+        this.pool.spawnRingWave(hero.x, hero.y, 115, 0x34d399, 0.44);
+        this.pool.spawnFloatingText(hero.x, hero.y - 54, '✦ DEW BARRIER!', 0x6ee7b7, true);
+      }
+    }
+
+    // Veridion UR Passive (Seed of Rebirth): Once per battle, prevents lethal damage on an ally -> 35% HP + 20% Shield!
+    if (hero.hp <= 0) {
+      const veridion = this.ctx.heroes.find(
+        (h) => h.alive && h.heroId === 'veridion' && !h.veridionRebirthUsed,
+      );
+      if (veridion) {
+        veridion.veridionRebirthUsed = true;
+        hero.hp = 1;
+        const reviveHeal = Math.round(hero.maxHp * 0.35 * (1 + veridion.stats.healBonus));
+        this.handleHealHero(veridion, hero, reviveHeal, false);
+        const reviveShield = Math.round(hero.maxHp * 0.2 * veridion.stats.shieldPower);
+        this.handleGrantShield(veridion, hero, reviveShield, false);
+        this.pool.spawnSkyPillar(hero.x, hero.y, 110, 0x34d399, true);
+        this.pool.spawnRingWave(hero.x, hero.y, 165, 0xfde047, 0.55);
+        this.pool.spawnFloatingText(hero.x, hero.y - 72, '❖ SEED OF REBIRTH! ❖', 0x6ee7b7, true);
+        this.ctx.notifyBanner(`❖ SEED OF REBIRTH — Veridion saved ${hero.def.name} from lethal damage! ❖`);
+        audioManager.playSfx('heal');
+      }
+    }
+
     if (hero.hp <= 0) {
       hero.alive = false;
       hero.container.alpha = 0.28;
@@ -1873,6 +1922,14 @@ export class CombatEngine {
       this.pool.spawnFloatingText(healer.x, healer.y - 54, '+0.5 SP', 0x38e8ff);
     }
 
+    // Relic: Chalice of the Primordial Dew -> healing grants +14% ATK & +10% DMG Reduction (5s)
+    if (healer.relicId === 'relic_primordial_chalice' && (isActiveSkill || healed > 0)) {
+      target.atkBuffTimer = Math.max(target.atkBuffTimer, 5.0);
+      target.atkBuffValue = Math.max(target.atkBuffValue, 0.14);
+      target.dmgReduceTimer = Math.max(target.dmgReduceTimer, 5.0);
+      target.dmgReduceValue = Math.max(target.dmgReduceValue, 0.1);
+    }
+
     // Verdant Grace 4pc: Healing grants +10% DMG Reduction for 4s
     if (
       healer.verdantSetCd <= 0 &&
@@ -1895,6 +1952,13 @@ export class CombatEngine {
     target.shield = Math.max(target.shield, amount);
     caster.totalShieldGranted += Math.max(0, target.shield - prev);
     if (counterBurn) target.shieldCounterBurn = true;
+    // Relic: Chalice of the Primordial Dew -> shielding grants +14% ATK & +10% DMG Reduction (5s)
+    if (caster.relicId === 'relic_primordial_chalice') {
+      target.atkBuffTimer = Math.max(target.atkBuffTimer, 5.0);
+      target.atkBuffValue = Math.max(target.atkBuffValue, 0.14);
+      target.dmgReduceTimer = Math.max(target.dmgReduceTimer, 5.0);
+      target.dmgReduceValue = Math.max(target.dmgReduceValue, 0.1);
+    }
     this.pool.spawnRingWave(target.x, target.y, 58, 0x93c5fd, 0.3);
   }
 
@@ -2353,6 +2417,18 @@ export class CombatEngine {
       0x38e8ff,
       true,
     );
+
+    // Relic: Chronometer of the Zero Hour -> Cancel-Cast / Boss Break refunds +1.0 SP & -2.0s Skill CDs (8s CD)
+    for (const h of this.ctx.heroes) {
+      if (h.alive && h.relicId === 'relic_zero_chronometer' && h.zeroChronometerCd <= 0) {
+        h.zeroChronometerCd = 8.0;
+        this.ctx.addSp(1.0);
+        h.cd1 = Math.max(0, h.cd1 - 2.0);
+        h.cd2 = Math.max(0, h.cd2 - 2.0);
+        this.pool.spawnRingWave(h.x, h.y, 92, 0x38e8ff, 0.36);
+        this.pool.spawnFloatingText(h.x, h.y - 58, '⏱ ZERO HOUR +1 SP!', 0x38e8ff, true);
+      }
+    }
   }
 
   private checkPointInTelegraph(
@@ -4001,7 +4077,10 @@ export class CombatEngine {
     const heroesSnap: HeroCombatSnapshot[] = this.ctx.heroes.map((h) => {
       let stacksLabel: string | undefined;
       let stacksCount: number | undefined;
-      if (h.heroId === 'astraea') {
+      if (h.heroId === 'veridion') {
+        stacksLabel = 'SEED';
+        stacksCount = h.veridionRebirthUsed ? 0 : 1;
+      } else if (h.heroId === 'astraea') {
         stacksLabel = h.ascensionTimer > 0 ? 'ASCEND' : 'BLADES';
         stacksCount = h.ascensionTimer > 0 ? Math.ceil(h.ascensionTimer) : h.starlightBlades;
       } else if (h.heroId === 'velaris') {
