@@ -118,6 +118,10 @@ export const HERO_BANNER_UR: BannerDef = {
   backgroundAsset: '/assets/banners/bg_summon_sovereign_ur.webp',
 };
 
+/**
+ * Retired SSR Event Banner — Aurelia & Zephyrion have graduated into the permanent Hero Summon pool!
+ * Kept exported for backward compatibility only; not included in EVENT_HERO_BANNERS.
+ */
 export const HERO_BANNER_EVENT_SSR: BannerDef = {
   id: 'banner_hero_chrono_bloom',
   type: 'HERO',
@@ -138,8 +142,8 @@ export const HERO_BANNER_EVENT_SSR: BannerDef = {
   backgroundAsset: '/assets/banners/bg_summon_chrono_bloom.webp',
 };
 
-// Backward-compatible export alias
-export const HERO_BANNER_NEW = HERO_BANNER_EVENT_SSR;
+// Backward-compatible export alias (points to current active SSR Event banner)
+export const HERO_BANNER_NEW = HERO_BANNER_EVENT_SUN_AND_ASH;
 
 export const EVENT_HERO_BANNERS: BannerDef[] = [
   HERO_BANNER_UR_VERIDION,
@@ -147,7 +151,6 @@ export const EVENT_HERO_BANNERS: BannerDef[] = [
   HERO_BANNER_UR_MALAKHIA,
   HERO_BANNER_UR_VELARIS,
   HERO_BANNER_UR,
-  HERO_BANNER_EVENT_SSR,
 ];
 
 /**
@@ -164,15 +167,15 @@ const standardPoolSR = standardHeroes.filter((h) => h.tier === 'SR').map((h) => 
 const standardPoolR = standardHeroes.filter((h) => h.tier === 'R').map((h) => h.id);
 
 /**
- * Permanent Hero Summon Banner (replaces Eclipse & Constellation).
- * Contains ALL heroes EXCEPT heroes currently featured in the Event tab (including ex-Eclipse Vaelen & Seraphina).
+ * Permanent Hero Summon Banner (replaces Eclipse & Constellation + graduated Chrono & Bloom).
+ * Contains ALL heroes EXCEPT heroes currently featured in the Event tab (including Aurelia, Zephyrion, Vaelen & Seraphina).
  */
 export const HERO_BANNER_STANDARD: BannerDef = {
   id: 'banner_hero_standard',
   type: 'HERO',
   name: 'Starlight Hero Summon',
   subtitle:
-    'Permanent Chaser Roster — All Standard Heroes (Vaelen, Seraphina, Draven, Elara + all SR & R; excludes active Event Heroes)',
+    'Permanent Chaser Roster — All Standard Heroes (Aurelia, Zephyrion, Vaelen, Seraphina, Draven, Elara + all SR & R; excludes active Event Heroes)',
   featuredIds: ['vaelen', 'seraphina'],
   poolSSR: standardPoolSSR,
   poolSR: standardPoolSR,
