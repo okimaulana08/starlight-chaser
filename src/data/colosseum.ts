@@ -194,7 +194,7 @@ export function generateColosseumOpponents(
   }> = [
     {
       tag: 'CHALLENGER',
-      pwrMult: 0.84,
+      pwrMult: 0.86,
       ratingDelta: -45,
       winPts: 20,
       winCoins: 42,
@@ -202,7 +202,7 @@ export function generateColosseumOpponents(
     },
     {
       tag: 'EVEN MATCH',
-      pwrMult: 1.0,
+      pwrMult: 1.02,
       ratingDelta: 25,
       winPts: 28,
       winCoins: 54,
@@ -210,7 +210,7 @@ export function generateColosseumOpponents(
     },
     {
       tag: 'APEX RIVAL',
-      pwrMult: 1.18,
+      pwrMult: 1.24,
       ratingDelta: 115,
       winPts: 38,
       winCoins: 68,
@@ -231,13 +231,11 @@ export function generateColosseumOpponents(
     usedIndices.add(poolIdx);
 
     const tpl = RIVAL_ROSTER_POOL[poolIdx];
-    const jitter = 0.96 + ((h % 9) / 100);
-    const rivalPower = Math.round(safePower * slot.pwrMult * jitter);
+    const jitter = 0.97 + ((h % 7) / 100);
+    const rivalPower = Math.round((safePower * slot.pwrMult * jitter) / 50) * 50;
     const rivalRating = Math.max(920, Math.round(playerRating + slot.ratingDelta + ((h % 31) - 15)));
-    // Scale enemy stats smoothly relative to squad power (10k PWR ≈ scale 1.1, 40k PWR ≈ 3.4, 100k PWR ≈ 7.2)
-    const enemyScale = Number(
-      Math.max(0.85, Math.pow(rivalPower / 9200, 0.86) * 1.05).toFixed(2),
-    );
+    // Direct 1:1 power scale (enemyScale = rivalPower / 10,000, e.g. 30k -> 3.00, 40k -> 4.00, 120k -> 12.00)
+    const enemyScale = Number(Math.max(0.85, rivalPower / 10000).toFixed(2));
 
     const id = `opp_${refreshSeed}_${idx}_${poolIdx}_${rivalRating}_${Math.round(enemyScale * 100)}`;
     return {
@@ -373,8 +371,13 @@ export function resolveArenaHeroEnemyDef(enemyId: string): EnemyDef | null {
   if (!hero) return null;
 
   const isTank = hero.role === 'TANK';
-  const isRanged = hero.role === 'RANGER' || hero.role === 'MAGE' || hero.role === 'HEALER';
-  const tierMult = hero.tier === 'UR' ? 1.24 : hero.tier === 'SSR' ? 1.08 : 0.94;
+  const isHealer = hero.role === 'HEALER';
+  const isRanged = hero.role === 'RANGER' || hero.role === 'MAGE' || isHealer;
+  const tierMult = hero.tier === 'UR' ? 1.18 : hero.tier === 'SSR' ? 1.06 : 0.96;
+
+  const baseHp = isTank ? 2650 : isHealer ? 1980 : isRanged ? 1780 : 2080;
+  const baseAtk = isTank ? 88 : isHealer ? 94 : isRanged ? 124 : 128;
+  const baseDef = isTank ? 96 : isHealer ? 66 : isRanged ? 56 : 64;
 
   return {
     id: enemyId,
@@ -382,12 +385,12 @@ export function resolveArenaHeroEnemyDef(enemyId: string): EnemyDef | null {
     title: `${hero.tier} ${hero.role} Rival`,
     isBoss: false,
     isMiniBoss: isLeader,
-    hp: Math.round((isTank ? 2450 : isRanged ? 1680 : 1950) * tierMult * (isLeader ? 1.28 : 1.0)),
-    atk: Math.round((isTank ? 86 : isRanged ? 112 : 122) * tierMult * (isLeader ? 1.1 : 1.0)),
-    def: Math.round((isTank ? 88 : 54) * tierMult),
-    atkSpeed: Math.max(0.75, Math.min(1.45, hero.baseStats.atkSpeed)),
-    moveSpeed: isRanged ? 165 : 195,
-    attackRange: isRanged ? 245 : 95,
+    hp: Math.round(baseHp * tierMult * (isLeader ? 1.22 : 1.0)),
+    atk: Math.round(baseAtk * tierMult * (isLeader ? 1.12 : 1.0)),
+    def: Math.round(baseDef * tierMult),
+    atkSpeed: Math.max(0.82, Math.min(1.42, hero.baseStats.atkSpeed)),
+    moveSpeed: isRanged ? 168 : 202,
+    attackRange: isRanged ? 250 : 96,
     scale: isLeader ? 1.08 : 0.98,
     radius: isLeader ? 42 : 34,
     themeColor: hero.themeColor,
@@ -415,7 +418,7 @@ export function buildColosseumStageDef(stageId: string): StageDef {
     name: `vs ${rival.name}`,
     chapter: 5,
     subtitle: `${rival.title} • Rating ${parsed.rivalRating.toLocaleString()}`,
-    recommendedPower: Math.round(Math.pow(parsed.enemyScale / 1.05, 1 / 0.86) * 9200),
+    recommendedPower: Math.round(parsed.enemyScale * 10000),
     description: `4v4 Starfall Colosseum duel against Commander ${rival.name}'s squad led by ${leaderHero?.name ?? rival.squad[0]}.`,
     enemyScale: parsed.enemyScale,
     isColosseum: true,

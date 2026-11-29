@@ -291,15 +291,15 @@ export function getSpireFloorInfo(floorRaw: number): SpireFloorInfo {
   if (floor <= 40) {
     const t = (floor - 1) / 39;
     recommendedPower = Math.round(10000 + t * 82000);
-    enemyScale = Number((0.92 + t * 15.8 + (isBossFloor ? 0.35 : 0)).toFixed(2));
+    enemyScale = Number((1.45 + t * 16.0 + (isBossFloor ? 0.45 : 0)).toFixed(2));
   } else if (floor <= 80) {
     const t = (floor - 41) / 39;
     recommendedPower = Math.round(96000 + t * 134000);
-    enemyScale = Number((17.8 + t * 34.2 + (isBossFloor ? 0.95 : 0)).toFixed(2));
+    enemyScale = Number((18.5 + t * 34.5 + (isBossFloor ? 1.0 : 0)).toFixed(2));
   } else {
     const t = (floor - 81) / 39;
     recommendedPower = Math.round(240000 + t * 205000);
-    enemyScale = Number((55.0 + t * 50.0 + (isBossFloor ? 1.8 : 0)).toFixed(2));
+    enemyScale = Number((56.0 + t * 50.0 + (isBossFloor ? 1.8 : 0)).toFixed(2));
   }
 
   // Gems ONLY on every 5th / 10th Milestone Floor! Regular floors award Gold/EXP/Materials instead.

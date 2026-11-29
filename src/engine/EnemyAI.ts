@@ -1,8 +1,15 @@
 import { Graphics, Sprite } from 'pixi.js';
+import { HERO_MAP } from '../data/heroes';
 import { useCombatStore } from '../store/useCombatStore';
 import { audioManager } from './AudioManager';
 import type { CombatContext, EnemyTelegraph, EnemyUnit, HeroUnit } from './CombatTypes';
 import { VfxTextureAtlas } from './VfxTextureAtlas';
+
+function hexToColorNum(hex?: string, fallback = 0xc084fc): number {
+  if (!hex) return fallback;
+  const parsed = parseInt(hex.replace('#', ''), 16);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
 
 export function destroyTelegraphVisuals(tg: EnemyTelegraph): void {
   if (tg.laneSprite && !tg.laneSprite.destroyed) tg.laneSprite.destroy();
@@ -335,6 +342,12 @@ export class EnemyAI {
         continue;
       }
 
+      // Starfall Colosseum 4v4 Rival Hero Role-Based Tactical Skills!
+      if (enemy.def.id.startsWith('arena_hero__') && enemy.aiCooldown <= 0 && dist < 440) {
+        this.startArenaRivalSkill(ctx, enemy, targetHero, aliveEnemies, telegraphLayer);
+        continue;
+      }
+
       // Smooth Physics Steering + Organic Flanking + Boids Crowd Separation
       const desiredRange = enemy.def.attackRange + 16;
       const speedMult = enemy.slowTimer > 0 ? 0.7 : 1.0;
@@ -437,9 +450,10 @@ export class EnemyAI {
         const dmg = enemy.atk * atkMult;
 
         if (enemy.def.attackRange > 150) {
-          // Ranged caster (Rift Acolyte, Cinder Imp, Astral Weaver)
-          const projColor =
-            enemy.def.id === 'cinder_imp'
+          // Ranged caster (Rift Acolyte, Cinder Imp, Astral Weaver, Colosseum Ranged Rivals)
+          const projColor = enemy.def.id.startsWith('arena_hero__')
+            ? hexToColorNum(enemy.def.themeColor, 0x38e8ff)
+            : enemy.def.id === 'cinder_imp'
               ? 0xf97316
               : enemy.def.id === 'astral_weaver'
                 ? 0x38e8ff
@@ -462,8 +476,9 @@ export class EnemyAI {
           });
         } else {
           // Melee strike colored by enemy theme
-          const slashColor =
-            enemy.def.isBoss
+          const slashColor = enemy.def.id.startsWith('arena_hero__')
+            ? hexToColorNum(enemy.def.themeColor, 0xf5c84c)
+            : enemy.def.isBoss
               ? 0xd946ef
               : enemy.def.id === 'frost_lancer'
                 ? 0x7dd3fc
@@ -542,6 +557,139 @@ export class EnemyAI {
     }
 
     ctx.telegraphs.push({ ...tg, gfx, laneSprite, coreSprite });
+  }
+
+  private startArenaRivalSkill(
+    ctx: CombatContext,
+    enemy: EnemyUnit,
+    target: HeroUnit,
+    aliveEnemies: EnemyUnit[],
+    telegraphLayer: { addChild: (child: Graphics | Sprite) => void },
+  ): void {
+    const heroId = enemy.def.id.split('__')[1];
+    const heroDef = heroId ? HERO_MAP[heroId] : undefined;
+    const role = heroDef?.role ?? 'ASSAULT';
+    const isLeader = Boolean(enemy.def.isMiniBoss);
+
+    // 1. Rival HEALER: Cancelable Team Sanctuary Heal when any ally is injured!
+    if (role === 'HEALER') {
+      const needsHeal = aliveEnemies.some((e) => e.alive && e.hp / Math.max(1, e.maxHp) < 0.92);
+      if (needsHeal) {
+        const skillName = heroDef?.skills?.[0]?.name ?? 'Sanctuary Heal';
+        enemy.isCasting = true;
+        enemy.castName = skillName;
+        enemy.castDuration = 1.45;
+        enemy.castElapsed = 0;
+        enemy.castCancelable = true;
+        enemy.castAction = 'ARENA_HEAL';
+        enemy.castTargetX = enemy.x;
+        enemy.castTargetY = enemy.y;
+        enemy.aiCooldown = 6.8;
+
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_arena_heal_${Date.now()}_${Math.random()}`,
+          enemyUid: enemy.uid,
+          shape: 'CIRCLE',
+          x: enemy.x,
+          y: enemy.y,
+          radius: 135,
+          angle: 0,
+          arcSpan: 0,
+          duration: 1.45,
+          elapsed: 0,
+          cancelable: true,
+        });
+        ctx.notifyBanner(`✚ RIVAL ${enemy.def.name.toUpperCase()} CASTING ${skillName.toUpperCase()} — Interrupt!`);
+        return;
+      }
+    }
+
+    // 2. Rival TANK: Frontal Bastion Cleave + Self Fortify!
+    if (role === 'TANK') {
+      const angle = Math.atan2(target.y - enemy.y, target.x - enemy.x);
+      const skillName = heroDef?.skills?.[1]?.name ?? heroDef?.skills?.[0]?.name ?? 'Bastion Slam';
+      enemy.isCasting = true;
+      enemy.castName = skillName;
+      enemy.castDuration = 1.3;
+      enemy.castElapsed = 0;
+      enemy.castCancelable = isLeader;
+      enemy.castAction = 'ARENA_TANK_SLAM';
+      enemy.castAngle = angle;
+      enemy.castTargetX = target.x;
+      enemy.castTargetY = target.y;
+      enemy.aiCooldown = 6.2;
+
+      this.addTelegraph(ctx, telegraphLayer, {
+        id: `tg_arena_tank_${Date.now()}_${Math.random()}`,
+        enemyUid: enemy.uid,
+        shape: 'CONE',
+        x: enemy.x,
+        y: enemy.y,
+        radius: 225,
+        angle,
+        arcSpan: 1.35,
+        duration: 1.3,
+        elapsed: 0,
+        cancelable: isLeader,
+      });
+      return;
+    }
+
+    // 3. Rival Slot 1 LEADER: Cancelable Signature Overdrive AoE!
+    if (isLeader) {
+      const skillName = heroDef?.ultimate?.name ?? heroDef?.skills?.[1]?.name ?? 'Sovereign Overdrive';
+      enemy.isCasting = true;
+      enemy.castName = skillName;
+      enemy.castDuration = 1.85;
+      enemy.castElapsed = 0;
+      enemy.castCancelable = true;
+      enemy.castAction = 'ARENA_LEADER_BURST';
+      enemy.castTargetX = target.x;
+      enemy.castTargetY = target.y;
+      enemy.aiCooldown = 7.2;
+
+      this.addTelegraph(ctx, telegraphLayer, {
+        id: `tg_arena_lead_${Date.now()}_${Math.random()}`,
+        enemyUid: enemy.uid,
+        shape: 'CIRCLE',
+        x: target.x,
+        y: target.y,
+        radius: 220,
+        angle: 0,
+        arcSpan: 0,
+        duration: 1.85,
+        elapsed: 0,
+        cancelable: true,
+      });
+      ctx.notifyBanner(`⚔ RIVAL LEADER CASTING ${skillName.toUpperCase()} — Interrupt or Evade!`);
+      return;
+    }
+
+    // 4. Rival DPS (ASSAULT / MAGE / RANGER): Targeted Hero Skill Strike!
+    const skillName = heroDef?.skills?.[1]?.name ?? heroDef?.skills?.[0]?.name ?? 'Starlight Strike';
+    enemy.isCasting = true;
+    enemy.castName = skillName;
+    enemy.castDuration = 1.25;
+    enemy.castElapsed = 0;
+    enemy.castCancelable = false;
+    enemy.castAction = 'ARENA_SKILL_STRIKE';
+    enemy.castTargetX = target.x;
+    enemy.castTargetY = target.y;
+    enemy.aiCooldown = 5.6;
+
+    this.addTelegraph(ctx, telegraphLayer, {
+      id: `tg_arena_dps_${Date.now()}_${Math.random()}`,
+      enemyUid: enemy.uid,
+      shape: 'CIRCLE',
+      x: target.x,
+      y: target.y,
+      radius: 138,
+      angle: 0,
+      arcSpan: 0,
+      duration: 1.25,
+      elapsed: 0,
+      cancelable: false,
+    });
   }
 
   private startGolemSlam(
@@ -1159,6 +1307,69 @@ export class EnemyAI {
         const d = Math.hypot(h.x - enemy.castTargetX, h.y - enemy.castTargetY);
         if (d > innerR - 8 && d <= outerR + 12) {
           ctx.damageHero(enemy, h, enemy.atk * (enemy.enraged ? 2.15 : 1.9) * atkMult, true);
+        }
+      }
+    } else if (action === 'ARENA_HEAL') {
+      const aliveRivals = ctx.enemies.filter((e) => e.alive);
+      let lowest: EnemyUnit | null = null;
+      for (const r of aliveRivals) {
+        if (!lowest || r.hp / Math.max(1, r.maxHp) < lowest.hp / Math.max(1, lowest.maxHp)) {
+          lowest = r;
+        }
+      }
+      ctx.spawnRingWave(enemy.x, enemy.y, 260, 0x34d399, 0.5);
+      ctx.spawnBurst(enemy.x, enemy.y - 24, 0x6ee7b7, 16, 40);
+      for (const r of aliveRivals) {
+        const pct = r.uid === lowest?.uid ? 0.18 : 0.11;
+        const healAmt = Math.max(120, Math.round(r.maxHp * pct));
+        r.hp = Math.min(r.maxHp, r.hp + healAmt);
+        ctx.spawnRingWave(r.x, r.y, 76, 0x34d399, 0.34);
+        ctx.spawnDamageText(r.x, r.y - 54, `+${healAmt.toLocaleString()}`, 0x34d399, r.uid === lowest?.uid);
+      }
+    } else if (action === 'ARENA_TANK_SLAM') {
+      const fxColor = hexToColorNum(enemy.def.themeColor, 0xf5c84c);
+      ctx.spawnSlashArc(enemy.x, enemy.y - 22, enemy.castAngle, 225, fxColor);
+      ctx.spawnRingWave(enemy.x, enemy.y, 130, 0xf5c84c, 0.42);
+      ctx.triggerShake(7);
+      audioManager.playSfx('slash');
+      // Self Bastion Fortify (+8% Max HP recovery pulse)
+      const selfFortify = Math.max(150, Math.round(enemy.maxHp * 0.08));
+      enemy.hp = Math.min(enemy.maxHp, enemy.hp + selfFortify);
+      ctx.spawnDamageText(enemy.x, enemy.y - 56, `🛡 +${selfFortify.toLocaleString()}`, 0xfde047, false);
+      for (const h of ctx.heroes) {
+        if (!h.alive) continue;
+        const dx = h.x - enemy.x;
+        const dy = h.y - enemy.y;
+        if (Math.hypot(dx, dy) <= 230) {
+          let diff = Math.atan2(dy, dx) - enemy.castAngle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) <= 0.72) {
+            ctx.damageHero(enemy, h, enemy.atk * 1.65 * atkMult, false);
+          }
+        }
+      }
+    } else if (action === 'ARENA_SKILL_STRIKE') {
+      const fxColor = hexToColorNum(enemy.def.themeColor, 0x38e8ff);
+      ctx.spawnRingWave(enemy.castTargetX, enemy.castTargetY, 145, fxColor, 0.42);
+      ctx.spawnBurst(enemy.castTargetX, enemy.castTargetY - 18, fxColor, 16, 30);
+      ctx.triggerShake(6);
+      audioManager.playSfx('hit', 0.08);
+      for (const h of ctx.heroes) {
+        if (h.alive && Math.hypot(h.x - enemy.castTargetX, h.y - enemy.castTargetY) <= 145) {
+          ctx.damageHero(enemy, h, enemy.atk * 1.75 * atkMult, enemy.def.attackRange > 150);
+        }
+      }
+    } else if (action === 'ARENA_LEADER_BURST') {
+      const fxColor = hexToColorNum(enemy.def.themeColor, 0xe879f9);
+      ctx.spawnSkyPillar(enemy.castTargetX, enemy.castTargetY, 108, fxColor, false);
+      ctx.spawnRingWave(enemy.castTargetX, enemy.castTargetY, 228, fxColor, 0.55);
+      ctx.spawnBurst(enemy.castTargetX, enemy.castTargetY - 26, 0xfde047, 24, 52);
+      ctx.triggerShake(11);
+      audioManager.playSfx('ult_impact', 0.05);
+      for (const h of ctx.heroes) {
+        if (h.alive && Math.hypot(h.x - enemy.castTargetX, h.y - enemy.castTargetY) <= 228) {
+          ctx.damageHero(enemy, h, enemy.atk * 2.15 * atkMult, true);
         }
       }
     } else if (action === 'SHOCKWAVE') {

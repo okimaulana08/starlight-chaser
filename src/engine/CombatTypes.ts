@@ -216,6 +216,10 @@ export interface EnemyUnit {
     | 'TEMPEST_DIVE'
     | 'WISP_BURST'
     | 'CINDER_LOB'
+    | 'ARENA_HEAL'
+    | 'ARENA_TANK_SLAM'
+    | 'ARENA_SKILL_STRIKE'
+    | 'ARENA_LEADER_BURST'
     | null;
   castTargetX: number;
   castTargetY: number;

@@ -1141,13 +1141,20 @@ export class CombatEngine {
         container.addChild(statusGfx);
         this.actorLayer.addChild(container);
 
+        const isArenaRival = def.id.startsWith('arena_hero__');
+        const isRangedRival = isArenaRival && def.attackRange > 150;
         const spawnX = def.isBoss
           ? 1620
-          : Math.min(BOUNDS.maxX - 120, Math.max(BOUNDS.minX + 460, this.ctx.squadAnchor.x + 480 + (spawnIdx % 3) * 115));
+          : isArenaRival
+            ? (isRangedRival ? 1640 : 1495) + ((spawnIdx % 2) * 42)
+            : Math.min(BOUNDS.maxX - 120, Math.max(BOUNDS.minX + 460, this.ctx.squadAnchor.x + 480 + (spawnIdx % 3) * 115));
         const spawnY = def.isBoss
           ? 775
-          : BOUNDS.minY + 110 + ((spawnIdx * 173) % (BOUNDS.maxY - BOUNDS.minY - 220));
+          : isArenaRival
+            ? 625 + (spawnIdx % 4) * 95
+            : BOUNDS.minY + 110 + ((spawnIdx * 173) % (BOUNDS.maxY - BOUNDS.minY - 220));
         const flankAngle = ((spawnIdx % 6) - 2.5) * 0.72 + (Math.random() - 0.5) * 0.25;
+        const unitSpawnIndex = spawnIdx;
         spawnIdx++;
 
         container.position.set(spawnX, spawnY);
@@ -1161,13 +1168,19 @@ export class CombatEngine {
           scaleY: def.isBoss ? 0.16 : 0.09,
           endScaleX: def.isBoss ? 1.38 : 0.62,
           endScaleY: def.isBoss ? 0.52 : 0.24,
-          tint: def.isBoss ? 0xf43f5e : 0xc084fc,
+          tint: def.isBoss ? 0xf43f5e : isArenaRival ? hexToNum(def.themeColor) : 0xc084fc,
           alpha: def.isBoss ? 0.88 : 0.72,
           life: def.isBoss ? 0.68 : 0.48,
           darkHalo: true,
           groundLayer: true,
         });
-        this.pool.spawnRingWave(spawnX, spawnY, def.isBoss ? 185 : 78, def.isBoss ? 0xf43f5e : 0xd946ef, 0.46);
+        this.pool.spawnRingWave(
+          spawnX,
+          spawnY,
+          def.isBoss ? 185 : 78,
+          def.isBoss ? 0xf43f5e : isArenaRival ? hexToNum(def.themeColor) : 0xd946ef,
+          0.46,
+        );
 
         const spawnIntroKind: 'BOSS_DROP' | 'RIFT_EMERGE' =
           def.isBoss || def.isMiniBoss ? 'BOSS_DROP' : 'RIFT_EMERGE';
@@ -1179,9 +1192,37 @@ export class CombatEngine {
         const hpMod = modId === 'STARLIGHT_SURGE' ? 1.12 : 1.0;
         const atkMod = modId === 'SOLAR_OVERCHARGE' ? 1.15 : 1.0;
         const brkMod = (modId === 'IRON_VANGUARD' ? 1.25 : 1.0) * (worldDiffCfg?.bossBreakMult ?? 1.0);
-        const scaledHp = Math.max(240, Math.round(def.hp * stageScale * hpMod));
-        const scaledAtk = Math.max(32, Math.round(def.atk * 1.92 * Math.pow(stageScale, 1.14) * atkMod));
-        const scaledDef = Math.max(35, Math.round(def.def * Math.pow(stageScale, 0.68)));
+
+        // Unified v3.0 Global Combat Scaling — calibrated to modern Party Leader, Pet, Sovereign & Constellation power!
+        let scaledHp: number;
+        let scaledAtk: number;
+        let scaledDef: number;
+        if (isArenaRival) {
+          // Colosseum 4v4: stageScale === rivalPower / 10,000 directly!
+          // Equal PWR -> 22-35s tactical mirror duel; +24-33% PWR Apex Rival -> beats careless Auto unless outplayed!
+          const p = Math.max(0.85, stageScale);
+          scaledHp = Math.max(13500, Math.round(def.hp * Math.pow(p, 1.2) * 7.0 * hpMod));
+          scaledAtk = Math.max(160, Math.round(def.atk * p * (1 + 0.105 * p) * 1.66 * atkMod));
+          scaledDef = Math.max(115, Math.round(def.def * Math.pow(p, 0.85) * 2.38));
+        } else if (stage.isWorldBoss) {
+          // World Boss Raid: preserve multi-bar 90s score-attack pacing (each bar escalates +18% HP / +12% ATK / +8% DEF)
+          scaledHp = Math.max(50000, Math.round(def.hp * stageScale * hpMod));
+          scaledAtk = Math.max(60, Math.round(def.atk * 1.98 * Math.pow(stageScale, 1.06) * atkMod));
+          scaledDef = Math.max(65, Math.round(def.def * Math.pow(stageScale, 0.78) * 1.3));
+        } else if (stage.isTrial) {
+          // Hero Trial Stage: punchy Lv.80 showcase tuned for dramatic Ultimate highlights
+          const trialHpMult = def.isBoss ? 1.15 : def.isMiniBoss ? 2.4 : 2.6;
+          scaledHp = Math.max(1200, Math.round(def.hp * stageScale * trialHpMult * hpMod));
+          scaledAtk = Math.max(48, Math.round(def.atk * 1.75 * Math.pow(stageScale, 1.0) * atkMod));
+          scaledDef = Math.max(50, Math.round(def.def * Math.pow(stageScale, 0.72) * 1.15));
+        } else {
+          // Campaign, Rift Dungeons, Astral Spire & Starlight Labyrinth:
+          // Trash waves ~4-6s, Elites/Mini-Bosses ~8-14s, Region Bosses ~20-42s with genuine Phase 2 & telegraph stakes!
+          const roleHpMult = def.isBoss ? 1.8 : def.isMiniBoss ? 5.4 : 6.2;
+          scaledHp = Math.max(420, Math.round(def.hp * stageScale * roleHpMult * hpMod));
+          scaledAtk = Math.max(42, Math.round(def.atk * 2.55 * Math.pow(stageScale, 1.08) * atkMod));
+          scaledDef = Math.max(45, Math.round(def.def * Math.pow(stageScale, 0.78) * 1.38));
+        }
 
         const enemyUnit: EnemyUnit = {
           uid: `en_${index}_${spawnIdx}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1237,7 +1278,11 @@ export class CombatEngine {
           castTargetX: 0,
           castTargetY: 0,
           castAngle: 0,
-          aiCooldown: def.isBoss ? 3.2 : 4.0,
+          aiCooldown: def.isBoss
+            ? 3.2
+            : isArenaRival
+              ? 2.4 + (unitSpawnIndex % 4) * 1.15
+              : 4.0,
           phase2Triggered: false,
           isBroken: false,
           brokenTimer: 0,
@@ -1245,12 +1290,12 @@ export class CombatEngine {
           breakGauge: def.isBoss
             ? Math.round((155 + (stage.chapter ?? 1) * 12) * brkMod)
             : def.isMiniBoss
-              ? Math.round(95 * brkMod)
+              ? Math.round((isArenaRival ? 115 : 95) * brkMod)
               : 0,
           maxBreakGauge: def.isBoss
             ? Math.round((155 + (stage.chapter ?? 1) * 12) * brkMod)
             : def.isMiniBoss
-              ? Math.round(95 * brkMod)
+              ? Math.round((isArenaRival ? 115 : 95) * brkMod)
               : 0,
           hitShield: 0,
           maxHitShield: 0,
@@ -1280,15 +1325,16 @@ export class CombatEngine {
         this.ctx.enemies.push(enemyUnit);
 
         // Auto-load real transparent WebP sprite onto LiveMeshActor & Cast Shadow for ALL enemies & Bosses!
+        const isArenaRivalUnit = def.id.startsWith('arena_hero__');
+        const rivalHeroId = isArenaRivalUnit ? def.id.split('__')[1] : null;
         const enemySpriteUrl = def.isBoss && stage.bossAssetOverride ? stage.bossAssetOverride : def.assetKey;
         if (enemySpriteUrl.startsWith('/assets/')) {
           tryLoadPixiTexture(enemySpriteUrl).then((loaded) => {
             if (!loaded || this.destroyed || liveMesh.mesh.destroyed) return;
             liveMesh.setTexture(loaded, 0.95);
-            const isArenaRival = def.id.startsWith('arena_hero__');
             const targetSize = def.isBoss
               ? 285
-              : isArenaRival
+              : isArenaRivalUnit
                 ? def.isMiniBoss
                   ? 162
                   : 148
@@ -1298,9 +1344,10 @@ export class CombatEngine {
                     ? 136
                     : 126;
             const sc = targetSize / Math.max(1, loaded.height);
-            liveMesh.mesh.scale.set(sc);
+            // Rival hero sprites natively face RIGHT (+1), so mirror X (-sc) immediately to face LEFT toward player!
+            liveMesh.mesh.scale.set(isArenaRivalUnit ? -sc : sc, sc);
             castShadowSprite.texture = loaded;
-            castShadowSprite.scale.set(-sc, sc * this.biomeLighting.shadowScaleY);
+            castShadowSprite.scale.set(isArenaRivalUnit ? -sc : sc, sc * this.biomeLighting.shadowScaleY);
             castShadowSprite.visible = true;
             enemyUnit.idleTexture = loaded;
             enemyUnit.activePose = 'IDLE';
@@ -1308,7 +1355,9 @@ export class CombatEngine {
           });
         }
         const enemyAtkCfg =
-          ENEMY_ATTACK_SPRITES[enemySpriteUrl] ?? ENEMY_ATTACK_SPRITES[def.id];
+          (rivalHeroId ? HERO_ATTACK_SPRITES[rivalHeroId] : undefined) ??
+          ENEMY_ATTACK_SPRITES[enemySpriteUrl] ??
+          ENEMY_ATTACK_SPRITES[def.id];
         if (enemyAtkCfg) {
           tryLoadPixiTexture(enemyAtkCfg.url).then((atkLoaded) => {
             if (!atkLoaded || this.destroyed || liveMesh.mesh.destroyed) return;
@@ -2994,10 +3043,14 @@ export class CombatEngine {
         }
       }
 
-      // Enemy textures natively face LEFT (-1), so pass nativeForwardSign: -1!
+      // Monster sprites natively face LEFT (-1), whereas Colosseum Rival Hero sprites natively face RIGHT (+1)!
+      const isHeroSprite = e.def.id.startsWith('arena_hero__');
+      const nativeForwardSign: 1 | -1 = isHeroSprite ? 1 : -1;
+      const meshFaceX = isHeroSprite ? safeFaceX : -safeFaceX;
+
       e.liveMesh.deform({
         time: e.animTime,
-        nativeForwardSign: -1,
+        nativeForwardSign,
         moveRatio,
         stridePhase: e.stridePhase,
         lean: e.springLean + brokenStagger,
@@ -3014,7 +3067,7 @@ export class CombatEngine {
       const mesh = e.liveMesh.mesh;
       const recoilShift = hitBend * -e.facing * (isHeavy ? 4 : 9);
       mesh.position.set(lungeX + recoilShift, totalLiftY);
-      mesh.scale.set(baseSc * -safeFaceX * e.squashX, baseSc * e.squashY);
+      mesh.scale.set(baseSc * meshFaceX * e.squashX, baseSc * e.squashY);
       mesh.alpha = introAlpha;
       mesh.rotation =
         (swingRemain > 0 ? e.facing * attackArc * 0.1 : 0) +
@@ -3083,7 +3136,7 @@ export class CombatEngine {
         const shadowShiftX = -Math.sign(this.biomeLighting.lightDir[0] || -1) * Math.min(130, elevation * 0.38);
         e.castShadowSprite.position.set(lungeX + recoilShift + shadowShiftX, 4 + Math.min(34, elevation * 0.1));
         e.castShadowSprite.scale.set(
-          baseSc * -safeFaceX * e.squashX * castScale,
+          baseSc * meshFaceX * e.squashX * castScale,
           baseSc * this.biomeLighting.shadowScaleY * e.squashY * castScale,
         );
         e.castShadowSprite.skew.x = this.biomeLighting.shadowSkewX;

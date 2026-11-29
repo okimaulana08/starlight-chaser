@@ -383,8 +383,11 @@ export function generateLabyrinthRun(weekKey: string, squadPower = 20000): Labyr
     mkNode('lab_5_0', 5, 0, 'BOSS', 'Labyrinth Sovereign', 'Final Boss • Crystals, Anvil Cores & Epic/Leg Gear!', []),
   ];
 
-  // Adaptive power calibration so Labyrinth is thrilling for both early squads (15k) and endgame (300k+)
-  const calibratedBaseScale = Math.max(0.75, Math.min(4.8, squadPower / 24000));
+  // Adaptive power calibration aligned with Campaign/Spire curves (10k early -> 320k+ Hell squads!)
+  const calibratedBaseScale = Math.max(
+    1.0,
+    Math.min(85.0, Math.pow(Math.max(8500, squadPower) / 9800, 1.12) * 0.85),
+  );
 
   return {
     runId: `labrun_${Date.now()}`,
@@ -421,7 +424,7 @@ export function buildLabyrinthStageDef(
 
   const depthMult = 1 + depth * 0.22 + (type === 'ELITE' ? 0.28 : type === 'BOSS' ? 0.55 : 0);
   const enemyScale = Number((baseScale * depthMult).toFixed(2));
-  const recPower = Math.round(14000 * enemyScale);
+  const recPower = Math.round((Math.pow(Math.max(0.8, enemyScale) / 1.15, 1 / 1.15) * 8500) / 100) * 100;
 
   const waves: StageWave[] =
     type === 'BOSS'
