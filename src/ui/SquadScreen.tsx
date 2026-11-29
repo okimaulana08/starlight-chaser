@@ -859,22 +859,24 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               <RpgButton
                 variant="rose"
                 size="sm"
+                disabled={bondGifts <= 0 || ownedHero.bondLevel >= 10}
+                title={
+                  ownedHero.bondLevel >= 10
+                    ? 'Bond already Max Lv.10'
+                    : bondGifts <= 0
+                      ? 'Need Bond Gifts (buy in Shop or clear stages)'
+                      : `Give 1 Bond Gift (${bondGifts} owned)`
+                }
                 onClick={() => {
                   if (giveBondGift(heroDef.id)) {
                     audioManager.playSfx('heal');
                     triggerUpgradeFx('BOND INCREASED ♥', '#fb7185');
-                  } else {
-                    showNotice(
-                      ownedHero.bondLevel >= 10
-                        ? 'Bond already Max Lv.10!'
-                        : 'No Bond Gifts left — buy in Shop or clear stages!',
-                      'warn',
-                    );
                   }
                 }}
                 className="font-display font-black uppercase tracking-wider"
               >
-                <Heart className="w-3.5 h-3.5" /> Bond ({bondGifts})
+                <Heart className="w-3.5 h-3.5" />{' '}
+                {ownedHero.bondLevel >= 10 ? 'Bond MAX' : `Bond (${bondGifts})`}
               </RpgButton>
             </div>
 
@@ -1212,18 +1214,40 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                             <span>Reforge</span>
                           </RpgButton>
                         )}
-                        <RpgButton
-                          variant="gold"
-                          size="sm"
-                          disabled={equippedItemForSlot.enhanceLevel >= 15}
-                          onClick={() => handleEnhance(equippedItemForSlot.uid)}
-                          className="font-display font-black uppercase"
-                        >
-                          <GameIcon name="forge" className="w-4 h-4" />
-                          {equippedItemForSlot.enhanceLevel >= 15
-                            ? 'MAX +15'
-                            : `Forge +${equippedItemForSlot.enhanceLevel + 1}`}
-                        </RpgButton>
+                        {(() => {
+                          const enhCost =
+                            equippedItemForSlot.enhanceLevel < 15
+                              ? getEnhanceCost(equippedItemForSlot)
+                              : null;
+                          const canAffordEnhance = Boolean(
+                            enhCost &&
+                              gold >= enhCost.gold &&
+                              forgeStones >= enhCost.forgeStones &&
+                              starIronIngots >= enhCost.starIronIngots &&
+                              astralAnvilCores >= enhCost.astralAnvilCores,
+                          );
+                          return (
+                            <RpgButton
+                              variant="gold"
+                              size="sm"
+                              disabled={equippedItemForSlot.enhanceLevel >= 15 || !canAffordEnhance}
+                              title={
+                                equippedItemForSlot.enhanceLevel >= 15
+                                  ? 'Maximum enhancement level +15 reached'
+                                  : !canAffordEnhance
+                                    ? 'Not enough Gold or Forge materials — tap a red material chip below to Go Farm'
+                                    : `Forge to +${equippedItemForSlot.enhanceLevel + 1}`
+                              }
+                              onClick={() => handleEnhance(equippedItemForSlot.uid)}
+                              className="font-display font-black uppercase"
+                            >
+                              <GameIcon name="forge" className="w-4 h-4" />
+                              {equippedItemForSlot.enhanceLevel >= 15
+                                ? 'MAX +15'
+                                : `Forge +${equippedItemForSlot.enhanceLevel + 1}`}
+                            </RpgButton>
+                          );
+                        })()}
                       </div>
                       <div className="flex items-center gap-2">
                         <button

@@ -768,32 +768,60 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
             </div>
           )}
 
-          {/* Heroic Angled Summon Triggers */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5">
-            <button
-              onClick={() => handleSummon(1)}
-              className="rpg-blade py-2.5 sm:py-3.5 px-3 sm:px-4 text-center flex flex-col items-center justify-center"
-              style={{ borderLeftColor: '#38e8ff' }}
-            >
-              <span className="font-display font-extrabold text-xs sm:text-sm text-white uppercase tracking-wider">
-                1× Summon
-              </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-cyan-300 mt-0.5">
-                {banner.singleCost.toLocaleString()} Crystals
-              </span>
-            </button>
-            <button
-              onClick={() => handleSummon(10)}
-              className="rpg-battle-cta py-2.5 sm:py-3.5 px-3 sm:px-4 text-slate-950 flex flex-col items-center justify-center"
-            >
-              <span className="font-display font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5">
-                <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5" /> 10× Summon
-              </span>
-              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-amber-950 mt-0.5">
-                {banner.tenCost.toLocaleString()} Crystals
-              </span>
-            </button>
-          </div>
+          {/* Heroic Angled Summon Triggers (auto-disabled when Starlight Crystals are insufficient) */}
+          {(() => {
+            const canSummon1 = starlightCrystals >= banner.singleCost && phase === 'IDLE';
+            const canSummon10 = starlightCrystals >= banner.tenCost && phase === 'IDLE';
+            return (
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5">
+                <button
+                  type="button"
+                  disabled={!canSummon1}
+                  title={
+                    canSummon1
+                      ? `Summon 1× for ${banner.singleCost.toLocaleString()} Crystals`
+                      : `Need ${banner.singleCost.toLocaleString()} Starlight Crystals`
+                  }
+                  onClick={() => handleSummon(1)}
+                  className="rpg-blade py-2.5 sm:py-3.5 px-3 sm:px-4 text-center flex flex-col items-center justify-center"
+                  style={{ borderLeftColor: canSummon1 ? '#38e8ff' : '#64748b' }}
+                >
+                  <span className="font-display font-extrabold text-xs sm:text-sm text-white uppercase tracking-wider">
+                    1× Summon
+                  </span>
+                  <span
+                    className={`text-[10px] sm:text-[11px] font-mono mt-0.5 ${
+                      canSummon1 ? 'text-cyan-300' : 'text-rose-300 font-bold'
+                    }`}
+                  >
+                    {banner.singleCost.toLocaleString()} Crystals
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!canSummon10}
+                  title={
+                    canSummon10
+                      ? `Summon 10× for ${banner.tenCost.toLocaleString()} Crystals`
+                      : `Need ${banner.tenCost.toLocaleString()} Starlight Crystals`
+                  }
+                  onClick={() => handleSummon(10)}
+                  className="rpg-battle-cta py-2.5 sm:py-3.5 px-3 sm:px-4 text-slate-950 flex flex-col items-center justify-center"
+                >
+                  <span className="font-display font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5">
+                    <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5" /> 10× Summon
+                  </span>
+                  <span
+                    className={`text-[10px] sm:text-[11px] font-mono font-bold mt-0.5 ${
+                      canSummon10 ? 'text-amber-950' : 'text-rose-950'
+                    }`}
+                  >
+                    {banner.tenCost.toLocaleString()} Crystals
+                  </span>
+                </button>
+              </div>
+            );
+          })()}
         </div>
       </main>
 

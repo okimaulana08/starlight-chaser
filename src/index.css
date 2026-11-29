@@ -120,6 +120,21 @@
   transform: translateY(0px) scale(0.985);
 }
 
+.rpg-blade:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+.rpg-blade:disabled:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
 /* Sculpted Royal Gold Heroic CTA Crest Button (BATTLE / DEPLOY / ENTER REGION / 10x SUMMON) */
 .rpg-battle-cta {
   position: relative;
@@ -162,6 +177,25 @@
 
 .rpg-battle-cta:active {
   transform: translateY(0px) scale(0.985);
+}
+
+.rpg-battle-cta:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.8);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.rpg-battle-cta:disabled::after {
+  animation: none;
+  opacity: 0;
+}
+
+.rpg-battle-cta:disabled:hover {
+  transform: none;
+  filter: grayscale(0.8);
+  box-shadow: none;
 }
 
 /* Grand Chase Mobile Glossy Circular Skill Orb */

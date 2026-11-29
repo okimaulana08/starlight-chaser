@@ -458,7 +458,7 @@ export const RpgEquipSlot: React.FC<{
       whileHover={{ x: -2, scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-      className="relative sm:w-32 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors"
+      className="relative sm:w-36 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors"
       style={{
         background: selected
           ? `linear-gradient(135deg, ${accentColor}30 0%, rgba(14, 21, 48, 0.95) 60%, rgba(7, 10, 24, 0.98) 100%)`
@@ -475,7 +475,7 @@ export const RpgEquipSlot: React.FC<{
 
       {/* Sculpted Square Jewel Socket Icon (Aura & Shine strictly inside this square frame!) */}
       <div
-        className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
+        className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
         style={{
           background: filled
             ? `radial-gradient(circle at 50% 45%, ${accentColor}44 0%, rgba(8, 12, 28, 0.96) 76%)`
@@ -486,33 +486,43 @@ export const RpgEquipSlot: React.FC<{
         {isRelic ? (
           <GameIcon
             name="relic"
-            className={`w-5 h-5 sm:w-6 sm:h-6 ${filled ? '' : 'opacity-40 grayscale'}`}
+            className={`w-6 h-6 sm:w-7 sm:h-7 ${filled ? '' : 'opacity-40 grayscale'}`}
           />
         ) : slot ? (
           <EquipIcon
             slot={slot}
             rarity={item?.rarity}
-            className={`w-5 h-5 sm:w-6 sm:h-6 ${filled ? '' : 'opacity-35 grayscale'}`}
+            className={`w-6 h-6 sm:w-7 sm:h-7 ${filled ? '' : 'opacity-35 grayscale'}`}
           />
         ) : null}
         {!isRelic && <GearAuraShine level={enhanceLvl} />}
-        {item && (
-          <span
-            className="relative z-10 absolute bottom-0 right-0 px-1 rounded-tl text-[8px] font-mono font-black leading-tight bg-slate-950/92"
-            style={{ color: enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : accentColor }}
-          >
-            +{item.enhanceLevel}
-          </span>
-        )}
       </div>
 
-      {/* Label & Set Name */}
+      {/* Label, Enhancement Level Pill (outside icon box!) & Set Name */}
       <div className="min-w-0 flex-1">
-        <div
-          className="text-[7px] sm:text-[8px] font-display font-black uppercase tracking-[0.12em] leading-none truncate"
-          style={{ color: isRelic ? '#f0abfc' : selected ? '#fde047' : '#94a3b8' }}
-        >
-          {label}
+        <div className="flex items-center justify-between gap-1">
+          <div
+            className="text-[7px] sm:text-[8px] font-display font-black uppercase tracking-[0.06em] leading-none truncate"
+            style={{ color: isRelic ? '#f0abfc' : selected ? '#fde047' : '#94a3b8' }}
+          >
+            {label}
+          </div>
+          {!isRelic && item && (
+            <span
+              className="px-1 py-[1px] rounded text-[8px] sm:text-[9px] font-mono font-black leading-none shrink-0 bg-slate-950/90 border"
+              style={{
+                color: enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : accentColor,
+                borderColor:
+                  enhanceLvl >= 15
+                    ? 'rgba(240,171,252,0.55)'
+                    : enhanceLvl >= 12
+                      ? 'rgba(253,224,71,0.55)'
+                      : `${accentColor}66`,
+              }}
+            >
+              +{item.enhanceLevel}
+            </span>
+          )}
         </div>
         <div
           className="text-[9px] sm:text-[10px] font-bold truncate mt-0.5 leading-tight"
