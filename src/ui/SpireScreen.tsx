@@ -171,7 +171,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
           <RpgBackButton onClick={onBack} />
           <div className="min-w-0">
             <div className="text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em] text-cyan-300 leading-none">
-              ENDGAME 120-FLOOR ASCENSION TOWER • 💎 EVERY 5F / 10F BOSS
+              ENDGAME 120-FLOOR ASCENSION TOWER • 💎 FIRST-CLEAR CRYSTALS EVERY FLOOR
             </div>
             <h1 className="font-display text-base sm:text-xl font-black text-white text-glow-gold leading-tight truncate flex items-center gap-2">
               <span>Astral Spire</span>
@@ -336,7 +336,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                       <span>PWR {(fl.recommendedPower / 1000).toFixed(0)}k</span>
                       {!isCleared && fl.firstClearCrystals > 0 ? (
                         <span
-                          className={`font-black ${fl.isMajorBossFloor ? 'text-amber-300' : 'text-sky-300'}`}
+                          className={`font-black ${fl.isMajorBossFloor ? 'text-amber-300' : fl.isBossFloor ? 'text-rose-300' : 'text-sky-300'}`}
                         >
                           +{fl.firstClearCrystals}💎
                         </span>
@@ -488,9 +488,9 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                       <Sparkles className="w-3.5 h-3.5" />{' '}
                       {floorCleared ? 'Floor Clear Rewards (Repeat)' : 'First-Clear Ascension Rewards'}
                     </div>
-                    {floorInfo.firstClearCrystals === 0 && (
+                    {floorCleared && (
                       <span className="text-[10px] font-semibold text-slate-400">
-                        💎 Crystals awarded on every 5th &amp; 10th Boss Floor
+                        💎 First-clear Crystals already claimed (Repeat grants Materials)
                       </span>
                     )}
                   </div>
@@ -500,7 +500,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                         color="#38e8ff"
                         subLabel="Crystals"
                         bottomLabel={`+${floorInfo.firstClearCrystals}`}
-                        topTag={floorInfo.isMajorBossFloor ? '10F' : '5F'}
+                        topTag={floorInfo.isMajorBossFloor ? '10F' : floorInfo.isBossFloor ? '5F' : '1ST'}
                         index={0}
                       >
                         <GameIcon name="crystal" className="w-8 h-8" />
@@ -565,7 +565,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
               {/* DEPLOY CTA */}
               <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-slate-400">
-                  Unlimited free attempts • Conquer 5F &amp; 10F Boss Milestones for Starlight Crystals up to F120!
+                  Unlimited free attempts • Earn First-Clear Starlight Crystals on every floor + 5F &amp; 10F Boss Milestones up to F120!
                 </div>
                 <RpgButton
                   variant={floorUnlocked ? 'gold' : 'slate'}

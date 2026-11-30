@@ -14,8 +14,8 @@ import type {
  * - Stratum II  (F41–F80):  Crimson Rift      (Hard Campaign scale   ~96k → 230k PWR)
  * - Stratum III (F81–F120): Abyssal Empyrean  (Hell / Transcended    ~240k → 445k PWR)
  *
- * Gem (Starlight Crystal) Milestone Policy:
- * - Regular floors (non-multiple of 5): 0 Crystals — rich Gold, EXP, Forge Stones, Essences & Relic Frags!
+ * Gem (Starlight Crystal) Policy:
+ * - Regular floors (non-multiple of 5): 50 base Crystals, +5 per 10 floors (F1–10: 50, F11–20: 55, F21–30: 60, ..., F111–120: 105) on First Clear!
  * - Every 5th Floor (F5, F15, ..., F115): Mini-Boss Crystal Milestone (+150 / +220 / +300 Crystals)
  * - Every 10th Floor (F10, F20, ..., F120): Sovereign Boss Crystal Milestone (+320 / +480 / +650, Summit F120 +1,200 Crystals!)
  */
@@ -302,14 +302,18 @@ export function getSpireFloorInfo(floorRaw: number): SpireFloorInfo {
     enemyScale = Number((56.0 + t * 50.0 + (isBossFloor ? 1.8 : 0)).toFixed(2));
   }
 
-  // Gems ONLY on every 5th / 10th Milestone Floor! Regular floors award Gold/EXP/Materials instead.
-  let firstClearCrystals = 0;
+  // First-Clear Starlight Crystals:
+  // - Regular floors (non-multiple of 5): 50 base, +5 every 10 floors (F1–10: 50, F11–20: 55, ..., F111–120: 105)
+  // - Every 5th / 10th Boss Floor: major Crystal Milestone!
+  let firstClearCrystals: number;
   if (floor === SPIRE_MAX_FLOOR) {
     firstClearCrystals = 1200;
   } else if (isMajorBossFloor) {
     firstClearCrystals = floor >= 90 ? 650 : floor >= 50 ? 480 : 320;
   } else if (isBossFloor) {
     firstClearCrystals = floor >= 85 ? 300 : floor >= 45 ? 220 : 150;
+  } else {
+    firstClearCrystals = 50 + Math.floor((floor - 1) / 10) * 5;
   }
 
   const baseGold = Math.round(1200 + floor * 380 + (floor > 40 ? (floor - 40) * 260 : 0) + (floor > 80 ? (floor - 80) * 420 : 0));
