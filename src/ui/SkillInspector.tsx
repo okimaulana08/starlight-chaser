@@ -517,7 +517,11 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 ❖ Empyrean Empowered
               </span>
               <span className="text-right font-bold text-amber-100 leading-snug">
-                {hero.id === 'astraea'
+                {hero.id === 'veridion'
+                  ? selected === 'PASSIVE'
+                    ? '2-Charge Empyrean Rebirth (50% HP + 30% Barrier + 1.5s Invincible)'
+                    : '11s Empyrean World-Tree Dome (520% ATK + 2.0s Invincible + 2.0 SP + Star-Petal Strikes)'
+                  : hero.id === 'astraea'
                   ? selected === 'PASSIVE'
                     ? '5-Stack Six-Star Barrage (260% True DMG + 0.8 SP)'
                     : '12s Empyrean Domain (0.9s rapid starfall bolts)'

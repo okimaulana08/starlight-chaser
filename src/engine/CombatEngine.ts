@@ -650,7 +650,8 @@ export class CombatEngine {
         critBuffValue: 0,
         hotTimer: 0,
         hotTickAmount: 0,
-        veridionRebirthUsed: false,
+        veridionRebirthCharges:
+          heroId === 'veridion' ? (def.transcendence?.enabled && owned.transcended ? 2 : 1) : 0,
         lyraPassiveCd: 0,
         claraPassiveCd: 0,
         obsidianForgeCd: 0,
@@ -1865,22 +1866,37 @@ export class CombatEngine {
       }
     }
 
-    // Veridion UR Passive (Seed of Rebirth): Once per battle, prevents lethal damage on an ally -> 35% HP + 20% Shield!
+    // Veridion UR Passive (Seed of Rebirth): 1 charge classic (2 when Transcended) — prevents lethal damage!
     if (hero.hp <= 0) {
       const veridion = this.ctx.heroes.find(
-        (h) => h.alive && h.heroId === 'veridion' && !h.veridionRebirthUsed,
+        (h) => h.alive && h.heroId === 'veridion' && h.veridionRebirthCharges > 0,
       );
       if (veridion) {
-        veridion.veridionRebirthUsed = true;
+        veridion.veridionRebirthCharges -= 1;
         hero.hp = 1;
-        const reviveHeal = Math.round(hero.maxHp * 0.35 * (1 + veridion.stats.healBonus));
+        const healRatio = veridion.transcended ? 0.5 : 0.35;
+        const shieldRatio = veridion.transcended ? 0.3 : 0.2;
+        const reviveHeal = Math.round(hero.maxHp * healRatio * (1 + veridion.stats.healBonus));
         this.handleHealHero(veridion, hero, reviveHeal, false);
-        const reviveShield = Math.round(hero.maxHp * 0.2 * veridion.stats.shieldPower);
+        const reviveShield = Math.round(hero.maxHp * shieldRatio * veridion.stats.shieldPower);
         this.handleGrantShield(veridion, hero, reviveShield, false);
-        this.pool.spawnSkyPillar(hero.x, hero.y, 110, 0x34d399, true);
-        this.pool.spawnRingWave(hero.x, hero.y, 165, 0xfde047, 0.55);
-        this.pool.spawnFloatingText(hero.x, hero.y - 72, '❖ SEED OF REBIRTH! ❖', 0x6ee7b7, true);
-        this.ctx.notifyBanner(`❖ SEED OF REBIRTH — Veridion saved ${hero.def.name} from lethal damage! ❖`);
+        if (veridion.transcended) {
+          hero.invincibleTimer = Math.max(hero.invincibleTimer, 1.5);
+        }
+        this.pool.spawnSkyPillar(hero.x, hero.y, veridion.transcended ? 130 : 110, veridion.transcended ? 0xfde047 : 0x34d399, true);
+        this.pool.spawnRingWave(hero.x, hero.y, veridion.transcended ? 190 : 165, 0xfde047, 0.55);
+        this.pool.spawnFloatingText(
+          hero.x,
+          hero.y - 72,
+          veridion.transcended ? '❖ EMPYREAN REBIRTH! ❖' : '❖ SEED OF REBIRTH! ❖',
+          veridion.transcended ? 0xfde047 : 0x6ee7b7,
+          true,
+        );
+        this.ctx.notifyBanner(
+          veridion.transcended
+            ? `❖ EMPYREAN REBIRTH — Transcended Veridion shielded ${hero.def.name} from death (${veridion.veridionRebirthCharges} left)! ❖`
+            : `❖ SEED OF REBIRTH — Veridion saved ${hero.def.name} from lethal damage! ❖`,
+        );
         audioManager.playSfx('heal');
       }
     }
@@ -2047,11 +2063,28 @@ export class CombatEngine {
             }
           }
         } else if (z.kind === 'VERDANT_SANCTUARY') {
-          this.ctx.addSp(0.35);
+          const isEmpyreanVeridion = owner.heroId === 'veridion' && Boolean(owner.transcended);
+          this.ctx.addSp(isEmpyreanVeridion ? 0.45 : 0.35);
           for (const h of this.ctx.heroes) {
             if (h.alive && Math.hypot(h.x - z.x, h.y - z.y) <= z.radius + 60) {
-              const amt = Math.round(h.maxHp * 0.06 * (1 + owner.stats.healBonus));
+              const amt = Math.round(
+                h.maxHp * (isEmpyreanVeridion ? 0.08 : 0.06) * (1 + owner.stats.healBonus),
+              );
               this.handleHealHero(owner, h, amt, false);
+            }
+          }
+          if (isEmpyreanVeridion) {
+            // Transcended Empyrean Canopy rains golden-emerald star-petal strikes on enemies inside the dome!
+            const domeFoes = this.ctx.enemies
+              .filter((e) => e.alive && Math.hypot(e.x - z.x, e.y - z.y) <= z.radius + 80)
+              .slice(0, 2);
+            for (const foe of domeFoes) {
+              this.pool.spawnSkyPillar(foe.x, foe.y, 68, 0xfde047, false);
+              this.handleDamageEnemy(owner, foe, {
+                multiplier: 0.8,
+                isSkill: true,
+                breakDamage: 10,
+              });
             }
           }
           this.pool.spawnSpriteFx({
@@ -2060,9 +2093,9 @@ export class CombatEngine {
             y: z.y + (Math.random() - 0.5) * z.radius * 0.5,
             vy: -65,
             spin: 3.2,
-            scaleX: 0.35,
+            scaleX: isEmpyreanVeridion ? 0.42 : 0.35,
             endScaleX: 0.12,
-            tint: 0x34d399,
+            tint: isEmpyreanVeridion ? 0xfde047 : 0x34d399,
             life: 0.65,
           });
         } else if (z.kind === 'CELESTIAL_DOMAIN') {
@@ -4078,8 +4111,8 @@ export class CombatEngine {
       let stacksLabel: string | undefined;
       let stacksCount: number | undefined;
       if (h.heroId === 'veridion') {
-        stacksLabel = 'SEED';
-        stacksCount = h.veridionRebirthUsed ? 0 : 1;
+        stacksLabel = h.transcended ? 'REBIRTH' : 'SEED';
+        stacksCount = h.veridionRebirthCharges;
       } else if (h.heroId === 'astraea') {
         stacksLabel = h.ascensionTimer > 0 ? 'ASCEND' : 'BLADES';
         stacksCount = h.ascensionTimer > 0 ? Math.ceil(h.ascensionTimer) : h.starlightBlades;

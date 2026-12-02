@@ -42,6 +42,8 @@ export function playHeroSkillVfx(
       case 'veridion': {
         // VERIDION UR ULT: EDEN OF THE FALLEN STAR — Twin Emerald-Gold World-Tree Mandalas + 5 Starlight Canopy Pillars + 28 Ascending Petals!
         ctx.triggerArenaDim(0x041e18, 2.0, 0.52);
+        const primaryTint = hero.transcended ? 0xfde047 : 0x34d399;
+        const secondaryTint = hero.transcended ? 0x34d399 : 0xfde047;
         fx({
           tex: 'magicCircle',
           x: tx,
@@ -49,9 +51,9 @@ export function playHeroSkillVfx(
           spin: 1.4,
           scaleX: 1.2,
           scaleY: 0.75,
-          endScaleX: 2.95,
-          endScaleY: 1.85,
-          tint: 0x34d399,
+          endScaleX: hero.transcended ? 3.2 : 2.95,
+          endScaleY: hero.transcended ? 2.0 : 1.85,
+          tint: primaryTint,
           alpha: 1,
           life: 1.5,
           darkHalo: true,
@@ -66,7 +68,7 @@ export function playHeroSkillVfx(
           scaleY: 0.54,
           endScaleX: 2.3,
           endScaleY: 1.45,
-          tint: 0xfde047,
+          tint: secondaryTint,
           alpha: 0.94,
           life: 1.35,
           groundLayer: true,

@@ -47,7 +47,7 @@ export const HEROES: HeroDef[] = [
       id: 'seed_of_rebirth',
       name: 'Seed of Rebirth',
       description:
-        'Once per battle for the squad, when an ally would suffer lethal damage, Veridion prevents death (survives at 1 HP), restores 35% Max HP immediately, and wraps them in a 20% Max HP Emerald Barrier.',
+        'Once per battle for the squad (twice when Transcended), when an ally would suffer lethal damage, Veridion prevents death (survives at 1 HP), restores 35% Max HP (50% Transcended) immediately, and wraps them in a 20% Max HP Emerald Barrier (30% + 1.5s Invulnerability when Transcended).',
     },
     skills: [
       {
@@ -84,7 +84,7 @@ export const HEROES: HeroDef[] = [
       id: 'veridion_ult',
       name: 'Eden of the Fallen Star',
       description:
-        'Unfurls an 8s Primordial World-Tree Dome across the battlefield — healing all allies (310% ATK), granting 1.5s Invulnerability, Regen HoT & +25% Crit Rate/DMG surge, while blasting enemies for 420% ATK radiant starlight.',
+        'Unfurls an 8s Primordial World-Tree Dome (11s Transcended) across the battlefield — healing all allies (310% ATK), granting 1.5s Invulnerability (2.0s Transcended), Regen HoT & +25% Crit Rate/DMG surge, while blasting enemies for 420% ATK (520% Transcended) radiant starlight.',
       spCost: 0,
       gaugeCost: 45,
       cooldown: 22,
@@ -107,6 +107,35 @@ export const HEROES: HeroDef[] = [
       sprite: '/assets/sprites/battle_veridion.webp',
       cutIn: '/assets/cutins/cutin_veridion.webp',
       cutInVideo: '/assets/cutins/cutin_veridion.mp4',
+    },
+    transcendence: {
+      enabled: true,
+      formTitle: 'Empyrean Monarch of the Eternal Canopy',
+      quote: 'Beyond the shattered heavens, the Eternal World-Tree blooms unbroken!',
+      summary:
+        'Unlocks Max Lv.100, +20% Base HP/ATK/DEF, +8% Crit Rate, +20% Crit DMG, Transcended Empyrean Visuals (Card, Lobby & Battle), upgraded Living Star-Tree Decree (+18% Final DMG / +20% Crit DMG / +28% Heal & Shield / +70% Link Burst), 2-charge Seed of Rebirth (50% HP + 30% Barrier + 1.5s Invincible), and 11s Empyrean World-Tree Dome.',
+      maxLevelCap: 100,
+      statSurge: {
+        baseStatMultBonus: 0.2,
+        critRateBonus: 0.08,
+        critDmgBonus: 0.2,
+      },
+      upgradedSovereignAura: {
+        name: 'Empyrean World-Tree Decree',
+        description:
+          'Transcended Celestial Wildcard: harmonizes Faction Resonance or 4-Faction Harmony. Grants all allies +18% Final DMG, +20% Crit DMG, +28% Healing & Shield Power, and upgrades Veridion Starlight Link Bursts to +70% Bonus DMG.',
+        squadFinalDmgBonus: 0.18,
+        squadCritDmgBonus: 0.2,
+        squadHealBonus: 0.28,
+        linkBurstBonus: 0.7,
+      },
+      assets: {
+        card: '/assets/heroes/hero_veridion_transcended_card.webp',
+        standing: '/assets/standing/standing_veridion_transcended.webp',
+        sprite: '/assets/sprites/battle_veridion_transcended.webp',
+        attackSprite: '/assets/sprites/battle_veridion_transcended_atk.webp',
+        attackScaleBoost: 1.16,
+      },
     },
   },
   {

@@ -11,7 +11,7 @@ export const HERO_BANNER_UR_VERIDION: BannerDef = {
   name: 'Sovereign of the Primordial Canopy',
   eventSubTabLabel: '❖ UR • Primordial Canopy',
   subtitle:
-    'NEW LIMITED UR EVENT — Featured: Veridion (UR Verdant Masked Stag-Spirit Healer • Seed of Rebirth Anti-Wipe & World-Tree Dome)',
+    'NEW LIMITED UR EVENT — Featured: Veridion (UR Verdant Masked Stag-Spirit Healer • Seed of Rebirth, World-Tree Dome & Empyrean Transcendence)',
   featuredIds: ['veridion'],
   poolUR: ['veridion'],
   poolSSR: ['arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],

@@ -445,7 +445,10 @@ export function computeHeroStats(
       sovTranscended && up
         ? (up.squadBreakDmgBonus ?? 0)
         : (sovereign.sovereignAura.squadBreakDmgBonus ?? 0);
-    const sovHeal = sovereign.sovereignAura.squadHealBonus ?? 0;
+    const sovHeal =
+      sovTranscended && up
+        ? (up.squadHealBonus ?? sovereign.sovereignAura.squadHealBonus ?? 0)
+        : (sovereign.sovereignAura.squadHealBonus ?? 0);
     if (sovHeal) {
       healBonus += sovHeal;
       shieldPower += sovHeal;

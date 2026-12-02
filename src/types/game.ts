@@ -209,6 +209,7 @@ export interface HeroTranscendenceDef {
     squadFinalDmgBonus: number;
     squadCritDmgBonus: number;
     squadBreakDmgBonus?: number;
+    squadHealBonus?: number;
     linkBurstBonus: number;
   };
   assets: {

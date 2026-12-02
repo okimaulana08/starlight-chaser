@@ -686,37 +686,48 @@ export class SkillExecutor {
         ctx.spawnRingWave(lowestAlly.x, lowestAlly.y, 72, 0x34d399, 0.36);
       }
     } else if (skill.id === 'veridion_ult') {
-      // UR EDEN OF THE FALLEN STAR: 8s Primordial World-Tree Dome + Full Squad Heal + 1.5s Invincible + HoT + Crit/ATK Surge + 1.5 SP!
+      // UR EDEN OF THE FALLEN STAR: 8s World-Tree Dome (11s Transcended!) + Squad Heal + Invincible + HoT + Crit/ATK Surge + SP!
+      const domeDur = hero.transcended ? 11.0 : 8.0;
+      const invDur = hero.transcended ? 2.0 : 1.5;
+      const spGain = hero.transcended ? 2.0 : 1.5;
       for (const ally of ctx.heroes) {
         if (!ally.alive) continue;
-        const healAmt = calculateHealAmount(hero.stats.atk, 3.1, hero.stats.healBonus);
+        const healAmt = calculateHealAmount(
+          hero.stats.atk,
+          hero.transcended ? 3.8 : 3.1,
+          hero.stats.healBonus,
+        );
         ctx.healHero(hero, ally, healAmt, true);
-        ally.invincibleTimer = Math.max(ally.invincibleTimer, 1.5);
-        ally.hotTimer = Math.max(ally.hotTimer, 6.0);
+        ally.invincibleTimer = Math.max(ally.invincibleTimer, invDur);
+        ally.hotTimer = Math.max(ally.hotTimer, hero.transcended ? 8.0 : 6.0);
         ally.hotTickAmount = Math.max(
           ally.hotTickAmount,
-          calculateHealAmount(hero.stats.atk, 0.45, hero.stats.healBonus),
+          calculateHealAmount(hero.stats.atk, hero.transcended ? 0.58 : 0.45, hero.stats.healBonus),
         );
-        ally.critBuffTimer = Math.max(ally.critBuffTimer, 8.0);
-        ally.critBuffValue = Math.max(ally.critBuffValue, 0.25);
-        ally.atkBuffTimer = Math.max(ally.atkBuffTimer, 8.0);
-        ally.atkBuffValue = Math.max(ally.atkBuffValue, 0.2);
+        ally.critBuffTimer = Math.max(ally.critBuffTimer, domeDur);
+        ally.critBuffValue = Math.max(ally.critBuffValue, hero.transcended ? 0.32 : 0.25);
+        ally.atkBuffTimer = Math.max(ally.atkBuffTimer, domeDur);
+        ally.atkBuffValue = Math.max(ally.atkBuffValue, hero.transcended ? 0.25 : 0.2);
       }
-      ctx.addSp(1.5);
-      ctx.spawnDamageText(hero.x, hero.y - 62, '+1.5 SP', 0x38e8ff, true);
+      ctx.addSp(spGain);
+      ctx.spawnDamageText(hero.x, hero.y - 62, `+${spGain.toFixed(1)} SP`, 0x38e8ff, true);
       ctx.addZone({
         id: `veridion_eden_${Date.now()}`,
         kind: 'VERDANT_SANCTUARY',
         ownerHeroId: hero.heroId,
         x: tx,
         y: ty,
-        radius: effectiveRadius + 65,
-        remaining: 8.0,
-        maxDuration: 8.0,
+        radius: effectiveRadius + (hero.transcended ? 105 : 65),
+        remaining: domeDur,
+        maxDuration: domeDur,
         tickTimer: 0.4,
-        color: 0x34d399,
+        color: hero.transcended ? 0xfde047 : 0x34d399,
       });
-      ctx.notifyBanner('❖ EDEN OF THE FALLEN STAR — PRIMORDIAL WORLD-TREE DOME! ❖');
+      ctx.notifyBanner(
+        hero.transcended
+          ? '❖ EMPYREAN CANOPY OF EDEN — ETERNAL WORLD-TREE AWAKENED! ❖'
+          : '❖ EDEN OF THE FALLEN STAR — PRIMORDIAL WORLD-TREE DOME! ❖',
+      );
       audioManager.playSfx('heal');
     } else if (skill.id === 'arcturus_s1') {
       // Cathedral Bulwark forges a 26% Max HP Solar Shield on Arcturus
@@ -1133,8 +1144,10 @@ export class SkillExecutor {
     const breakDamage =
       (isUlt ? 34 : hasHeavyBreakCC ? 24 : 14) * Math.min(1, Math.max(0.25, scaleFactor));
 
+    const baseSkillMult =
+      skill.id === 'veridion_ult' && hero.transcended ? 5.2 : skill.multiplier;
     const res = ctx.damageEnemy(hero, enemy, {
-      multiplier: skill.multiplier * scaleFactor,
+      multiplier: baseSkillMult * scaleFactor,
       scalesWithDef: skill.scalesWithDef,
       extraAtkMultiplier: extraAtkMult * scaleFactor,
       isSkill: true,
