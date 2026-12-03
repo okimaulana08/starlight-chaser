@@ -6,21 +6,29 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: 'auto',
       devOptions: {
         enabled: true,
         type: 'module',
       },
-      includeAssets: ['icons/favicon.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'],
+      includeAssets: [
+        'icons/favicon.png',
+        'icons/apple-touch-icon.png',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon-512-maskable.png',
+      ],
       manifest: {
+        id: '/',
         name: 'Starlight Chasers',
         short_name: 'Starlight',
         description: 'Real-time 2.5D Tactical Anime Action-RPG — Chase the Fallen Stars.',
         theme_color: '#070913',
         background_color: '#050712',
         display: 'standalone',
-        orientation: 'landscape',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'any',
         scope: '/',
         start_url: '/',
         categories: ['games', 'entertainment'],
@@ -46,8 +54,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        clientsClaim: true,
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
+        globPatterns: ['**/*.{js,css,html,svg,ico}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/assets\//, /^\/icons\//],
         runtimeCaching: [
           {
