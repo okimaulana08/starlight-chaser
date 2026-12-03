@@ -15,6 +15,7 @@ import { DungeonScreen } from './ui/DungeonScreen';
 import { EndgameHubScreen, type EndgameTab } from './ui/EndgameHubScreen';
 import { GachaScreen } from './ui/GachaScreen';
 import { LobbyScreen } from './ui/LobbyScreen';
+import { PwaInstallModal } from './ui/PwaInstallModal';
 import { ShopScreen } from './ui/ShopScreen';
 import { SpireScreen } from './ui/SpireScreen';
 import { SquadScreen } from './ui/SquadScreen';
@@ -149,6 +150,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      <PwaInstallModal />
       <AnimatePresence mode="wait">
         {!entered ? (
           <motion.div

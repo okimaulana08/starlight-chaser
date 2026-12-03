@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Download, Sparkles } from 'lucide-react';
 import { HERO_MAP } from '../data/heroes';
 import { audioManager } from '../engine/AudioManager';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import { ArtImage } from './ArtImage';
 import { StarlightBackdrop } from './StarlightBackdrop';
 
@@ -16,6 +17,7 @@ interface TitleScreenProps {
  */
 export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterLobby }) => {
   const [entering, setEntering] = useState(false);
+  const { canInstall, hasNativePrompt, promptInstall } = usePwaInstall();
 
   const handleStart = () => {
     if (entering) return;
@@ -109,8 +111,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterLobby }) => {
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>AETHERIA • GLOBAL</span>
           </div>
-          <div className="rpg-panel-subtle px-2.5 py-1 ml:py-0.5 text-[10px] font-mono text-slate-300">
-            v1.0 PWA
+          <div className="flex items-center gap-1.5">
+            {canInstall && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  audioManager.playSfx('button');
+                  promptInstall();
+                }}
+                className="relative rpg-panel-subtle border-cyan-400/75 hover:border-cyan-200 hover:bg-cyan-500/20 px-2.5 py-1 ml:py-0.5 text-[10px] font-display font-black uppercase tracking-wider text-cyan-200 flex items-center gap-1.5 transition shadow-[0_0_16px_rgba(56,232,255,0.28)]"
+                title="Install Starlight Chasers App (PWA)"
+              >
+                <Download className="w-3 h-3 text-cyan-300" />
+                <span>Install App</span>
+                {hasNativePrompt && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse" />
+                )}
+              </button>
+            )}
+            <div className="rpg-panel-subtle px-2.5 py-1 ml:py-0.5 text-[10px] font-mono text-slate-300">
+              v1.0 PWA
+            </div>
           </div>
         </div>
 

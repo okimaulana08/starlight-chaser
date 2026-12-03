@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { audioManager } from '../engine/AudioManager';
 import { useFullscreen } from '../hooks/useFullscreen';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import {
@@ -73,6 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const player = usePlayerStore();
   const settings = useSettingsStore();
   const { isFullscreen, supported: fullscreenSupported, toggleFullscreen } = useFullscreen();
+  const { isInstalled: pwaInstalled, hasNativePrompt, promptInstall } = usePwaInstall();
 
   const [tab, setTab] = useState<SettingsTab>(combatOnlyMode ? 'AUDIO' : initialTab);
   const [notice, setNotice] = useState<{ text: string; tone: 'ok' | 'warn' | 'err' } | null>(null);
@@ -735,6 +737,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </button>
                       </div>
                     ))}
+
+                    {/* Install Progressive Web App (PWA) Row */}
+                    <div className="flex items-center justify-between gap-3 py-2 border-t border-white/10">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white">
+                          Install Starlight Chasers App (PWA)
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {pwaInstalled
+                            ? 'Running as an installed Standalone App with offline art & audio cache'
+                            : hasNativePrompt
+                              ? '1-tap install to Home Screen or Desktop for true Fullscreen Landscape play'
+                              : 'Add to Home Screen or Desktop for Fullscreen Landscape play & faster loading'}
+                        </div>
+                      </div>
+                      {pwaInstalled ? (
+                        <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-[10px] font-display font-black uppercase text-emerald-200 flex items-center gap-1 shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Installed</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            audioManager.playSfx('button');
+                            promptInstall();
+                          }}
+                          className="px-3 py-1.5 rounded-lg border bg-cyan-500/20 border-cyan-300/80 hover:bg-cyan-500/30 text-cyan-100 text-[11px] font-display font-black uppercase tracking-wider shrink-0 transition flex items-center gap-1.5 shadow-[0_0_14px_rgba(56,232,255,0.28)]"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Install App</span>
+                        </button>
+                      )}
+                    </div>
 
                     {/* Fullscreen & Mobile Landscape Display Control */}
                     <div className="flex items-center justify-between gap-3 py-2 border-t border-white/10">

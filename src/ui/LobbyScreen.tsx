@@ -131,7 +131,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   } = usePlayerStore();
 
   const { muted, toggleMuted, lobbySceneId, setLobbySceneId } = useSettingsStore();
-  const { canInstall, promptInstall } = usePwaInstall();
+  const { canInstall, hasNativePrompt, promptInstall } = usePwaInstall();
   const { isFullscreen, supported: fullscreenSupported, toggleFullscreen } = useFullscreen();
   const [showMap, setShowMap] = useState(false);
   const [showPartyModal, setShowPartyModal] = useState(false);
@@ -650,15 +650,20 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </div>
             {canInstall && (
               <button
+                type="button"
                 onClick={() => {
                   audioManager.playSfx('button');
                   promptInstall();
                 }}
-                className="rpg-panel-subtle border-cyan-400/70 px-2.5 ml:px-1.5 py-1 sm:py-1.5 ml:py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200 flex items-center gap-1 hover:bg-cyan-500/20"
-                title="Install Starlight Chasers PWA"
+                className="relative rpg-panel-subtle border-cyan-400/75 hover:border-cyan-200 px-2.5 ml:px-1.5 py-1 sm:py-1.5 ml:py-1 text-[11px] font-display font-black uppercase tracking-wider text-cyan-200 flex items-center gap-1 hover:bg-cyan-500/20 transition shadow-[0_0_14px_rgba(56,232,255,0.24)]"
+                title="Install Starlight Chasers App (PWA)"
+                aria-label="Install App"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-cyan-300" />
                 <span className="hidden sm:inline ls-hide">Install</span>
+                {hasNativePrompt && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(56,232,255,0.95)] animate-pulse" />
+                )}
               </button>
             )}
             <button
