@@ -369,8 +369,8 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
       <StarlightBackdrop variant="FORGE" accentColor={heroDef.themeColor} />
 
       {/* FLOATING TOP BAR (Back + Manage Party CTA + Deployed Ribbon + Resource Pills) */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-2">
-        <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-0.5">
+      <div className="relative z-20 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 safe-x safe-top pb-2 ml:pb-1">
+        <div className="flex items-center gap-2 ml:gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 ml:pb-0">
           <RpgBackButton onClick={onBack} />
 
           {/* Prominent Manage Party / 3-Preset Button */}
@@ -381,17 +381,18 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               setShowPartyModal(true);
               audioManager.playSfx('button');
             }}
-            className="shrink-0 font-display font-black uppercase tracking-wider"
+            className="shrink-0 font-display font-black uppercase tracking-wider ml:px-2 ml:py-1 ml:text-[10px]"
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>Manage Party</span>
-            <span className="px-1.5 py-0.5 rounded bg-slate-950/30 font-mono text-[9px]">
+            <Users className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
+            <span className="ml:hidden">Manage Party</span>
+            <span className="hidden ml:inline">Party</span>
+            <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-slate-950/30 font-mono text-[9px]">
               P{activePresetIndex + 1}
             </span>
           </RpgButton>
 
           {/* Compact Active Preset Formation Ribbon */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 ml:gap-1 shrink-0">
             {squadIds.map((hid, idx) => {
               const h = HERO_MAP[hid];
               if (!h) return null;
@@ -405,13 +406,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     setSelectedHeroId(hid);
                     audioManager.playSfx('button');
                   }}
-                  className={`flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-xl border transition shrink-0 ${
+                  className={`flex items-center gap-1.5 pr-2 pl-1 py-1 ml:p-0.5 rounded-xl ml:rounded-lg border transition shrink-0 ${
                     isSel
                       ? 'bg-gradient-to-r from-amber-400/25 to-amber-500/10 border-amber-300 shadow-[0_0_16px_rgba(245,200,76,0.38)]'
                       : 'bg-slate-950/80 border-slate-700/80 hover:border-amber-400/50'
                   }`}
                 >
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg overflow-hidden border border-white/25">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 ml:w-6 ml:h-6 rounded-lg ml:rounded-md overflow-hidden border border-white/25">
                     <ArtImage
                       kind="HERO"
                       id={hid}
@@ -420,7 +421,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
-                  <div className="text-left hidden md:block">
+                  <div className="text-left hidden md:block ml:hidden">
                     <div className="text-[10px] font-bold text-white leading-none">{h.name}</div>
                     <div className="text-[9px] text-amber-300 font-mono font-bold mt-0.5 flex items-center gap-0.5">
                       {idx === 0 && h.leaderSkill && (h.tier === 'UR' || h.tier === 'SSR') ? (
@@ -441,7 +442,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
             <span
               key={syn.id}
               title={`${syn.label}: ${syn.desc}`}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase border bg-slate-950/85 shrink-0"
+              className="hidden sm:inline-flex ml:hidden items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase border bg-slate-950/85 shrink-0"
               style={{
                 borderColor: syn.color,
                 color: syn.color,
@@ -453,37 +454,37 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 ml:gap-1 text-[10px] sm:text-[11px] ml:text-[10px] font-mono overflow-x-auto no-scrollbar max-w-full shrink-0">
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-amber-300 font-bold flex items-center gap-1.5 shrink-0"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-1.5 ml:py-0.5 text-amber-300 font-bold flex items-center gap-1.5 ml:gap-1 shrink-0"
             title="Gold"
           >
-            <GameIcon name="gold" className="w-4 h-4" />
+            <GameIcon name="gold" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             <span>{gold.toLocaleString()}</span>
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-emerald-300 font-bold flex items-center gap-1.5 shrink-0"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-1.5 ml:py-0.5 text-emerald-300 font-bold flex items-center gap-1.5 ml:gap-1 shrink-0"
             title="Starlight EXP Elixirs"
           >
-            <MaterialIcon material="expPotions" className="w-4 h-4" />
+            <MaterialIcon material="expPotions" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             <span>{expPotions}</span>
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-violet-300 font-bold flex items-center gap-1.5 shrink-0"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-1.5 ml:py-0.5 text-violet-300 font-bold flex items-center gap-1.5 ml:gap-1 shrink-0"
             title="Forge Stones (Tier 1)"
           >
-            <MaterialIcon material="forgeStones" className="w-4 h-4" />
+            <MaterialIcon material="forgeStones" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             <span>{forgeStones}</span>
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-sky-300 font-bold flex items-center gap-1.5 shrink-0"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-1.5 ml:py-0.5 text-sky-300 font-bold flex items-center gap-1.5 ml:gap-1 shrink-0"
             title="Star-Iron Ingots (Tier 2, +6 to +15)"
           >
-            <MaterialIcon material="starIronIngots" className="w-4 h-4" />
+            <MaterialIcon material="starIronIngots" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             <span>{starIronIngots}</span>
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-amber-200 font-bold hidden sm:flex items-center gap-1.5 shrink-0"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-1.5 ml:py-0.5 text-amber-200 font-bold hidden sm:flex ml:hidden items-center gap-1.5 shrink-0"
             title="Astral Anvil Cores (Tier 3, +11 to +15)"
           >
             <MaterialIcon material="astralAnvilCores" className="w-4 h-4" />
@@ -494,24 +495,24 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               audioManager.playSfx('button');
               onOpenShop(rightTab === 'RELIC' ? 'RELIC' : rightTab === 'GEAR' ? 'FORGE' : 'AWAKEN');
             }}
-            className="rpg-panel-subtle hover:border-amber-300 px-2.5 py-1 text-amber-200 font-display font-black uppercase flex items-center gap-1 shrink-0 transition"
+            className="rpg-panel-subtle hover:border-amber-300 px-2.5 py-1 ml:px-2 ml:py-0.5 text-amber-200 font-display font-black uppercase flex items-center gap-1 shrink-0 transition"
             title="Buy Growth, Awaken & Forge Materials"
           >
-            <ShoppingBag className="w-3.5 h-3.5 text-amber-300" />
+            <ShoppingBag className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300" />
             <span>Shop</span>
           </button>
         </div>
       </div>
 
       {/* HERO PEDESTAL STAGE + ROSTER RAIL + FORGE/RELIC/SKILL CONSOLE */}
-      <main className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 px-3 sm:px-4 safe-bottom min-h-0 overflow-y-auto sm:overflow-hidden">
+      <main className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 ml:gap-2 safe-x safe-bottom min-h-0 overflow-y-auto sm:overflow-hidden">
         {/* LEFT RAIL: Vertical Owned Chaser Selector */}
-        <aside className="sm:col-span-3 lg:col-span-2 rpg-panel p-2 flex flex-row sm:flex-col gap-1.5 overflow-x-auto sm:overflow-y-auto">
-          <div className="hidden sm:flex items-center justify-between px-1 pb-1 border-b border-slate-800/80 text-[10px]">
+        <aside className="sm:col-span-3 lg:col-span-2 rpg-panel p-2 ml:p-1.5 flex flex-row sm:flex-col gap-1.5 ml:gap-1 overflow-x-auto sm:overflow-y-auto no-scrollbar">
+          <div className="hidden sm:flex items-center justify-between px-1 pb-1 ml:pb-0.5 border-b border-slate-800/80 text-[10px] ml:text-[9px]">
             <span className="font-display font-bold uppercase tracking-wider text-slate-400">
               Roster ({ownedList.length})
             </span>
-            <span className="font-mono text-amber-300 font-bold truncate max-w-[90px]">
+            <span className="font-mono text-amber-300 font-bold truncate max-w-[90px] ml:max-w-[60px]">
               {activePreset.name}
             </span>
           </div>
@@ -526,13 +527,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   setSelectedHeroId(h.id);
                   audioManager.playSfx('button');
                 }}
-                className={`shrink-0 w-36 sm:w-full flex items-center gap-2 p-1.5 rounded-xl border cursor-pointer transition ${
+                className={`shrink-0 w-36 sm:w-full flex items-center gap-2 ml:gap-1.5 p-1.5 ml:p-1 rounded-xl ml:rounded-lg border cursor-pointer transition ${
                   active
                     ? 'bg-amber-500/20 border-amber-300'
                     : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
                 }`}
               >
-                <div className="relative w-10 h-12 rounded-lg overflow-hidden border border-white/15 shrink-0">
+                <div className="relative w-10 h-12 ml:w-8 ml:h-9 rounded-lg ml:rounded-md overflow-hidden border border-white/15 shrink-0">
                   <ArtImage
                     kind="HERO"
                     id={h.id}
@@ -541,7 +542,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     className="w-full h-full object-cover object-top"
                   />
                   <span
-                    className="absolute bottom-0 inset-x-0 text-[8px] font-black text-center bg-black/85"
+                    className="absolute bottom-0 inset-x-0 text-[8px] ml:text-[7px] font-black text-center bg-black/85 leading-tight"
                     style={{ color: h.themeColor }}
                   >
                     {h.tier}
@@ -549,22 +550,22 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
-                    <div className="text-xs font-bold text-white truncate">{h.name}</div>
+                    <div className="text-xs ml:text-[10px] font-bold text-white truncate">{h.name}</div>
                     {(own.constellation ?? 0) > 0 && (
-                      <span className="shrink-0 px-1 py-[1px] rounded bg-cyan-500/20 border border-cyan-300/55 text-[8px] font-mono font-black text-cyan-200">
+                      <span className="shrink-0 px-1 py-[1px] rounded bg-cyan-500/20 border border-cyan-300/55 text-[8px] ml:text-[7px] font-mono font-black text-cyan-200">
                         C{own.constellation}
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] font-mono text-amber-300">
+                  <div className="text-[10px] ml:text-[9px] font-mono text-amber-300 leading-tight">
                     Lv.{own.level} • ★{own.awakening}
                   </div>
                   {inSquadIdx !== -1 ? (
-                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[8px] font-black text-emerald-300">
+                    <span className="inline-block mt-0.5 ml:mt-0 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-emerald-500/20 border border-emerald-400/40 text-[8px] ml:text-[7px] font-black text-emerald-300">
                       PARTY S{inSquadIdx + 1}
                     </span>
                   ) : (
-                    <span className="text-[9px] text-slate-500 font-semibold">Reserve</span>
+                    <span className="text-[9px] ml:text-[8px] text-slate-500 font-semibold">Reserve</span>
                   )}
                 </div>
               </div>
@@ -573,21 +574,21 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         </aside>
 
         {/* CENTER STAGE: Standing Hero Pedestal + Orbiting Gear Slots & Balanced Growth */}
-        <section className="sm:col-span-4 lg:col-span-5 relative flex flex-col justify-between gap-2 min-h-0 overflow-y-auto sm:overflow-hidden">
-          <div className="relative flex-1 flex flex-col items-center justify-end min-h-[200px] sm:min-h-0 pb-2">
+        <section className="sm:col-span-4 lg:col-span-5 relative flex flex-col justify-between gap-2 ml:gap-1 min-h-0 overflow-y-auto sm:overflow-hidden ml:overflow-y-auto no-scrollbar">
+          <div className="relative flex-1 flex flex-col items-center justify-end min-h-[200px] sm:min-h-0 ml:min-h-[168px] pb-2 ml:pb-0.5">
             <div
-              className="absolute bottom-[18%] w-48 sm:w-60 md:w-72 h-48 sm:h-60 md:h-72 rounded-full blur-3xl opacity-35"
+              className="absolute bottom-[18%] w-48 sm:w-60 md:w-72 ml:w-40 h-48 sm:h-60 md:h-72 ml:h-40 rounded-full blur-3xl opacity-35"
               style={{ background: heroDef.themeColor }}
             />
-            <div className="pointer-events-none absolute bottom-1 w-44 sm:w-56 md:w-64 h-12 flex items-center justify-center">
+            <div className="pointer-events-none absolute bottom-1 ml:bottom-0 w-44 sm:w-56 md:w-64 ml:w-36 h-12 ml:h-8 flex items-center justify-center">
               <div
-                className="w-full h-9 rounded-full border-2 opacity-60 animate-pulse"
+                className="w-full h-9 ml:h-6 rounded-full border-2 opacity-60 animate-pulse"
                 style={{
                   borderColor: heroDef.themeColor,
                   boxShadow: `0 0 24px ${heroDef.themeColor}88, inset 0 0 14px ${heroDef.themeColor}55`,
                 }}
               />
-              <div className="absolute w-32 sm:w-40 h-5 rounded-full bg-black/60 blur-md" />
+              <div className="absolute w-32 sm:w-40 ml:w-24 h-5 ml:h-3 rounded-full bg-black/60 blur-md" />
             </div>
 
             {upgradePulse && (
@@ -596,14 +597,14 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 className="pointer-events-none absolute inset-0 flex items-center justify-center z-20"
               >
                 <div
-                  className="w-36 h-36 rounded-full border-4 animate-upgrade-burst"
+                  className="w-36 h-36 ml:w-24 ml:h-24 rounded-full border-4 animate-upgrade-burst"
                   style={{
                     borderColor: upgradePulse.color,
                     boxShadow: `0 0 40px ${upgradePulse.color}`,
                   }}
                 />
                 <div
-                  className="absolute top-1/3 px-4 py-1 rounded-full bg-slate-950/95 border-2 font-display font-black text-xs sm:text-sm uppercase tracking-[0.2em] shadow-2xl animate-combo-pop"
+                  className="absolute top-1/3 px-4 py-1 ml:px-2.5 ml:py-0.5 rounded-full bg-slate-950/95 border-2 font-display font-black text-xs sm:text-sm ml:text-[10px] uppercase tracking-[0.2em] shadow-2xl animate-combo-pop"
                   style={{ borderColor: upgradePulse.color, color: upgradePulse.color }}
                 >
                   ✦ {upgradePulse.label}
@@ -616,7 +617,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               initial={{ opacity: 0, x: -16, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-              className="relative z-10 h-[195px] sm:h-[46dvh] md:h-[325px] max-h-[360px] flex items-end justify-center animate-breathe"
+              className="relative z-10 h-[195px] sm:h-[46dvh] md:h-[325px] ml:h-[164px] max-h-[360px] ml:max-h-[175px] flex items-end justify-center animate-breathe"
             >
               <ArtImage
                 kind="HERO"
@@ -642,7 +643,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
 
             {/* Hero Name & Awakening / Transcendence Crest Overlay */}
             <div
-              className="absolute top-0 left-0 rpg-ornate-card px-3 py-2 backdrop-blur-md"
+              className="absolute top-0 left-0 rpg-ornate-card px-3 py-2 ml:px-2 ml:py-1 backdrop-blur-md max-w-[66%] ml:max-w-[74%]"
               style={{
                 borderLeft: `3px solid ${ownedHero.transcended ? '#fde047' : heroDef.themeColor}`,
               }}
@@ -652,20 +653,20 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 size={7}
                 opacity={0.75}
               />
-              <div className="flex items-center flex-wrap gap-1.5">
+              <div className="flex items-center flex-wrap gap-1.5 ml:gap-1">
                 <RarityCrest tier={heroDef.tier} size="sm" />
                 <RoleBadge role={heroDef.role} variant="pill" size="sm" />
                 {ownedHero.transcended && (
-                  <span className="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950 font-display font-black text-[8px] uppercase tracking-widest">
+                  <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950 font-display font-black text-[8px] ml:text-[7px] uppercase tracking-widest">
                     ❖ TRANSCENDED
                   </span>
                 )}
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-black text-white text-glow-gold leading-tight mt-1">
+              <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white text-glow-gold leading-tight mt-1 ml:mt-0.5 truncate">
                 {heroDef.name}
               </h2>
               {ownedHero.transcended && (
-                <div className="text-[9px] font-serif-italic italic text-amber-200 leading-none mb-0.5">
+                <div className="text-[9px] ml:hidden font-serif-italic italic text-amber-200 leading-none mb-0.5">
                   {heroVisuals.title}
                 </div>
               )}
@@ -673,7 +674,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 {Array.from({ length: 6 }, (_, i) => (
                   <Star
                     key={i}
-                    className={`w-3 h-3 ${
+                    className={`w-3 h-3 ml:w-2.5 ml:h-2.5 ${
                       i < ownedHero.awakening
                         ? ownedHero.transcended
                           ? 'text-amber-300 fill-amber-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.95)]'
@@ -682,13 +683,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     }`}
                   />
                 ))}
-                <span className="ml-2 text-xs font-mono font-bold text-cyan-300">
+                <span className="ml-2 ml:ml-1 text-xs ml:text-[10px] font-mono font-bold text-cyan-300">
                   Lv.{ownedHero.level}/{levelCap}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                <div className="text-[11px] font-extrabold text-amber-300">
-                  PWR <AnimatedNumber value={computed.powerRating} className="text-sm font-bold text-amber-200" />
+              <div className="flex flex-wrap items-center gap-1.5 ml:gap-1 mt-0.5">
+                <div className="text-[11px] ml:text-[9px] font-extrabold text-amber-300">
+                  PWR <AnimatedNumber value={computed.powerRating} className="text-sm ml:text-[11px] font-bold text-amber-200" />
                 </div>
                 <button
                   type="button"
@@ -696,7 +697,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     audioManager.playSfx('button');
                     setShowConstellationModal(true);
                   }}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-display font-black uppercase tracking-wider transition ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded border text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider transition ${
                     constellationLevel >= MAX_CONSTELLATION_LEVEL
                       ? 'bg-amber-400/20 border-amber-300/80 text-amber-200 shadow-[0_0_10px_rgba(253,224,71,0.35)]'
                       : canConstellationReady
@@ -714,7 +715,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                       toggleHeroTranscendedVisual(heroDef.id);
                       audioManager.playSfx('button');
                     }}
-                    className="px-1.5 py-0.5 rounded bg-slate-900/90 border border-amber-300/60 text-[9px] font-display font-bold text-amber-200 hover:bg-amber-400/20 transition"
+                    className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-slate-900/90 border border-amber-300/60 text-[9px] ml:text-[8px] font-display font-bold text-amber-200 hover:bg-amber-400/20 transition"
                     title="Toggle Transcended Empyrean Visual vs Classic Skin"
                   >
                     {heroVisuals.isTranscendedVisual ? '❖ Empyrean' : 'Classic'}
@@ -724,7 +725,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
             </div>
 
             {/* Ornate Equipment & Relic Medallion Sockets */}
-            <div className="mt-2 w-full grid grid-cols-5 gap-1.5 sm:mt-0 sm:w-auto sm:absolute sm:right-1 sm:top-2 sm:flex sm:flex-col sm:gap-1.5 z-20">
+            <div className="mt-2 w-full grid grid-cols-5 gap-1.5 sm:mt-0 sm:w-auto sm:absolute sm:right-1 sm:top-2 ml:top-0.5 ml:right-0.5 sm:flex sm:flex-col sm:gap-1.5 ml:gap-1 z-20">
               {EQUIPMENT_SLOTS.map((slot) => {
                 const item = equipmentInventory.find((e) => e.uid === ownedHero.equippedGear[slot]);
                 const sel = rightTab === 'GEAR' && activeSlot === slot;
@@ -756,33 +757,33 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
           </div>
 
           {/* Bottom Pedestal Growth & Biome Awakening Console */}
-          <div className="relative rpg-panel p-2.5 sm:p-3 space-y-2 overflow-hidden">
+          <div className="relative rpg-panel p-2.5 sm:p-3 ml:p-1.5 space-y-2 ml:space-y-1 overflow-hidden shrink-0">
             <CornerFiligree color="#f5c84c" size={9} opacity={0.55} />
 
             {/* Live Stats Bar */}
-            <div className="grid grid-cols-4 gap-2 text-center bg-slate-950/80 rounded-xl p-1.5 sm:p-2 border border-amber-400/20 shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)]">
+            <div className="grid grid-cols-4 gap-2 ml:gap-1 text-center bg-slate-950/80 rounded-xl ml:rounded-lg p-1.5 sm:p-2 ml:py-1 ml:px-1 border border-amber-400/20 shadow-[inset_0_2px_10px_rgba(0,0,0,0.65)]">
               <div>
-                <div className="text-[9px] font-display font-bold tracking-widest text-slate-400 uppercase">HP</div>
-                <AnimatedNumber value={computed.maxHp} className="text-xs sm:text-sm font-bold text-emerald-300" />
+                <div className="text-[9px] ml:text-[8px] font-display font-bold tracking-widest text-slate-400 uppercase leading-none">HP</div>
+                <AnimatedNumber value={computed.maxHp} className="text-xs sm:text-sm ml:text-[11px] font-bold text-emerald-300" />
               </div>
               <div>
-                <div className="text-[9px] font-display font-bold tracking-widest text-slate-400 uppercase">ATK</div>
-                <AnimatedNumber value={computed.atk} className="text-xs sm:text-sm font-bold text-amber-300" />
+                <div className="text-[9px] ml:text-[8px] font-display font-bold tracking-widest text-slate-400 uppercase leading-none">ATK</div>
+                <AnimatedNumber value={computed.atk} className="text-xs sm:text-sm ml:text-[11px] font-bold text-amber-300" />
               </div>
               <div>
-                <div className="text-[9px] font-display font-bold tracking-widest text-slate-400 uppercase">DEF</div>
-                <AnimatedNumber value={computed.def} className="text-xs sm:text-sm font-bold text-sky-300" />
+                <div className="text-[9px] ml:text-[8px] font-display font-bold tracking-widest text-slate-400 uppercase leading-none">DEF</div>
+                <AnimatedNumber value={computed.def} className="text-xs sm:text-sm ml:text-[11px] font-bold text-sky-300" />
               </div>
               <div>
-                <div className="text-[9px] font-display font-bold tracking-widest text-slate-400 uppercase">CRIT</div>
-                <div className="font-mono text-xs sm:text-sm font-bold text-orange-300">
+                <div className="text-[9px] ml:text-[8px] font-display font-bold tracking-widest text-slate-400 uppercase leading-none">CRIT</div>
+                <div className="font-mono text-xs sm:text-sm ml:text-[11px] font-bold text-orange-300">
                   {(computed.critRate * 100).toFixed(0)}%
                 </div>
               </div>
             </div>
 
             {/* Growth Action Buttons (2x2 Grid: Level Up, Awaken/Transcend, Constellation, Bond) */}
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 ml:gap-1">
               <RpgButton
                 variant="emerald"
                 size="sm"
@@ -790,12 +791,12 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   audioManager.playSfx('button');
                   setShowLevelUpModal(true);
                 }}
-                className="relative font-display font-black uppercase tracking-wider"
+                className="relative font-display font-black uppercase tracking-wider ml:py-1 ml:px-1.5 ml:text-[10px]"
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>{lv1Cost.atAwakenCap ? `Cap Lv.${levelCap}` : 'Level Up'}</span>
+                <TrendingUp className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
+                <span className="truncate">{lv1Cost.atAwakenCap ? `Cap Lv.${levelCap}` : 'Level Up'}</span>
                 {canLevelUpQuick && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.95)]" />
+                  <span className="w-2 h-2 ml:w-1.5 ml:h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.95)] shrink-0" />
                 )}
               </RpgButton>
               {showTranscendButton ? (
@@ -806,10 +807,10 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     audioManager.playSfx('button');
                     setShowTranscendModal(true);
                   }}
-                  className="relative font-display font-black uppercase tracking-wider"
+                  className="relative font-display font-black uppercase tracking-wider ml:py-1 ml:px-1.5 ml:text-[10px]"
                 >
-                  <Crown className="w-3.5 h-3.5" />
-                  <span>
+                  <Crown className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
+                  <span className="truncate">
                     {ownedHero.transcended
                       ? '❖ Transcended'
                       : heroDef.transcendence?.enabled
@@ -817,7 +818,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                         : 'Transcend Soon'}
                   </span>
                   {canTranscendReady && (
-                    <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] animate-pulse" />
+                    <span className="w-2 h-2 ml:w-1.5 ml:h-1.5 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] animate-pulse shrink-0" />
                   )}
                 </RpgButton>
               ) : (
@@ -828,12 +829,12 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     audioManager.playSfx('button');
                     setShowAwakenModal(true);
                   }}
-                  className="relative font-display font-black uppercase tracking-wider"
+                  className="relative font-display font-black uppercase tracking-wider ml:py-1 ml:px-1.5 ml:text-[10px]"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{awakenCost ? `Awaken ★${awakenCost.nextStar}` : 'MAX ★6'}</span>
+                  <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
+                  <span className="truncate">{awakenCost ? `Awaken ★${awakenCost.nextStar}` : 'MAX ★6'}</span>
                   {canAwakenReady && (
-                    <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(253,224,71,0.95)] animate-pulse" />
+                    <span className="w-2 h-2 ml:w-1.5 ml:h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(253,224,71,0.95)] animate-pulse shrink-0" />
                   )}
                 </RpgButton>
               )}
@@ -844,16 +845,16 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   audioManager.playSfx('button');
                   setShowConstellationModal(true);
                 }}
-                className="relative font-display font-black uppercase tracking-wider"
+                className="relative font-display font-black uppercase tracking-wider ml:py-1 ml:px-1.5 ml:text-[10px]"
               >
-                <span className="text-xs leading-none">✦</span>
-                <span>
+                <span className="text-xs ml:text-[10px] leading-none shrink-0">✦</span>
+                <span className="truncate">
                   {constellationLevel >= MAX_CONSTELLATION_LEVEL
-                    ? `Constellation C${MAX_CONSTELLATION_LEVEL}`
-                    : `Constellation C${constellationLevel}/${MAX_CONSTELLATION_LEVEL}`}
+                    ? `Const. C${MAX_CONSTELLATION_LEVEL}`
+                    : `Const. C${constellationLevel}/${MAX_CONSTELLATION_LEVEL}`}
                 </span>
                 {canConstellationReady && (
-                  <span className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_9px_rgba(253,224,71,0.95)] animate-pulse" />
+                  <span className="w-2 h-2 ml:w-1.5 ml:h-1.5 rounded-full bg-amber-300 shadow-[0_0_9px_rgba(253,224,71,0.95)] animate-pulse shrink-0" />
                 )}
               </RpgButton>
               <RpgButton
@@ -873,16 +874,16 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     triggerUpgradeFx('BOND INCREASED ♥', '#fb7185');
                   }
                 }}
-                className="font-display font-black uppercase tracking-wider"
+                className="font-display font-black uppercase tracking-wider ml:py-1 ml:px-1.5 ml:text-[10px]"
               >
-                <Heart className="w-3.5 h-3.5" />{' '}
-                {ownedHero.bondLevel >= 10 ? 'Bond MAX' : `Bond (${bondGifts})`}
+                <Heart className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />{' '}
+                <span className="truncate">{ownedHero.bondLevel >= 10 ? 'Bond MAX' : `Bond (${bondGifts})`}</span>
               </RpgButton>
             </div>
 
             {statusMessage && (
               <div
-                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                className={`text-[11px] ml:text-[10px] font-bold px-2.5 py-1 ml:py-0.5 rounded-lg border ${
                   statusMessage.tone === 'ok'
                     ? 'bg-emerald-950/70 border-emerald-400/45 text-emerald-200'
                     : 'bg-amber-950/70 border-amber-400/45 text-amber-200'
@@ -895,9 +896,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         </section>
 
         {/* RIGHT CONSOLE: Blacksmith Anvil Forge (+15), Earned Relics & Interactive Skill Inspector */}
-        <section className="relative sm:col-span-5 rpg-panel p-3 sm:p-4 flex flex-col min-h-0 overflow-hidden">
+        <section className="relative sm:col-span-5 rpg-panel p-3 sm:p-4 ml:p-2 flex flex-col min-h-0 overflow-hidden">
           <CornerFiligree color="#f5c84c" size={9} opacity={0.5} />
-          <div className="mb-3">
+          <div className="mb-3 ml:mb-1.5">
             <RpgTabs
               layoutId="squad-right-tabs"
               fullWidth

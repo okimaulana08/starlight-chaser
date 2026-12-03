@@ -8,6 +8,8 @@ import {
   Download,
   Film,
   HardDrive,
+  Maximize2,
+  Minimize2,
   RotateCcw,
   Save,
   Settings,
@@ -22,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { audioManager } from '../engine/AudioManager';
+import { useFullscreen } from '../hooks/useFullscreen';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import {
@@ -69,6 +72,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const player = usePlayerStore();
   const settings = useSettingsStore();
+  const { isFullscreen, supported: fullscreenSupported, toggleFullscreen } = useFullscreen();
 
   const [tab, setTab] = useState<SettingsTab>(combatOnlyMode ? 'AUDIO' : initialTab);
   const [notice, setNotice] = useState<{ text: string; tone: 'ok' | 'warn' | 'err' } | null>(null);
@@ -254,7 +258,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.93, y: 18 }}
@@ -262,21 +266,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_72px_rgba(0,0,0,0.92)]"
+            className="relative rpg-panel w-full max-w-2xl max-h-[90dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_72px_rgba(0,0,0,0.92)]"
           >
             <CornerFiligree color="#f5c84c" size={11} opacity={0.85} />
 
             {/* HEADER */}
-            <div className="shrink-0 px-4 sm:px-5 pt-3.5 pb-3 border-b border-amber-400/25 bg-slate-950/80 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center shrink-0">
-                  <Settings className="w-5 h-5 text-amber-300" />
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 pt-3.5 pb-3 ml:py-2 border-b border-amber-400/25 bg-slate-950/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 ml:gap-2 min-w-0">
+                <div className="w-10 h-10 ml:w-7 ml:h-7 rounded-xl ml:rounded-lg bg-amber-400/15 border border-amber-300/60 flex items-center justify-center shrink-0">
+                  <Settings className="w-5 h-5 ml:w-4 ml:h-4 text-amber-300" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
+                  <div className="ls-hide text-[10px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
                     COMMANDER SYSTEM CONSOLE
                   </div>
-                  <h2 className="font-display text-lg sm:text-xl font-black text-white leading-tight truncate">
+                  <h2 className="font-display text-lg sm:text-xl ml:text-sm font-black text-white leading-tight truncate">
                     Game Settings
                   </h2>
                 </div>
@@ -286,15 +290,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   audioManager.playSfx('button');
                   onClose();
                 }}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
+                className="p-2 ml:p-1.5 rounded-xl ml:rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
                 aria-label="Close Settings"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
               </button>
             </div>
 
             {/* TABS */}
-            <div className="shrink-0 px-4 sm:px-5 pt-3 pb-2 bg-slate-950/45 border-b border-white/10">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 pt-3 pb-2 ml:py-1.5 bg-slate-950/45 border-b border-white/10 overflow-x-auto no-scrollbar">
               <RpgTabs<SettingsTab>
                 layoutId="settings-modal-tabs"
                 items={tabItems}
@@ -309,7 +313,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {/* TOAST NOTICE */}
             {notice && (
               <div
-                className={`mx-4 sm:mx-5 mt-3 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border ${
+                className={`mx-4 sm:mx-5 ml:mx-3 mt-3 ml:mt-1.5 px-3.5 py-2 ml:py-1 rounded-xl text-xs font-bold flex items-center gap-2 border ${
                   notice.tone === 'ok'
                     ? 'bg-emerald-950/75 border-emerald-400/60 text-emerald-200'
                     : notice.tone === 'warn'
@@ -327,7 +331,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
 
             {/* SCROLLABLE BODY */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 ml:px-3 py-4 ml:py-2.5 space-y-4 ml:space-y-2.5 no-scrollbar">
               {/* TAB 1: SAVE & DATA */}
               {tab === 'SAVE' && !combatOnlyMode && (
                 <>
@@ -731,6 +735,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </button>
                       </div>
                     ))}
+
+                    {/* Fullscreen & Mobile Landscape Display Control */}
+                    <div className="flex items-center justify-between gap-3 py-2 border-t border-white/10">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white">
+                          Fullscreen Landscape Mode
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {fullscreenSupported
+                            ? 'Hide browser bars and lock landscape view for maximum mobile RPG screen space'
+                            : 'On iOS Safari, tap Share → Add to Home Screen to play in Fullscreen Landscape'}
+                        </div>
+                      </div>
+                      {fullscreenSupported ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            audioManager.playSfx('button');
+                            toggleFullscreen();
+                          }}
+                          className={`px-3 py-1.5 rounded-lg border text-[11px] font-display font-black uppercase tracking-wider shrink-0 transition flex items-center gap-1.5 ${
+                            isFullscreen
+                              ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100'
+                              : 'bg-slate-900 border-amber-400/60 text-amber-200 hover:bg-amber-500/15'
+                          }`}
+                        >
+                          {isFullscreen ? (
+                            <>
+                              <Minimize2 className="w-3.5 h-3.5" />
+                              <span>Exit Full</span>
+                            </>
+                          ) : (
+                            <>
+                              <Maximize2 className="w-3.5 h-3.5" />
+                              <span>Fullscreen</span>
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400 shrink-0">
+                          PWA Mode
+                        </span>
+                      )}
+                    </div>
 
                     {/* Floating Damage Number Text Scale */}
                     <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-t border-white/10">

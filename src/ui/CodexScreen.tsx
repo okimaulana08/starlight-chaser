@@ -131,15 +131,15 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
       )}
 
       {/* FLOATING TOP ARCHIVE BAR */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-2">
-        <div className="flex items-center gap-2.5">
+      <div className="relative z-20 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 safe-x safe-top pb-2 ml:pb-1">
+        <div className="flex items-center gap-2.5 ml:gap-1.5 shrink-0">
           <RpgBackButton onClick={onBack} />
-          <GameIcon name="codex" className="w-7 h-7 sm:w-8 sm:h-8" />
+          <GameIcon name="codex" className="w-7 h-7 sm:w-8 sm:h-8 ml:w-6 ml:h-6" />
           <div>
-            <h1 className="font-display text-base sm:text-xl font-black text-white tracking-[0.12em] sm:tracking-[0.16em] text-glow-gold leading-none">
+            <h1 className="font-display text-base sm:text-xl ml:text-sm font-black text-white tracking-[0.12em] sm:tracking-[0.16em] text-glow-gold leading-none">
               STARLIGHT CODEX
             </h1>
-            <div className="text-[10px] sm:text-xs text-slate-300 mt-0.5">
+            <div className="text-[10px] sm:text-xs ml:text-[9px] text-slate-300 mt-0.5 ml:mt-0">
               Bonus:{' '}
               <span className="font-mono text-amber-300 font-bold">
                 +{globalStatPct}% ATK/HP
@@ -150,7 +150,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
         </div>
 
         {/* Sculpted Sliding Category Ribbon */}
-        <div className="overflow-x-auto max-w-full pb-0.5">
+        <div className="overflow-x-auto no-scrollbar max-w-full pb-0.5 ml:pb-0">
           <RpgTabs
             layoutId="codex-main-tabs"
             value={tab}
@@ -167,7 +167,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
       </div>
 
       {/* Milestone Rewards Strip + Quick Claim All */}
-      <div className="relative z-20 px-3 sm:px-5 py-1.5 flex items-center gap-2 overflow-x-auto">
+      <div className="relative z-20 safe-x py-1.5 ml:py-1 flex items-center gap-2 ml:gap-1.5 overflow-x-auto no-scrollbar">
         {readyCodexMilestones.length > 0 && (
           <RpgButton
             variant="gold"
@@ -222,7 +222,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
       </div>
 
       {/* GALLERY CONTENT */}
-      <main className="relative z-10 flex-1 px-5 pb-5 pt-2 overflow-y-auto">
+      <main className="relative z-10 flex-1 safe-x pb-5 ml:pb-3 pt-2 ml:pt-1 overflow-y-auto no-scrollbar">
         {tab === 'HEROES' && (
           <div className="space-y-6">
             {groupedHeroes.map((group) => {
@@ -479,7 +479,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setInspect(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 ml:p-2"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 14 }}
@@ -487,10 +487,10 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
             exit={{ opacity: 0, scale: 0.94, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative rpg-panel p-4 sm:p-6 w-full border-amber-400/50 ${
+            className={`relative rpg-panel p-4 sm:p-6 ml:p-2.5 w-full border-amber-400/50 ${
               inspect.kind === 'HERO'
-                ? 'max-w-4xl h-[88dvh] max-h-[760px] flex flex-col overflow-hidden'
-                : 'max-w-3xl max-h-[88dvh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5'
+                ? 'max-w-4xl h-[88dvh] ml:h-[96dvh] max-h-[760px] flex flex-col overflow-hidden'
+                : 'max-w-3xl max-h-[88dvh] ml:max-h-[95dvh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 ml:grid-cols-12 gap-5 ml:gap-3'
             }`}
           >
             <CornerFiligree color="#f5c84c" size={11} opacity={0.7} />

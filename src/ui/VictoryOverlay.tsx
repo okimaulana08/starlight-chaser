@@ -261,7 +261,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
       {/* MAIN CONTENT STAGE — Bulletproof 3-Tier Non-Overlapping Layout (Header / Scrollable Body / Pinned Footer) */}
       <div className="relative z-10 w-full h-full max-w-6xl mx-auto flex flex-col overflow-hidden">
         {/* 1. PINNED TOP VICTORY BANNER + 3 STARS */}
-        <div className="ls-victory-header shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pt-3 sm:pt-4 pb-2 border-b border-amber-400/25 bg-slate-950/45 backdrop-blur-sm">
+        <div className="ls-victory-header shrink-0 flex flex-wrap items-center justify-between gap-2 safe-x pt-3 sm:pt-4 ml:pt-1.5 pb-2 ml:pb-1 border-b border-amber-400/25 bg-slate-950/45 backdrop-blur-sm">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             {result.victory ? (
               <div ref={starsRef} className="flex items-center gap-1 shrink-0">

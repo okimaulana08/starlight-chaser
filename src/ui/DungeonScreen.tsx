@@ -248,23 +248,23 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
       <StarlightBackdrop variant="CODEX" accentColor={dungeon.accentColor} />
 
       {/* TOP HEADER BAR */}
-      <div className="relative z-20 shrink-0 px-3 sm:px-5 py-2.5 sm:py-3 border-b border-amber-400/25 bg-slate-950/75 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="relative z-20 shrink-0 safe-x py-2.5 sm:py-3 ml:py-1.5 border-b border-amber-400/25 bg-slate-950/75 backdrop-blur-md flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5">
+        <div className="flex items-center gap-2.5 ml:gap-1.5 min-w-0">
           <RpgBackButton onClick={onBack} />
           <div className="min-w-0">
-            <div className="text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em] text-fuchsia-300 leading-none">
+            <div className="ls-hide text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em] text-fuchsia-300 leading-none">
               STARLIGHT FARMING TRIALS • 3 FREE RUNS / DUNGEON DAILY
             </div>
-            <h1 className="font-display text-base sm:text-xl font-black text-white text-glow-gold leading-tight truncate">
+            <h1 className="font-display text-base sm:text-xl ml:text-sm font-black text-white text-glow-gold leading-tight truncate">
               Rift Dungeons
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <div className="rpg-panel-subtle px-2.5 py-1 flex items-center gap-1.5 text-xs font-bold border-fuchsia-400/45">
-            <GameIcon name="dungeon_ticket" className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="text-[10px] text-slate-400 uppercase hidden sm:inline">Tickets</span>
+        <div className="flex items-center gap-1.5 sm:gap-2 ml:gap-1 flex-wrap ml:flex-nowrap shrink-0">
+          <div className="rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 flex items-center gap-1.5 ml:gap-1 text-xs ml:text-[10px] font-bold border-fuchsia-400/45">
+            <GameIcon name="dungeon_ticket" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
+            <span className="text-[10px] text-slate-400 uppercase hidden sm:inline ml:hidden">Tickets</span>
             <span className="font-mono font-black text-fuchsia-200">{dungeonTickets ?? 0}</span>
           </div>
           <button
@@ -272,9 +272,9 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
               audioManager.playSfx('button');
               setShowPartyModal(true);
             }}
-            className="rpg-panel-subtle hover:border-amber-400 px-2.5 py-1 text-xs font-bold text-cyan-200 flex items-center gap-1.5 transition"
+            className="rpg-panel-subtle hover:border-amber-400 px-2.5 py-1 ml:px-2 ml:py-0.5 text-xs ml:text-[10px] font-bold text-cyan-200 flex items-center gap-1.5 ml:gap-1 transition"
           >
-            <Users className="w-3.5 h-3.5 text-amber-300" />
+            <Users className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300" />
             <span className="font-mono">PWR {squadPower.toLocaleString()}</span>
           </button>
           <button
@@ -282,19 +282,19 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
               audioManager.playSfx('button');
               onOpenShop('GROWTH');
             }}
-            className="rpg-panel-subtle hover:border-emerald-400 px-2.5 py-1 text-xs font-bold text-emerald-200 flex items-center gap-1.5 transition"
+            className="rpg-panel-subtle hover:border-emerald-400 px-2.5 py-1 ml:px-2 ml:py-0.5 text-xs ml:text-[10px] font-bold text-emerald-200 flex items-center gap-1.5 ml:gap-1 transition"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Buy Tickets</span>
+            <ShoppingBag className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
+            <span className="hidden sm:inline ml:hidden">Buy Tickets</span>
           </button>
         </div>
       </div>
 
       {/* MAIN TWO-PANE BODY */}
-      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 py-3 sm:py-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 pb-4">
+      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto safe-x py-3 sm:py-4 ml:py-2 no-scrollbar">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-3.5 sm:gap-4 ml:gap-2.5 pb-4 ml:pb-2">
           {/* LEFT: 5 ILLUSTRATED DUNGEON CARDS */}
-          <div className="lg:col-span-5 space-y-2.5">
+          <div className="lg:col-span-5 ml:col-span-5 space-y-2.5 ml:space-y-1.5">
             {DUNGEONS.map((d) => {
               const active = d.id === selectedDungeonId;
               const info = getDungeonEntriesLeft(d.id);
@@ -304,7 +304,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => handleSelectDungeon(d.id)}
-                  className={`relative w-full h-[94px] sm:h-[104px] rounded-2xl overflow-hidden text-left border-2 transition group ${
+                  className={`relative w-full h-[94px] sm:h-[104px] ml:h-[70px] rounded-2xl ml:rounded-xl overflow-hidden text-left border-2 transition group ${
                     active
                       ? 'shadow-[0_0_28px_rgba(245,200,76,0.35)]'
                       : 'border-white/15 opacity-85 hover:opacity-100'
@@ -373,12 +373,12 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
           </div>
 
           {/* RIGHT: TRIAL DOSSIER, TARGET SELECTOR, TIERS & REWARDS */}
-          <div className="lg:col-span-7 flex flex-col gap-3">
+          <div className="lg:col-span-7 ml:col-span-7 flex flex-col gap-3 ml:gap-2">
             <div className="rpg-panel overflow-hidden border-amber-400/40 relative">
               <CornerFiligree color={dungeon.accentColor} size={11} opacity={0.85} />
 
               {/* Hero Banner Header */}
-              <div className="relative h-36 sm:h-44 overflow-hidden border-b border-white/15">
+              <div className="relative h-36 sm:h-44 ml:h-24 overflow-hidden border-b border-white/15">
                 <DungeonBannerImg
                   dungeon={dungeon}
                   className="absolute inset-0 w-full h-full object-cover object-center"

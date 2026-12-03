@@ -3,6 +3,11 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      screens: {
+        // Mobile Landscape Short-Viewport Breakpoint (e.g., 667x375, 740x360, 844x390, 915x412, 932x430)
+        // Declared via extend.screens so it emits AFTER sm/md/lg/xl/2xl and cleanly overrides desktop classes!
+        ml: { raw: '(max-height: 520px) and (orientation: landscape)' },
+      },
       fontFamily: {
         display: ['"Cinzel"', '"Rajdhani"', 'Georgia', 'serif'],
         sans: ['"Outfit"', 'system-ui', 'sans-serif'],

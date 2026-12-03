@@ -127,39 +127,39 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
       <StarlightBackdrop variant="FORGE" accentColor={accentByTab[tab]} />
 
       {/* TOP BAR */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-2">
-        <div className="flex items-center gap-2.5">
+      <div className="relative z-20 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 safe-x safe-top pb-2 ml:pb-1">
+        <div className="flex items-center gap-2.5 ml:gap-1.5 shrink-0">
           <RpgBackButton onClick={onBack} />
-          <GameIcon name="shop" className="w-7 h-7 sm:w-8 sm:h-8" />
+          <GameIcon name="shop" className="w-7 h-7 sm:w-8 sm:h-8 ml:w-6 ml:h-6" />
           <div>
-            <h1 className="font-display text-base sm:text-xl font-black text-white tracking-[0.14em] text-glow-gold leading-none">
+            <h1 className="font-display text-base sm:text-xl ml:text-sm font-black text-white tracking-[0.14em] text-glow-gold leading-none">
               STARLIGHT EMPORIUM
             </h1>
-            <div className="text-[10px] sm:text-xs text-slate-300 mt-0.5">
+            <div className="ls-hide text-[10px] sm:text-xs text-slate-300 mt-0.5">
               Growth Supplies • Biome Awakening • Forge Catalysts • Relic Vault
             </div>
           </div>
         </div>
 
         {/* Currencies + Restock */}
-        <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono overflow-x-auto max-w-full">
+        <div className="flex items-center gap-1.5 ml:gap-1 text-[10px] sm:text-xs ml:text-[10px] font-mono overflow-x-auto no-scrollbar max-w-full">
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-amber-300 flex items-center gap-1.5 shrink-0 font-bold"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 text-amber-300 flex items-center gap-1.5 ml:gap-1 shrink-0 font-bold"
             title="Gold"
           >
-            <GameIcon name="gold" className="w-4 h-4" /> {gold.toLocaleString()}
+            <GameIcon name="gold" className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> {gold.toLocaleString()}
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-fuchsia-300 flex items-center gap-1.5 shrink-0 font-bold"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 text-fuchsia-300 flex items-center gap-1.5 ml:gap-1 shrink-0 font-bold"
             title="Starlight Dust (from Gacha dupes)"
           >
-            <GameIcon name="star_dust" className="w-4 h-4" /> {starDust}
+            <GameIcon name="star_dust" className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> {starDust}
           </span>
           <span
-            className="rpg-panel-subtle px-2.5 py-1 text-cyan-300 flex items-center gap-1.5 shrink-0 font-bold"
+            className="rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 text-cyan-300 flex items-center gap-1.5 ml:gap-1 shrink-0 font-bold"
             title="Relic Fragments (from Mini-Boss & Boss drops)"
           >
-            <GameIcon name="relic" className="w-4 h-4" /> {relicFragments}
+            <GameIcon name="relic" className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> {relicFragments}
           </span>
           <button
             onClick={() => {
@@ -167,7 +167,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
               notify(res.message, res.ok);
               audioManager.playSfx(res.ok ? 'forge' : 'button');
             }}
-            className="rpg-panel-subtle hover:border-amber-300 px-2.5 py-1 text-amber-200 font-display font-bold uppercase text-[10px] flex items-center gap-1 shrink-0 transition"
+            className="rpg-panel-subtle hover:border-amber-300 px-2.5 py-1 ml:px-2 ml:py-0.5 text-amber-200 font-display font-bold uppercase text-[10px] ml:text-[9px] flex items-center gap-1 shrink-0 transition"
             title={`Refresh daily purchase stock (${SHOP_RESTOCK_GOLD_COST.toLocaleString()} Gold)`}
           >
             <RefreshCw className="w-3 h-3 text-amber-300" />
@@ -177,7 +177,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
       </div>
 
       {/* CATEGORY TABS + LIVE INVENTORY STRIP */}
-      <div className="relative z-20 px-3 sm:px-5 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="relative z-20 safe-x pb-2 ml:pb-1 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 overflow-x-auto no-scrollbar">
         <RpgTabs
           layoutId="shop-category-tabs"
           value={tab}

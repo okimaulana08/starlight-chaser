@@ -173,7 +173,7 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -181,27 +181,27 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+            className="relative rpg-panel w-full max-w-5xl max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
           >
             <CornerFiligree color="#f5c84c" size={11} opacity={0.75} />
 
             {/* TOP HEADER + 3 PRESET TABS */}
-            <div className="shrink-0 px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 border-b border-amber-400/20 bg-slate-950/65 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-cyan-500/20 border border-amber-300/60 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-amber-300" />
+            <div className="shrink-0 px-3 sm:px-5 ml:px-3 pt-3 sm:pt-4 pb-2.5 ml:py-1.5 border-b border-amber-400/20 bg-slate-950/65 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5">
+              <div className="flex items-center gap-2.5 ml:gap-1.5 min-w-0">
+                <div className="w-9 h-9 ml:w-7 ml:h-7 rounded-xl ml:rounded-lg bg-gradient-to-br from-amber-400/25 to-cyan-500/20 border border-amber-300/60 flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5 ml:w-4 ml:h-4 text-amber-300" />
                 </div>
-                <div>
-                  <h2 className="font-display text-base sm:text-xl font-black text-white tracking-[0.12em] text-glow-gold leading-none">
+                <div className="min-w-0">
+                  <h2 className="font-display text-base sm:text-xl ml:text-sm font-black text-white tracking-[0.12em] text-glow-gold leading-none">
                     PARTY FORMATION
                   </h2>
-                    <p className="text-[10px] sm:text-xs text-slate-300 mt-0.5">
+                  <p className="ls-hide text-[10px] sm:text-xs text-slate-300 mt-0.5">
                     Slot 1 (Leftmost) is <strong className="text-amber-300">Party Leader</strong> — deploy an SSR or UR Chaser to activate a Squad Leader Aura
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml:gap-1 shrink-0">
                 <RpgButton
                   variant="cyan"
                   size="sm"
@@ -209,24 +209,25 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
                     autoFillPreset(activePresetIndex);
                     audioManager.playSfx('ssr_reveal');
                   }}
+                  className="ml:px-2 ml:py-1 ml:text-[10px]"
                 >
-                  <Wand2 className="w-3.5 h-3.5" /> Auto-Fill Best
+                  <Wand2 className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Auto-Fill Best
                 </RpgButton>
                 <button
                   onClick={() => {
                     audioManager.playSfx('button');
                     onClose();
                   }}
-                  className="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/60 transition"
+                  className="p-2 ml:p-1.5 rounded-xl ml:rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/60 transition"
                   title="Close Party Manager"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 </button>
               </div>
             </div>
 
             {/* 3-SLOT PARTY PRESET BAR + TOTAL POWER & SYNERGIES */}
-            <div className="shrink-0 px-3 sm:px-5 py-2.5 bg-slate-950/45 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div className="shrink-0 px-3 sm:px-5 ml:px-3 py-2.5 ml:py-1.5 bg-slate-950/45 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 ml:gap-1.5">
               <div className="flex items-center gap-1.5 flex-wrap">
                 {partyPresets.map((preset, idx) => {
                   const presetIdx = idx as 0 | 1 | 2;

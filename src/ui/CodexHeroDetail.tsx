@@ -246,9 +246,9 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
       : hero.sovereignAura;
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 sm:gap-5 flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
+    <div className="flex flex-col md:flex-row ml:flex-row gap-4 sm:gap-5 ml:gap-2.5 flex-1 min-h-0 overflow-y-auto md:overflow-hidden ml:overflow-hidden">
       {/* LEFT COLUMN: Collectible Hero Showcase + Quick Actions */}
-      <div className="md:w-[270px] lg:w-[295px] flex flex-col gap-2.5 shrink-0 md:overflow-y-auto md:pr-1">
+      <div className="md:w-[270px] lg:w-[295px] ml:w-[164px] flex flex-col gap-2.5 ml:gap-1.5 shrink-0 md:overflow-y-auto ml:overflow-y-auto no-scrollbar md:pr-1">
         <div className="max-w-[260px] md:max-w-none mx-auto w-full">
           <CollectibleCard
             kind="HERO"
@@ -265,21 +265,21 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
 
         {/* Owned / Roster Status Pill */}
         <div
-          className={`rounded-xl px-3 py-2 border text-[11px] flex items-center justify-between gap-2 ${
+          className={`rounded-xl ml:rounded-lg px-3 py-2 ml:px-2 ml:py-1 border text-[11px] ml:text-[9px] flex items-center justify-between gap-2 ml:gap-1 ${
             owned
               ? 'bg-emerald-950/35 border-emerald-400/45 text-emerald-200'
               : 'bg-slate-950/80 border-slate-700/80 text-slate-400'
           }`}
         >
-          <span className="font-display font-black uppercase tracking-wider text-[10px]">
-            {owned ? '✓ Recruited' : 'Unowned Preview'}
+          <span className="font-display font-black uppercase tracking-wider text-[10px] ml:text-[8px]">
+            {owned ? '✓ Recruited' : 'Unowned'}
           </span>
           {owned ? (
-            <span className="font-mono font-bold text-amber-200">
-              Lv.{owned.level} • ★{owned.awakening} • ♥{owned.bondLevel}
+            <span className="font-mono font-bold text-amber-200 truncate">
+              Lv.{owned.level} • ★{owned.awakening}
             </span>
           ) : (
-            <span className="font-mono text-[10px] text-slate-500">Summon Archive</span>
+            <span className="font-mono text-[10px] ml:text-[8px] text-slate-500">Archive</span>
           )}
         </div>
 
@@ -291,14 +291,14 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
               audioManager.playSfx('button');
               onToggleTranscended();
             }}
-            className={`w-full py-2 px-3 rounded-xl text-[10px] font-display font-black uppercase tracking-wider border transition flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 px-3 ml:py-1.5 ml:px-2 rounded-xl ml:rounded-lg text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider border transition flex items-center justify-center gap-1.5 ml:gap-1 ${
               isTransPreview
                 ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-fuchsia-300 text-slate-950 border-white shadow-[0_0_16px_rgba(253,224,71,0.65)]'
                 : 'bg-slate-950/85 border-amber-300/55 text-amber-200 hover:bg-amber-400/15'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isTransPreview ? 'Viewing Transcended' : 'Preview Transcendence'}</span>
+            <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
+            <span className="truncate">{isTransPreview ? 'Transcended' : 'Preview Transcend'}</span>
           </button>
         )}
 
@@ -310,29 +310,29 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
               audioManager.playSfx('ult_chime');
               setShowUltVideo((v) => !v);
             }}
-            className={`w-full py-2 px-3 rounded-xl text-[10px] font-display font-black uppercase tracking-wider border transition flex items-center justify-center gap-1.5 ${
+            className={`w-full py-2 px-3 ml:py-1.5 ml:px-2 rounded-xl ml:rounded-lg text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider border transition flex items-center justify-center gap-1.5 ml:gap-1 ${
               showUltVideo
                 ? 'bg-fuchsia-500/25 border-fuchsia-300 text-fuchsia-100'
                 : 'bg-gradient-to-r from-amber-500/15 via-fuchsia-500/15 to-cyan-500/15 border-fuchsia-300/55 text-amber-200 hover:border-amber-200'
             }`}
           >
-            <Film className="w-3.5 h-3.5 text-amber-300" />
-            <span>{showUltVideo ? 'Hide Ultimate Video' : 'Watch Ultimate Cut-In'}</span>
+            <Film className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300 shrink-0" />
+            <span className="truncate">{showUltVideo ? 'Hide Video' : 'Watch Ult Cut-In'}</span>
           </button>
         )}
       </div>
 
       {/* RIGHT COLUMN: Clean Identity Header + Visual Tabs (Zero Wall of Text!) */}
-      <div className="flex-1 min-w-0 flex flex-col md:min-h-0 md:overflow-hidden gap-3">
+      <div className="flex-1 min-w-0 flex flex-col md:min-h-0 md:overflow-hidden ml:min-h-0 ml:overflow-hidden gap-3 ml:gap-1.5">
         {/* Identity Header */}
-        <div className="shrink-0 space-y-2.5 pb-2.5 border-b border-white/10">
+        <div className="shrink-0 space-y-2.5 ml:space-y-1.5 pb-2.5 ml:pb-1.5 border-b border-white/10">
           <div className="flex items-start justify-between gap-2">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="space-y-1.5 ml:space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 ml:gap-1">
                 <RarityCrest tier={hero.tier} size="md" />
                 <RoleBadge role={hero.role} variant="pill" size="md" />
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-display font-black uppercase tracking-wider border"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider border"
                   style={{
                     backgroundColor: `${factionDef.color}1c`,
                     borderColor: `${factionDef.color}66`,
@@ -343,10 +343,10 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
                 </span>
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h2 className="font-display text-2xl sm:text-3xl font-black text-white tracking-wide leading-none">
+                <h2 className="font-display text-2xl sm:text-3xl ml:text-lg font-black text-white tracking-wide leading-none">
                   {hero.name}
                 </h2>
-                <span className="text-xs font-serif-italic italic text-amber-200/90">
+                <span className="text-xs ml:text-[10px] font-serif-italic italic text-amber-200/90">
                   {displayTitle}
                 </span>
               </div>
@@ -358,16 +358,16 @@ export const CodexHeroDetail: React.FC<CodexHeroDetailProps> = ({
                 audioManager.playSfx('button');
                 onClose();
               }}
-              className="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/60 transition shrink-0"
+              className="p-2 ml:p-1.5 rounded-xl ml:rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/60 transition shrink-0"
               title="Close Hero Archive"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             </button>
           </div>
 
           {/* 4-Pill Quick Base Stat Strip */}
-          <div className="grid grid-cols-4 gap-1.5">
-            <div className="rounded-lg bg-slate-950/85 border border-emerald-400/25 px-2 py-1.5 flex items-center gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5 ml:gap-1">
+            <div className="rounded-lg bg-slate-950/85 border border-emerald-400/25 px-2 py-1.5 ml:px-1.5 ml:py-1 flex items-center gap-1.5 ml:gap-1">
               <Heart className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <div className="min-w-0">
                 <div className="text-[8px] font-bold uppercase tracking-wider text-slate-400 leading-none">

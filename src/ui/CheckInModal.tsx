@@ -177,12 +177,12 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ open, onClose }) => 
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden border-2 border-amber-300/75 shadow-[0_28px_90px_rgba(0,0,0,0.94),0_0_50px_rgba(245,200,76,0.22)]"
+            className="relative rpg-panel w-full max-w-3xl max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-2 border-amber-300/75 shadow-[0_28px_90px_rgba(0,0,0,0.94),0_0_50px_rgba(245,200,76,0.22)]"
           >
             <CornerFiligree color="#fde047" size={12} opacity={0.95} />
 
             {/* ILLUSTRATED MOBILE-GAME SANCTUARY HEADER BANNER + STANDING HERO MASCOT */}
-            <div className="relative shrink-0 h-[116px] sm:h-[132px] overflow-hidden border-b border-amber-300/45">
+            <div className="relative shrink-0 h-[116px] sm:h-[132px] ml:h-[68px] overflow-hidden border-b border-amber-300/45">
               {/* Scenic Background Art */}
               <img
                 src={

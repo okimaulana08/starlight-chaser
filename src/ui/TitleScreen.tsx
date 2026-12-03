@@ -102,39 +102,39 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onEnterLobby }) => {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#040612] via-[#040612]/80 to-transparent z-20" />
 
       {/* LAYER 2: Gilded Logo Crest + TAP ANYWHERE TO START */}
-      <div className="relative z-30 w-full h-full flex flex-col justify-between items-center safe-area-pad py-4 sm:py-6 text-center">
+      <div className="relative z-30 w-full h-full flex flex-col justify-between items-center safe-area-pad py-4 sm:py-6 ml:py-2 text-center">
         {/* Top Micro Version & Server Pill */}
         <div className="w-full flex items-center justify-between px-2 sm:px-4">
-          <div className="rpg-panel-subtle px-2.5 py-1 flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-cyan-200">
+          <div className="rpg-panel-subtle px-2.5 py-1 ml:py-0.5 flex items-center gap-1.5 text-[10px] font-bold tracking-widest uppercase text-cyan-200">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>AETHERIA • GLOBAL</span>
           </div>
-          <div className="rpg-panel-subtle px-2.5 py-1 text-[10px] font-mono text-slate-300">
+          <div className="rpg-panel-subtle px-2.5 py-1 ml:py-0.5 text-[10px] font-mono text-slate-300">
             v1.0 PWA
           </div>
         </div>
 
         {/* Bottom Center Logo Emblem + Pulsing Prompt */}
-        <div className="flex flex-col items-center gap-2 sm:gap-3 pb-2 sm:pb-5 max-w-2xl px-4">
-          <h1 className="font-display text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.16em] text-white text-glow-gold leading-none">
+        <div className="flex flex-col items-center gap-2 sm:gap-3 ml:gap-1.5 pb-2 sm:pb-5 ml:pb-1 max-w-2xl px-4">
+          <h1 className="font-display text-3xl sm:text-5xl md:text-6xl ml:text-3xl font-black tracking-[0.16em] text-white text-glow-gold leading-none">
             STARLIGHT CHASERS
           </h1>
 
-          <div className="flex items-center gap-3 w-full max-w-md">
+          <div className="flex items-center gap-3 w-full max-w-md ml:max-w-sm">
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-400/80 to-amber-300" />
-            <span className="font-serif-italic italic text-xs sm:text-base tracking-[0.22em] text-cyan-200">
+            <span className="font-serif-italic italic text-xs sm:text-base ml:text-xs tracking-[0.22em] text-cyan-200">
               Chase the Fallen Stars
             </span>
             <div className="flex-1 h-px bg-gradient-to-l from-transparent via-amber-400/80 to-amber-300" />
           </div>
 
           {/* Pulsing Mobile RPG Tap-To-Start Ribbon */}
-          <div className="mt-2 sm:mt-4 px-7 sm:px-10 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-transparent via-slate-950/90 to-transparent border-y border-amber-300/60 flex items-center gap-2.5 animate-pulse shadow-[0_0_28px_rgba(245,200,76,0.35)]">
-            <Sparkles className="w-4 h-4 text-amber-300" />
-            <span className="font-display text-xs sm:text-base font-black uppercase tracking-[0.3em] text-amber-100">
+          <div className="mt-2 sm:mt-4 ml:mt-1 px-7 sm:px-10 ml:px-6 py-2 sm:py-2.5 ml:py-1.5 rounded-full bg-gradient-to-r from-transparent via-slate-950/90 to-transparent border-y border-amber-300/60 flex items-center gap-2.5 animate-pulse shadow-[0_0_28px_rgba(245,200,76,0.35)]">
+            <Sparkles className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
+            <span className="font-display text-xs sm:text-base ml:text-xs font-black uppercase tracking-[0.3em] text-amber-100">
               {entering ? 'ENTERING AURELIA BASTION...' : 'TAP ANYWHERE TO START'}
             </span>
-            <Sparkles className="w-4 h-4 text-amber-300" />
+            <Sparkles className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
           </div>
         </div>
       </div>

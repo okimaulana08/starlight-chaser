@@ -284,14 +284,14 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
       />
 
       {/* TOP HEADER BAR */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-2 bg-slate-950/65 backdrop-blur-md border-b border-amber-400/25">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="relative z-20 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 safe-x safe-top pb-2 ml:pb-1 bg-slate-950/65 backdrop-blur-md border-b border-amber-400/25">
+        <div className="flex items-center gap-2.5 ml:gap-1.5 min-w-0 shrink-0">
           <RpgBackButton onClick={onBack} />
           <div className="min-w-0">
-            <div className="text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.22em] text-amber-300 leading-none">
+            <div className="ls-hide text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.22em] text-amber-300 leading-none">
               ENDGAME SANCTUM • {weekKey}
             </div>
-            <h1 className="font-display text-base sm:text-xl font-black text-white text-glow-gold leading-tight truncate">
+            <h1 className="font-display text-base sm:text-xl ml:text-xs font-black text-white text-glow-gold leading-tight truncate max-w-[160px] sm:max-w-none">
               {tab === 'COLOSSEUM'
                 ? 'STARFALL COLOSSEUM • 4v4 ARENA'
                 : tab === 'RAID'
@@ -303,7 +303,7 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 ml:gap-1 flex-wrap ml:flex-nowrap overflow-x-auto no-scrollbar">
           <RpgTabs<EndgameTab>
             layoutId="endgame-hub-tabs"
             value={tab}

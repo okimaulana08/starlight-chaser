@@ -20,7 +20,7 @@ export default defineConfig({
         theme_color: '#070913',
         background_color: '#050712',
         display: 'standalone',
-        orientation: 'any',
+        orientation: 'landscape',
         scope: '/',
         start_url: '/',
         categories: ['games', 'entertainment'],

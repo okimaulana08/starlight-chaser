@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, History, ShoppingBag, Swords, X } from 'lucide-react';
+import { CheckCircle2, History, Info, ShoppingBag, Swords, X } from 'lucide-react';
 import {
   EVENT_HERO_BANNERS,
   HERO_BANNER_STANDARD,
@@ -78,6 +78,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
   const [historyFilter, setHistoryFilter] = useState<'ALL' | 'HIGH' | 'HERO' | 'PET' | 'RELIC'>('ALL');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [failedBgs, setFailedBgs] = useState<Record<string, boolean>>({});
+  const [showRatesInfo, setShowRatesInfo] = useState(false);
 
   useEffect(() => {
     if (initialEventId && EVENT_HERO_BANNERS.some((b) => b.id === initialEventId)) {
@@ -298,8 +299,8 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
       </AnimatePresence>
 
       {/* FLOATING TOP CORNERS (Responsive Mobile & Desktop) */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 safe-top pb-1.5">
-        <div className="flex items-center gap-2 overflow-x-auto max-w-full">
+      <div className="relative z-20 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 safe-x safe-top pb-1.5 ml:pb-1">
+        <div className="flex items-center gap-2 ml:gap-1.5 overflow-x-auto no-scrollbar max-w-full">
           <RpgBackButton onClick={onBack} />
 
           {/* Unified Celestial Sliding Main Summon Switcher */}
@@ -316,9 +317,9 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
           />
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="rpg-panel-subtle px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1.5 text-xs font-bold">
-            <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5" />
+        <div className="flex items-center gap-1.5 sm:gap-2 ml:gap-1 shrink-0">
+          <div className="rpg-panel-subtle px-2.5 sm:px-3.5 ml:px-2 py-1.5 ml:py-1 flex items-center gap-1.5 ml:gap-1 text-xs ml:text-[11px] font-bold">
+            <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
             <span className="font-mono text-white">{starlightCrystals.toLocaleString()}</span>
           </div>
           <button
@@ -327,18 +328,18 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
               audioManager.playSfx('button');
               setShowHistoryModal(true);
             }}
-            className="rpg-panel-subtle hover:border-cyan-400 px-2.5 sm:px-3 py-1.5 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase text-cyan-200 transition"
+            className="rpg-panel-subtle hover:border-cyan-400 px-2.5 sm:px-3 ml:px-2 py-1.5 ml:py-1 flex items-center gap-1 text-[11px] sm:text-xs ml:text-[10px] font-extrabold uppercase text-cyan-200 transition"
             title="View last 50 Summon Pull History & Pity Log"
           >
-            <History className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">History</span>
+            <History className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
+            <span className="hidden sm:inline ml:hidden">History</span>
             <span className="font-mono text-[10px] text-cyan-300">({historyList.length})</span>
           </button>
           <button
             onClick={() => setShowSparkShop(true)}
-            className="rpg-panel-subtle hover:border-amber-400 px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase text-amber-300"
+            className="rpg-panel-subtle hover:border-amber-400 px-2.5 sm:px-3.5 ml:px-2 py-1.5 ml:py-1 flex items-center gap-1 text-[11px] sm:text-xs ml:text-[10px] font-extrabold uppercase text-amber-300"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
             <span>{starlightTokens}/120</span>
           </button>
         </div>
@@ -346,8 +347,8 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
 
       {/* EVENT SUB-TABS RIBBON (Shown when mainTab === 'EVENT') */}
       {mainTab === 'EVENT' && (
-        <div className="relative z-20 px-3 sm:px-5 pb-1.5 flex items-center gap-2 overflow-x-auto">
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-950/80 border border-white/15 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
+        <div className="relative z-20 safe-x pb-1.5 ml:pb-1 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+          <div className="inline-flex items-center gap-1.5 ml:gap-1 p-1 ml:p-0.5 rounded-full bg-slate-950/80 border border-white/15 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
             {EVENT_HERO_BANNERS.map((ev) => {
               const selected = ev.id === activeEventBanner.id;
               const evIsUr = isURBanner(ev);
@@ -359,7 +360,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                     audioManager.playSfx('button');
                     setActiveEventId(ev.id);
                   }}
-                  className={`relative px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-black uppercase tracking-wider transition flex items-center gap-1.5 shrink-0 ${
+                  className={`relative px-3 sm:px-4 ml:px-2.5 py-1.5 ml:py-0.5 rounded-full text-[11px] sm:text-xs ml:text-[10px] font-display font-black uppercase tracking-wider transition flex items-center gap-1.5 ml:gap-1 shrink-0 ${
                     selected
                       ? evIsUr
                         ? 'bg-gradient-to-r from-fuchsia-500/85 via-purple-500/85 to-amber-400/85 text-white shadow-[0_0_18px_rgba(232,121,249,0.55)] border border-white/60'
@@ -369,7 +370,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                 >
                   <span>{ev.eventSubTabLabel ?? ev.name}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[8px] font-black tracking-widest ${
+                    className={`px-1.5 py-0.5 ml:px-1 ml:py-0 rounded-full text-[8px] ml:text-[7px] font-black tracking-widest ${
                       selected
                         ? evIsUr
                           ? 'bg-slate-950/60 text-amber-200'
@@ -389,9 +390,9 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
       )}
 
       {/* FULL-BLEED CELESTIAL SUMMON ALTAR STAGE (Side-by-Side on Mobile Landscape & Desktop!) */}
-      <main className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 items-center px-3 sm:px-5 safe-bottom gap-3 sm:gap-5 min-h-0 overflow-y-auto sm:overflow-hidden">
+      <main className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 items-center safe-x safe-bottom gap-3 sm:gap-5 ml:gap-2.5 min-h-0 overflow-y-auto sm:overflow-hidden">
         {/* LEFT/CENTER: Full-Body Standing Hero Ensemble (HERO Banner) or Collectible Relics (RELIC Banner) */}
-        <div className="sm:col-span-6 lg:col-span-7 relative flex items-end justify-center pt-1 sm:pt-0 h-[36dvh] sm:h-full">
+        <div className="sm:col-span-6 lg:col-span-7 relative flex items-end justify-center pt-1 sm:pt-0 h-[36dvh] sm:h-full min-h-0">
           {banner.type === 'HERO' ? (
             <div className="relative flex items-end justify-center w-full h-full max-h-[600px]">
               {/* UR Exclusive Prismatic Celestial Astrolabe Pedestal Ring */}
@@ -518,8 +519,8 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                         alt={item.name}
                         className={`relative object-contain ${
                           isCenter
-                            ? 'w-40 h-40 sm:w-64 sm:h-64 md:w-72 md:h-72'
-                            : 'w-28 h-28 sm:w-44 sm:h-44 md:w-52 md:h-52'
+                            ? 'w-40 h-40 sm:w-64 sm:h-64 md:w-72 md:h-72 ml:w-36 ml:h-36'
+                            : 'w-28 h-28 sm:w-44 sm:h-44 md:w-52 md:h-52 ml:w-24 ml:h-24'
                         }`}
                         style={{
                           filter: `drop-shadow(0 16px 28px rgba(4,6,16,0.92)) drop-shadow(0 0 22px ${item.themeColor}88)`,
@@ -540,12 +541,12 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
               </div>
             </div>
           ) : (
-            <div className="relative flex items-end justify-center gap-2.5 sm:gap-4 md:gap-6 my-auto">
+            <div className="relative flex items-end justify-center gap-2.5 sm:gap-4 md:gap-6 ml:gap-3 my-auto">
               {featuredItems.map((item, i) => (
                 <div
                   key={item.id}
-                  className={`w-36 sm:w-36 md:w-52 lg:w-64 transition-transform duration-500 ${
-                    i === 0 ? '-translate-y-1 sm:-translate-y-2' : 'translate-y-1.5 sm:translate-y-3'
+                  className={`w-36 sm:w-36 md:w-52 lg:w-64 ml:w-28 transition-transform duration-500 ${
+                    i === 0 ? '-translate-y-1 sm:-translate-y-2 ml:-translate-y-1' : 'translate-y-1.5 sm:translate-y-3 ml:translate-y-1'
                   }`}
                 >
                   <CollectibleCard
@@ -564,264 +565,290 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
           )}
         </div>
 
-        {/* RIGHT: Sculpted Summon Altar Console */}
-        <div className="relative sm:col-span-6 lg:col-span-5 rpg-panel p-3 sm:p-4 md:p-6 flex flex-col gap-2.5 sm:gap-3.5 border-amber-400/40 max-h-full overflow-y-auto">
+        {/* RIGHT: Sculpted Summon Altar Console (Two-Zone Flex: Scrollable Info + Pinned Sticky Summon CTA!) */}
+        <div className="relative sm:col-span-6 lg:col-span-5 rpg-panel p-3 sm:p-4 md:p-6 ml:p-2.5 flex flex-col gap-2.5 sm:gap-3.5 ml:gap-1.5 border-amber-400/40 max-h-full overflow-hidden">
           <CornerFiligree color={banner.accentColor} size={10} opacity={0.6} />
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                className="text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em]"
-                style={{ color: banner.accentColor }}
-              >
-                {isUrEvent
-                  ? '❖ LIMITED CELESTIAL SOVEREIGN EVENT ❖'
-                  : isPetBanner
-                    ? '🐾 STARLIGHT COMPANION SANCTUARY'
-                    : isStandardHeroBanner
-                      ? '★ PERMANENT STARLIGHT HERO SUMMON'
-                      : banner.type === 'HERO'
-                        ? '★ LIMITED SSR EVENT BANNER'
-                        : 'ANCIENT RELIC ALTAR'}
+
+          {/* Upper Scrollable Banner Info Zone */}
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2.5 sm:space-y-3.5 ml:space-y-1.5 pr-0.5">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex flex-wrap items-center gap-2 ml:gap-1.5">
+                  <div
+                    className="text-[9px] sm:text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.24em] ml:tracking-[0.16em]"
+                    style={{ color: banner.accentColor }}
+                  >
+                    {isUrEvent
+                      ? '❖ LIMITED CELESTIAL SOVEREIGN EVENT ❖'
+                      : isPetBanner
+                        ? '🐾 STARLIGHT COMPANION SANCTUARY'
+                        : isStandardHeroBanner
+                          ? '★ PERMANENT STARLIGHT HERO SUMMON'
+                          : banner.type === 'HERO'
+                            ? '★ LIMITED SSR EVENT BANNER'
+                            : 'ANCIENT RELIC ALTAR'}
+                  </div>
+                  {isUrEvent && (
+                    <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-gradient-to-r from-amber-300/25 via-fuchsia-500/30 to-cyan-400/25 border border-white/75 text-[9px] ml:text-[7px] font-display font-black uppercase tracking-widest text-white shadow-[0_0_14px_rgba(232,121,249,0.7)] animate-pulse">
+                      UR DEBUT
+                    </span>
+                  )}
+                  {isStandardHeroBanner && (
+                    <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-amber-400/20 border border-amber-300/70 text-[9px] ml:text-[7px] font-display font-black uppercase tracking-widest text-amber-200">
+                      STANDARD POOL
+                    </span>
+                  )}
+                  {isPetBanner && (
+                    <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-cyan-400/20 border border-cyan-300/75 text-[9px] ml:text-[7px] font-display font-black uppercase tracking-widest text-cyan-200">
+                      NEW PETS
+                    </span>
+                  )}
+                </div>
+
+                {/* Mobile Landscape Compact Rates Toggle Pill */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioManager.playSfx('button');
+                    setShowRatesInfo((v) => !v);
+                  }}
+                  className={`hidden ml:inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-display font-black uppercase tracking-wider shrink-0 transition ${
+                    showRatesInfo
+                      ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100'
+                      : 'bg-slate-950/80 border-white/20 text-slate-300'
+                  }`}
+                >
+                  <Info className="w-2.5 h-2.5" />
+                  <span>Rates</span>
+                </button>
               </div>
-              {isUrEvent && (
-                <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-300/25 via-fuchsia-500/30 to-cyan-400/25 border border-white/75 text-[9px] font-display font-black uppercase tracking-widest text-white shadow-[0_0_14px_rgba(232,121,249,0.7)] animate-pulse">
-                  UR DEBUT
-                </span>
-              )}
-              {isStandardHeroBanner && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-[9px] font-display font-black uppercase tracking-widest text-amber-200">
-                  STANDARD POOL
-                </span>
-              )}
-              {isPetBanner && (
-                <span className="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/75 text-[9px] font-display font-black uppercase tracking-widest text-cyan-200">
-                  NEW PETS
-                </span>
-              )}
-            </div>
-            <h1 className="font-display text-xl sm:text-2xl md:text-4xl font-black text-white text-glow-gold mt-0.5 leading-tight">
-              {banner.name}
-            </h1>
-            <p className="ls-hide text-xs text-slate-300 mt-1">{banner.subtitle}</p>
-          </div>
-
-          {/* Sculpted Crystalline Pity & Rate Readout */}
-          <div className="rpg-ornate-card p-3.5 space-y-2.5 overflow-hidden">
-            <CornerFiligree color={banner.accentColor} size={7} opacity={0.55} />
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-display text-slate-300 uppercase tracking-[0.16em] text-[10px] font-bold">
-                {isUrEvent
-                  ? 'UR Sovereign Pity'
-                  : isPetBanner
-                    ? 'SSR Pet Pity Counter'
-                    : 'SSR Pity Counter'}
-              </span>
-              <span className="font-mono font-bold text-sm text-white">
-                <span className={isUrEvent ? 'text-fuchsia-300' : isPetBanner ? 'text-cyan-300' : 'text-amber-300'}>
-                  {pity}
-                </span>{' '}
-                / {banner.hardPity}{' '}
-                <span className="text-slate-400 text-[11px] font-sans">(Soft @{banner.softPity})</span>
-              </span>
+              <h1 className="font-display text-xl sm:text-2xl md:text-4xl ml:text-lg font-black text-white text-glow-gold mt-0.5 leading-tight">
+                {banner.name}
+              </h1>
+              <p className="ls-hide text-xs text-slate-300 mt-1">{banner.subtitle}</p>
             </div>
 
-            <RpgProgressBar
-              value={pity}
-              max={banner.hardPity}
-              heightClass="h-3.5"
-              milestonePct={(banner.softPity / banner.hardPity) * 100}
-              milestoneLabel={`Soft Pity starts at ${banner.softPity}`}
-            />
-
-            <div className="flex items-center justify-between text-xs">
-              <span
-                className={`font-mono font-bold ${isUrEvent ? 'text-fuchsia-200' : isPetBanner ? 'text-cyan-200' : 'text-amber-300'}`}
-              >
-                {isUrEvent
-                  ? `UR: ${(nextUrRate * 100).toFixed(1)}% • SSR: ${(nextSsrRate * 100).toFixed(1)}%`
-                  : `SSR Rate: ${(nextSsrRate * 100).toFixed(1)}%`}
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-display font-black uppercase tracking-wider border ${
-                  isUrEvent
-                    ? 'bg-fuchsia-500/20 border-fuchsia-300/70 text-fuchsia-100'
+            {/* Sculpted Crystalline Pity & Rate Readout */}
+            <div className="rpg-ornate-card p-3.5 ml:p-2 space-y-2.5 ml:space-y-1 overflow-hidden">
+              <CornerFiligree color={banner.accentColor} size={7} opacity={0.55} />
+              <div className="flex items-center justify-between text-xs ml:text-[10px]">
+                <span className="font-display text-slate-300 uppercase tracking-[0.16em] text-[10px] ml:text-[9px] font-bold">
+                  {isUrEvent
+                    ? 'UR Sovereign Pity'
                     : isPetBanner
-                      ? 'bg-cyan-500/20 border-cyan-300/70 text-cyan-100'
+                      ? 'SSR Pet Pity Counter'
+                      : 'SSR Pity Counter'}
+                </span>
+                <span className="font-mono font-bold text-sm ml:text-xs text-white">
+                  <span className={isUrEvent ? 'text-fuchsia-300' : isPetBanner ? 'text-cyan-300' : 'text-amber-300'}>
+                    {pity}
+                  </span>{' '}
+                  / {banner.hardPity}{' '}
+                  <span className="text-slate-400 text-[11px] ml:text-[9px] font-sans">(Soft @{banner.softPity})</span>
+                </span>
+              </div>
+
+              <RpgProgressBar
+                value={pity}
+                max={banner.hardPity}
+                heightClass="h-3.5 ml:h-2"
+                milestonePct={(banner.softPity / banner.hardPity) * 100}
+                milestoneLabel={`Soft Pity starts at ${banner.softPity}`}
+              />
+
+              <div className="flex items-center justify-between gap-1 text-xs ml:text-[10px]">
+                <span
+                  className={`font-mono font-bold truncate ${isUrEvent ? 'text-fuchsia-200' : isPetBanner ? 'text-cyan-200' : 'text-amber-300'}`}
+                >
+                  {isUrEvent
+                    ? `UR: ${(nextUrRate * 100).toFixed(1)}% • SSR: ${(nextSsrRate * 100).toFixed(1)}%`
+                    : `SSR Rate: ${(nextSsrRate * 100).toFixed(1)}%`}
+                </span>
+                <span
+                  className={`px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[8px] font-display font-black uppercase tracking-wider border shrink-0 ${
+                    isUrEvent
+                      ? 'bg-fuchsia-500/20 border-fuchsia-300/70 text-fuchsia-100'
+                      : isPetBanner
+                        ? 'bg-cyan-500/20 border-cyan-300/70 text-cyan-100'
+                        : isStandardHeroBanner
+                          ? 'bg-amber-500/15 border-amber-400/55 text-amber-200'
+                          : guaranteed
+                            ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                            : 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200'
+                  }`}
+                >
+                  {isUrEvent
+                    ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? PET_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
+                    : isPetBanner
+                      ? '🐾 100% Featured Pet on SSR'
                       : isStandardHeroBanner
-                        ? 'bg-amber-500/15 border-amber-400/55 text-amber-200'
+                        ? `★ Equal Odds (${banner.poolSSR.length} SSR)`
                         : guaranteed
-                          ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
-                          : 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200'
-                }`}
-              >
-                {isUrEvent
-                  ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? PET_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
-                  : isPetBanner
-                    ? '🐾 100% Featured Pet on SSR'
-                    : isStandardHeroBanner
-                      ? `★ Equal Odds (${banner.poolSSR.length} SSR)`
-                      : guaranteed
-                        ? '★ 100% Featured'
-                        : '50/50 Featured Rate-Up'}
-              </span>
+                          ? '★ 100% Featured'
+                          : '50/50 Featured Rate-Up'}
+                </span>
+              </div>
+            </div>
+
+            {/* FEATURED HERO TRIAL STAGE BAR (Test Lv.80 UR/SSR Before Summoning!) */}
+            {banner.type === 'HERO' && !isStandardHeroBanner && onTryHero && featuredItems.length > 0 && (
+              <div className="rounded-xl ml:rounded-lg bg-slate-950/80 border border-cyan-400/35 px-3 py-2 ml:px-2 ml:py-1 flex flex-wrap items-center justify-between gap-2 ml:gap-1.5">
+                <div className="min-w-0">
+                  <div className="text-[9px] ml:text-[8px] font-display font-black uppercase tracking-[0.18em] text-cyan-300 flex items-center gap-1">
+                    <Swords className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Hero Trial (Lv.80 Showcase)
+                  </div>
+                  <div className="ls-hide text-[10px] text-slate-300 mt-0.5">
+                    Test skills &amp; 1080p Ultimate Cut-In for free —{' '}
+                    <span className="text-amber-300 font-bold">
+                      +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS} Crystals
+                    </span>{' '}
+                    First Clear!
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 ml:gap-1">
+                  {featuredItems.map((item) => {
+                    const cleared = clearedTrialsSet.has(item.id);
+                    return (
+                      <button
+                        key={`trial_${item.id}`}
+                        type="button"
+                        onClick={() => {
+                          audioManager.playSfx('button');
+                          onTryHero(item.id, activeEventBanner.id);
+                        }}
+                        className={`px-2.5 py-1.5 ml:px-2 ml:py-1 rounded-lg border text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 ml:gap-1 transition shadow-md ${
+                          item.tier === 'UR'
+                            ? 'bg-gradient-to-r from-fuchsia-600/80 via-purple-600/80 to-amber-500/80 border-white/75 text-white hover:brightness-110'
+                            : 'bg-gradient-to-r from-cyan-600/80 to-emerald-600/80 border-cyan-200/75 text-white hover:brightness-110'
+                        }`}
+                      >
+                        <Swords className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
+                        <span>Try {item.name}</span>
+                        {cleared ? (
+                          <CheckCircle2 className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-emerald-200" />
+                        ) : (
+                          <span className="px-1 py-0.2 rounded bg-slate-950/75 text-amber-300 font-mono text-[9px] ml:text-[8px]">
+                            +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {isStandardHeroBanner && excludedEventNames.length > 0 && (
+              <div className="rounded-xl ml:rounded-lg bg-slate-950/75 border border-amber-400/25 px-3 py-2 ml:px-2 ml:py-1 text-[11px] ml:text-[9px] leading-relaxed ml:leading-snug space-y-0.5">
+                <div className="text-amber-200 font-bold">
+                  Pool: {banner.poolSSR.length} SSR • {banner.poolSR.length} SR • {banner.poolR.length} R{' '}
+                  <span className="text-slate-400 font-normal">
+                    ({banner.poolSSR.length + banner.poolSR.length + banner.poolR.length} Heroes)
+                  </span>
+                </div>
+                <div className="text-slate-400">
+                  Excludes active Event Heroes:{' '}
+                  <span className="text-fuchsia-200 font-semibold">{excludedEventNames.join(', ')}</span>
+                </div>
+              </div>
+            )}
+
+            <div className={`text-[11px] ml:text-[10px] text-slate-400 leading-relaxed ml:leading-snug ${showRatesInfo ? 'block' : 'ml:hidden'}`}>
+              {isUrEvent ? (
+                <>
+                  Base: <strong className="text-fuchsia-200">UR 0.6%</strong> •{' '}
+                  <strong className="text-amber-300">
+                    {banner.featuredIds.some((id) => HERO_MAP[id]?.tier === 'SSR')
+                      ? `SSR 2.5% (${banner.featuredIds
+                          .filter((id) => HERO_MAP[id]?.tier === 'SSR')
+                          .map((id) => HERO_MAP[id]?.name)
+                          .join('/')} 50% Up)`
+                      : 'SSR 2.5% (All SSR Pool)'}
+                  </strong>{' '}
+                  • <strong className="text-violet-300">SR 17.5%</strong>. SSR pulls keep UR Pity intact!
+                  10× guarantees SR+.
+                </>
+              ) : isPetBanner ? (
+                <>
+                  Base: <strong className="text-amber-300">SSR Aetherion 4%</strong> •{' '}
+                  <strong className="text-orange-300">SR Cinderfang 22%</strong> •{' '}
+                  <strong className="text-cyan-300">R Lumina 74%</strong>. Duplicates auto-refine Pet
+                  Rank (R1→R5)! 10× guarantees SR+.
+                </>
+              ) : (
+                <>
+                  Base: <strong className="text-amber-300">SSR 2.5%</strong> •{' '}
+                  <strong className="text-fuchsia-300">SR 17.5%</strong> •{' '}
+                  <strong className="text-sky-300">R 80%</strong>. Every pull awards +1 Starlight Token.
+                  10× guarantees SR+.
+                </>
+              )}
             </div>
           </div>
 
-          {/* FEATURED HERO TRIAL STAGE BAR (Test Lv.80 UR/SSR Before Summoning!) */}
-          {banner.type === 'HERO' && !isStandardHeroBanner && onTryHero && featuredItems.length > 0 && (
-            <div className="rounded-xl bg-slate-950/80 border border-cyan-400/35 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-[9px] font-display font-black uppercase tracking-[0.18em] text-cyan-300 flex items-center gap-1">
-                  <Swords className="w-3 h-3" /> Hero Trial Stage (Lv.80 +12 Showcase)
-                </div>
-                <div className="text-[10px] text-slate-300 mt-0.5">
-                  Test skills &amp; 1080p Ultimate Cut-In for free —{' '}
-                  <span className="text-amber-300 font-bold">
-                    +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS} Crystals
-                  </span>{' '}
-                  First Clear!
-                </div>
+          {/* Pinned Sticky Summon Action Footer (Always Visible Without Scrolling on Mobile Landscape!) */}
+          <div className="shrink-0 space-y-1.5 ml:pt-1.5 ml:border-t ml:border-white/10">
+            {errorMsg && (
+              <div className="text-xs ml:text-[10px] font-bold text-rose-300 bg-rose-950/70 border border-rose-500/50 px-3 py-2 ml:px-2 ml:py-1 rounded-lg">
+                {errorMsg}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {featuredItems.map((item) => {
-                  const cleared = clearedTrialsSet.has(item.id);
-                  return (
-                    <button
-                      key={`trial_${item.id}`}
-                      type="button"
-                      onClick={() => {
-                        audioManager.playSfx('button');
-                        onTryHero(item.id, activeEventBanner.id);
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition shadow-md ${
-                        item.tier === 'UR'
-                          ? 'bg-gradient-to-r from-fuchsia-600/80 via-purple-600/80 to-amber-500/80 border-white/75 text-white hover:brightness-110'
-                          : 'bg-gradient-to-r from-cyan-600/80 to-emerald-600/80 border-cyan-200/75 text-white hover:brightness-110'
+            )}
+
+            {/* Heroic Angled Summon Triggers (auto-disabled when Starlight Crystals are insufficient) */}
+            {(() => {
+              const canSummon1 = starlightCrystals >= banner.singleCost && phase === 'IDLE';
+              const canSummon10 = starlightCrystals >= banner.tenCost && phase === 'IDLE';
+              return (
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 ml:gap-2 pt-0.5 ml:pt-0">
+                  <button
+                    type="button"
+                    disabled={!canSummon1}
+                    title={
+                      canSummon1
+                        ? `Summon 1× for ${banner.singleCost.toLocaleString()} Crystals`
+                        : `Need ${banner.singleCost.toLocaleString()} Starlight Crystals`
+                    }
+                    onClick={() => handleSummon(1)}
+                    className="rpg-blade py-2.5 sm:py-3.5 ml:py-1.5 px-3 sm:px-4 ml:px-2 text-center flex flex-col items-center justify-center"
+                    style={{ borderLeftColor: canSummon1 ? '#38e8ff' : '#64748b' }}
+                  >
+                    <span className="font-display font-extrabold text-xs sm:text-sm ml:text-[11px] text-white uppercase tracking-wider">
+                      1× Summon
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] ml:text-[9px] font-mono mt-0.5 ml:mt-0 ${
+                        canSummon1 ? 'text-cyan-300' : 'text-rose-300 font-bold'
                       }`}
                     >
-                      <Swords className="w-3 h-3" />
-                      <span>Try {item.name}</span>
-                      {cleared ? (
-                        <CheckCircle2 className="w-3 h-3 text-emerald-200" />
-                      ) : (
-                        <span className="px-1 py-0.2 rounded bg-slate-950/75 text-amber-300 font-mono text-[9px]">
-                          +{HERO_TRIAL_FIRST_CLEAR_CRYSTALS}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {isStandardHeroBanner && excludedEventNames.length > 0 && (
-            <div className="rounded-xl bg-slate-950/75 border border-amber-400/25 px-3 py-2 text-[11px] leading-relaxed space-y-0.5">
-              <div className="text-amber-200 font-bold">
-                Pool: {banner.poolSSR.length} SSR • {banner.poolSR.length} SR • {banner.poolR.length} R{' '}
-                <span className="text-slate-400 font-normal">
-                  ({banner.poolSSR.length + banner.poolSR.length + banner.poolR.length} Heroes)
-                </span>
-              </div>
-              <div className="text-slate-400">
-                Excludes active Event Heroes:{' '}
-                <span className="text-fuchsia-200 font-semibold">{excludedEventNames.join(', ')}</span>
-              </div>
-            </div>
-          )}
-
-          <div className="text-[11px] text-slate-400 leading-relaxed">
-            {isUrEvent ? (
-              <>
-                Base: <strong className="text-fuchsia-200">UR 0.6%</strong> •{' '}
-                <strong className="text-amber-300">
-                  {banner.featuredIds.some((id) => HERO_MAP[id]?.tier === 'SSR')
-                    ? `SSR 2.5% (${banner.featuredIds
-                        .filter((id) => HERO_MAP[id]?.tier === 'SSR')
-                        .map((id) => HERO_MAP[id]?.name)
-                        .join('/')} 50% Up)`
-                    : 'SSR 2.5% (All SSR Pool)'}
-                </strong>{' '}
-                • <strong className="text-violet-300">SR 17.5%</strong>. SSR pulls keep UR Pity intact!
-                10× guarantees SR+.
-              </>
-            ) : isPetBanner ? (
-              <>
-                Base: <strong className="text-amber-300">SSR Aetherion 4%</strong> •{' '}
-                <strong className="text-orange-300">SR Cinderfang 22%</strong> •{' '}
-                <strong className="text-cyan-300">R Lumina 74%</strong>. Duplicates auto-refine Pet
-                Rank (R1→R5)! 10× guarantees SR+.
-              </>
-            ) : (
-              <>
-                Base: <strong className="text-amber-300">SSR 2.5%</strong> •{' '}
-                <strong className="text-fuchsia-300">SR 17.5%</strong> •{' '}
-                <strong className="text-sky-300">R 80%</strong>. Every pull awards +1 Starlight Token.
-                10× guarantees SR+.
-              </>
-            )}
+                      {banner.singleCost.toLocaleString()} Crystals
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canSummon10}
+                    title={
+                      canSummon10
+                        ? `Summon 10× for ${banner.tenCost.toLocaleString()} Crystals`
+                        : `Need ${banner.tenCost.toLocaleString()} Starlight Crystals`
+                    }
+                    onClick={() => handleSummon(10)}
+                    className="rpg-battle-cta py-2.5 sm:py-3.5 ml:py-1.5 px-3 sm:px-4 ml:px-2 text-slate-950 flex flex-col items-center justify-center"
+                  >
+                    <span className="font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-wider flex items-center gap-1.5 ml:gap-1">
+                      <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" /> 10× Summon
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] ml:text-[9px] font-mono font-bold mt-0.5 ml:mt-0 ${
+                        canSummon10 ? 'text-amber-950' : 'text-rose-950'
+                      }`}
+                    >
+                      {banner.tenCost.toLocaleString()} Crystals
+                    </span>
+                  </button>
+                </div>
+              );
+            })()}
           </div>
-
-          {errorMsg && (
-            <div className="text-xs font-bold text-rose-300 bg-rose-950/70 border border-rose-500/50 px-3 py-2">
-              {errorMsg}
-            </div>
-          )}
-
-          {/* Heroic Angled Summon Triggers (auto-disabled when Starlight Crystals are insufficient) */}
-          {(() => {
-            const canSummon1 = starlightCrystals >= banner.singleCost && phase === 'IDLE';
-            const canSummon10 = starlightCrystals >= banner.tenCost && phase === 'IDLE';
-            return (
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5">
-                <button
-                  type="button"
-                  disabled={!canSummon1}
-                  title={
-                    canSummon1
-                      ? `Summon 1× for ${banner.singleCost.toLocaleString()} Crystals`
-                      : `Need ${banner.singleCost.toLocaleString()} Starlight Crystals`
-                  }
-                  onClick={() => handleSummon(1)}
-                  className="rpg-blade py-2.5 sm:py-3.5 px-3 sm:px-4 text-center flex flex-col items-center justify-center"
-                  style={{ borderLeftColor: canSummon1 ? '#38e8ff' : '#64748b' }}
-                >
-                  <span className="font-display font-extrabold text-xs sm:text-sm text-white uppercase tracking-wider">
-                    1× Summon
-                  </span>
-                  <span
-                    className={`text-[10px] sm:text-[11px] font-mono mt-0.5 ${
-                      canSummon1 ? 'text-cyan-300' : 'text-rose-300 font-bold'
-                    }`}
-                  >
-                    {banner.singleCost.toLocaleString()} Crystals
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!canSummon10}
-                  title={
-                    canSummon10
-                      ? `Summon 10× for ${banner.tenCost.toLocaleString()} Crystals`
-                      : `Need ${banner.tenCost.toLocaleString()} Starlight Crystals`
-                  }
-                  onClick={() => handleSummon(10)}
-                  className="rpg-battle-cta py-2.5 sm:py-3.5 px-3 sm:px-4 text-slate-950 flex flex-col items-center justify-center"
-                >
-                  <span className="font-display font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5">
-                    <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5" /> 10× Summon
-                  </span>
-                  <span
-                    className={`text-[10px] sm:text-[11px] font-mono font-bold mt-0.5 ${
-                      canSummon10 ? 'text-amber-950' : 'text-rose-950'
-                    }`}
-                  >
-                    {banner.tenCost.toLocaleString()} Crystals
-                  </span>
-                </button>
-              </div>
-            );
-          })()}
         </div>
       </main>
 

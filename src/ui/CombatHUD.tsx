@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   Crosshair,
   Crown,
   Flag,
@@ -21,6 +23,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  X,
   Zap,
 } from 'lucide-react';
 import { parseDungeonStageId, resolveAnyStageDef } from '../data/dungeons';
@@ -89,6 +92,10 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
   const engineRef = useRef<CombatEngine | null>(null);
   const [runSeed, setRunSeed] = useState(0);
   const [showCombatSettings, setShowCombatSettings] = useState(false);
+  const [inspectedHeroId, setInspectedHeroId] = useState<string | null>(null);
+  const [dpsCollapsed, setDpsCollapsed] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerHeight <= 520,
+  );
   const {
     muted,
     toggleMuted,
@@ -226,12 +233,23 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
   const shortStageCode = stageName.split(' ')[0];
 
   const handleTriggerSkill = (heroId: string, slot: 1 | 2 | 'ULT') => {
+    setInspectedHeroId(null);
     engineRef.current?.requestSkillAim(heroId, slot);
+  };
+
+  const handleCancelAim = () => {
+    audioManager.playSfx('button');
+    engineRef.current?.cancelSkillAim();
   };
 
   const handleSquadEvade = () => {
     engineRef.current?.triggerSquadEvade();
   };
+
+  const inspectedHero = inspectedHeroId
+    ? heroes.find((h) => h.heroId === inspectedHeroId) ?? null
+    : null;
+  const inspectedHeroDef = inspectedHero ? HERO_MAP[inspectedHero.heroId] ?? null : null;
 
   const evadeReady = evadeCd <= 0 && !combatResult;
   const evadeCdPct = evadeMaxCd > 0 ? Math.min(100, (evadeCd / evadeMaxCd) * 100) : 0;
@@ -242,13 +260,13 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
       <div ref={hostRef} className="absolute inset-0 w-full h-full cursor-crosshair touch-canvas" />
 
       {/* Layer 2: Authentic Grand Chase Mobile Floating Action HUD */}
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between safe-area-pad sm:p-2.5 ls-compact-pad">
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between safe-area-pad sm:p-2.5 ml:py-1 ml:px-0 ls-compact-pad">
         {/* TOP HUD STRIP */}
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-1.5">
+        <div className="flex flex-col gap-1 ml:gap-0.5 ml:safe-x">
+          <div className="flex items-center justify-between gap-1.5 ml:gap-1">
             {/* Minimal Floating Stage Plaque */}
             <div
-              className="pointer-events-auto rpg-panel-subtle px-2.5 py-1 flex items-center gap-1.5 sm:gap-2.5 border-l-4 min-w-0"
+              className="pointer-events-auto rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 flex items-center gap-1.5 sm:gap-2.5 ml:gap-1.5 border-l-4 min-w-0"
               style={{
                 borderLeftColor: isWorldBossStage
                   ? '#fb7185'
@@ -278,7 +296,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               )}
               {isTrialStage && (
                 <span className="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-display font-black uppercase tracking-wider border border-fuchsia-300/80 bg-fuchsia-950/90 text-fuchsia-200 shrink-0">
-                  HERO TRIAL • LV.80
+                  TRIAL LV.80
                 </span>
               )}
               {autoRepeatQueue && autoRepeatQueue.stageId === stageId && (
@@ -309,17 +327,17 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                   {worldDiffCfg.shortLabel} {worldDiffCfg.label}
                 </span>
               )}
-              <div className="text-[10px] sm:text-[11px] font-display font-extrabold tracking-wider text-amber-300 uppercase truncate">
-                <span className="sm:hidden">{shortStageCode}</span>
-                <span className="hidden sm:inline">{stageName}</span>
+              <div className="text-[10px] sm:text-[11px] ml:text-[10px] font-display font-extrabold tracking-wider text-amber-300 uppercase truncate">
+                <span className="sm:hidden ml:inline">{shortStageCode}</span>
+                <span className="hidden sm:inline ml:hidden">{stageName}</span>
               </div>
               <span className="text-slate-600">|</span>
               {!isWorldBossStage && !isSandboxStage && (
-                <span className="text-[10px] sm:text-[11px] font-bold text-white shrink-0">
+                <span className="text-[10px] sm:text-[11px] ml:text-[10px] font-bold text-white shrink-0">
                   W{waveIndex}/{totalWaves}
                 </span>
               )}
-              <span className="font-mono text-[10px] sm:text-[11px] text-cyan-300 shrink-0">
+              <span className="font-mono text-[10px] sm:text-[11px] ml:text-[10px] text-cyan-300 shrink-0">
                 {isWorldBossStage && raidTimeLimitSec > 0
                   ? formatClock(Math.max(0, Math.ceil(raidTimeRemaining)))
                   : isSandboxStage && sandboxDurationSec > 0
@@ -391,14 +409,14 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             </div>
 
             {/* Rounded Tactile Auto, Speed 1x/2x & Pause Controls */}
-            <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 ml:gap-1 shrink-0">
               <button
                 onClick={() => {
                   audioManager.playSfx('button');
                   toggleSpeed();
                 }}
                 title="Toggle Battle Speed (1x / 2x)"
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-wider border transition whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 ml:px-2 py-1 ml:py-0.5 rounded-full text-[9px] sm:text-[10px] ml:text-[9px] font-mono font-black uppercase tracking-wider border transition whitespace-nowrap ${
                   speedMultiplier === 2
                     ? 'bg-amber-400/25 border-amber-300 text-amber-200 shadow-[0_0_12px_rgba(245,200,76,0.5)]'
                     : 'bg-slate-950/90 border-slate-700 text-slate-300 hover:text-white'
@@ -408,25 +426,25 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               </button>
               <button
                 onClick={toggleAutoMove}
-                className={`px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
+                className={`px-2.5 ml:px-2 py-1 ml:py-0.5 rounded-full text-[9px] sm:text-[10px] ml:text-[9px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
                   autoMove
                     ? 'bg-slate-950/95 border-cyan-300 text-cyan-200 shadow-[0_0_12px_rgba(56,232,255,0.45)]'
                     : 'bg-slate-950/90 border-slate-700 text-slate-300 hover:text-white'
                 }`}
               >
-                <span className="sm:hidden">MOVE {autoMove ? 'ON' : 'OFF'}</span>
-                <span className="hidden sm:inline">AUTO MOVE {autoMove ? 'ON' : 'OFF'}</span>
+                <span className="sm:hidden ml:inline">MOVE {autoMove ? 'ON' : 'OFF'}</span>
+                <span className="hidden sm:inline ml:hidden">AUTO MOVE {autoMove ? 'ON' : 'OFF'}</span>
               </button>
               <button
                 onClick={toggleAutoSkill}
-                className={`px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
+                className={`px-2.5 ml:px-2 py-1 ml:py-0.5 rounded-full text-[9px] sm:text-[10px] ml:text-[9px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
                   autoSkill
                     ? 'bg-slate-950/95 border-amber-300 text-amber-200 shadow-[0_0_12px_rgba(245,200,76,0.45)]'
                     : 'bg-slate-950/90 border-slate-700 text-slate-300 hover:text-white'
                 }`}
               >
-                <span className="sm:hidden">SKILL {autoSkill ? 'ON' : 'OFF'}</span>
-                <span className="hidden sm:inline">AUTO SKILL {autoSkill ? 'ON' : 'OFF'}</span>
+                <span className="sm:hidden ml:inline">SKILL {autoSkill ? 'ON' : 'OFF'}</span>
+                <span className="hidden sm:inline ml:hidden">AUTO SKILL {autoSkill ? 'ON' : 'OFF'}</span>
               </button>
               <button
                 onClick={() => {
@@ -440,7 +458,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                       ? 'Ultimate Cut-In: 1×/BATTLE (full video on each hero’s first Ult, fast callout on repeat — click for OFF)'
                       : 'Ultimate Cut-In: OFF (fast left-side callout banner — click for FULL)'
                 }
-                className={`px-2 sm:px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 ml:px-2 py-1 ml:py-0.5 rounded-full text-[9px] sm:text-[10px] ml:text-[9px] font-black uppercase tracking-wider border transition whitespace-nowrap ${
                   activeCutInMode === 'FULL'
                     ? 'bg-slate-950/95 border-fuchsia-300 text-fuchsia-200 shadow-[0_0_12px_rgba(232,121,249,0.45)]'
                     : activeCutInMode === 'ONCE'
@@ -448,75 +466,75 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                       : 'bg-slate-950/90 border-slate-700 text-slate-400 hover:text-white'
                 }`}
               >
-                <span className="sm:hidden">
+                <span className="sm:hidden ml:inline">
                   CUT {activeCutInMode === 'ONCE' ? '1×' : activeCutInMode}
                 </span>
-                <span className="hidden sm:inline">
+                <span className="hidden sm:inline ml:hidden">
                   CUT-IN {activeCutInMode === 'ONCE' ? '1×' : activeCutInMode}
                 </span>
               </button>
               <button
                 onClick={() => toggleMuted()}
-                className="rounded-full bg-slate-950/90 border border-slate-700 p-1.5 text-slate-200 hover:text-white"
+                className="rounded-full bg-slate-950/90 border border-slate-700 p-1.5 ml:p-1 text-slate-200 hover:text-white"
                 title="Toggle Sound"
               >
-                {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                {muted ? <VolumeX className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> : <Volume2 className="w-3.5 h-3.5 ml:w-3 ml:h-3" />}
               </button>
               <button
                 onClick={togglePause}
-                className="rounded-full bg-slate-950/90 border border-slate-700 p-1.5 text-slate-200 hover:text-white"
+                className="rounded-full bg-slate-950/90 border border-slate-700 p-1.5 ml:p-1 text-slate-200 hover:text-white"
                 title="Pause"
               >
-                {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                {paused ? <Play className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> : <Pause className="w-3.5 h-3.5 ml:w-3 ml:h-3" />}
               </button>
               <button
                 onClick={onExit}
-                className="rounded-full bg-slate-950/90 border border-rose-500/50 p-1.5 text-rose-300 hover:text-rose-100"
+                className="rounded-full bg-slate-950/90 border border-rose-500/50 p-1.5 ml:p-1 text-rose-300 hover:text-rose-100"
                 title="Retreat"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
               </button>
             </div>
           </div>
 
           {/* Ornate Gilded RPG Boss Gauge */}
           {boss && (
-            <div className="w-full max-w-lg mx-auto rpg-panel px-3 py-1.5 border-fuchsia-400/55 shadow-[0_0_28px_rgba(217,70,239,0.28)]">
-              <div className="flex items-center justify-between gap-2 text-xs mb-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="px-1.5 py-0.5 rounded bg-fuchsia-600 text-[9px] font-black uppercase text-white shrink-0">
+            <div className="w-full max-w-lg ml:max-w-md mx-auto rpg-panel px-3 py-1.5 ml:px-2.5 ml:py-1 border-fuchsia-400/55 shadow-[0_0_28px_rgba(217,70,239,0.28)]">
+              <div className="flex items-center justify-between gap-2 text-xs ml:text-[10px] mb-1 ml:mb-0.5">
+                <div className="flex items-center gap-1.5 ml:gap-1 min-w-0">
+                  <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-fuchsia-600 text-[9px] ml:text-[8px] font-black uppercase text-white shrink-0">
                     PH.{boss.phase}
                   </span>
                   {boss.enraged && (
-                    <span className="px-1.5 py-0.5 rounded bg-rose-600 border border-amber-300/80 text-[9px] font-black uppercase text-white animate-pulse shrink-0 shadow-[0_0_12px_rgba(244,63,94,0.85)]">
+                    <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-rose-600 border border-amber-300/80 text-[9px] ml:text-[8px] font-black uppercase text-white animate-pulse shrink-0 shadow-[0_0_12px_rgba(244,63,94,0.85)]">
                       ENRAGED
                     </span>
                   )}
-                  <span className="font-display font-extrabold text-xs sm:text-sm text-white tracking-wider truncate">
+                  <span className="font-display font-extrabold text-xs sm:text-sm ml:text-[11px] text-white tracking-wider truncate">
                     {boss.name}
                   </span>
                   {boss.burnStacks > 0 && (
-                    <span className="flex items-center gap-0.5 text-[10px] text-orange-400 font-black shrink-0">
-                      <Flame className="w-3 h-3" />×{boss.burnStacks}
+                    <span className="flex items-center gap-0.5 text-[10px] ml:text-[9px] text-orange-400 font-black shrink-0">
+                      <Flame className="w-3 h-3 ml:w-2.5 ml:h-2.5" />×{boss.burnStacks}
                     </span>
                   )}
                   {boss.defShredActive && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/60 text-amber-200 text-[9px] font-black uppercase shrink-0">
+                    <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-amber-500/25 border border-amber-400/60 text-amber-200 text-[9px] ml:text-[8px] font-black uppercase shrink-0">
                       DEF↓
                     </span>
                   )}
                   {boss.isBroken && (
-                    <span className="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 text-[9px] font-black uppercase animate-pulse shrink-0">
+                    <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-cyan-300 text-slate-950 text-[9px] ml:text-[8px] font-black uppercase animate-pulse shrink-0">
                       BROKEN +50% ({boss.brokenTimer}s)
                     </span>
                   )}
                 </div>
-                <span className="font-mono text-[10px] sm:text-[11px] text-fuchsia-200 font-bold shrink-0">
+                <span className="font-mono text-[10px] sm:text-[11px] ml:text-[9px] text-fuchsia-200 font-bold shrink-0">
                   {boss.hp.toLocaleString()} / {boss.maxHp.toLocaleString()}
                 </span>
               </div>
 
-              <div className="relative h-2.5 w-full rounded-full bg-slate-950 overflow-hidden border border-amber-400/45">
+              <div className="relative h-2.5 ml:h-2 w-full rounded-full bg-slate-950 overflow-hidden border border-amber-400/45">
                 <div
                   className="h-full transition-all duration-100 bg-gradient-to-r from-rose-600 via-fuchsia-500 to-amber-400"
                   style={{ width: `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%` }}
@@ -530,15 +548,15 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
 
               {/* Boss Stagger / Break Gauge Bar */}
               {boss.maxBreakGauge > 0 && (
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 ml:mt-0.5 flex items-center gap-2 ml:gap-1.5">
                   <span
-                    className={`text-[9px] font-display font-black uppercase tracking-wider shrink-0 ${
+                    className={`text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider shrink-0 ${
                       boss.isBroken ? 'text-cyan-300 animate-pulse' : 'text-amber-300'
                     }`}
                   >
                     {boss.isBroken ? 'BROKEN' : 'BREAK'}
                   </span>
-                  <div className="flex-1 h-1.5 rounded-full bg-slate-950 overflow-hidden border border-amber-400/50">
+                  <div className="flex-1 h-1.5 ml:h-1 rounded-full bg-slate-950 overflow-hidden border border-amber-400/50">
                     <div
                       className={`h-full transition-all duration-100 ${
                         boss.isBroken
@@ -555,7 +573,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                     />
                   </div>
                   <span
-                    className={`text-[9px] font-mono font-black shrink-0 ${
+                    className={`text-[9px] ml:text-[8px] font-mono font-black shrink-0 ${
                       boss.isBroken ? 'text-cyan-200' : 'text-amber-200'
                     }`}
                   >
@@ -567,29 +585,29 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               )}
 
               {boss.hitShield > 0 && (
-                <div className="mt-1 flex items-center gap-2">
-                  <Shield className="w-3 h-3 text-cyan-300 shrink-0" />
-                  <div className="flex-1 h-1.5 rounded-full bg-slate-950 overflow-hidden border border-cyan-400/50">
+                <div className="mt-1 ml:mt-0.5 flex items-center gap-2 ml:gap-1.5">
+                  <Shield className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-cyan-300 shrink-0" />
+                  <div className="flex-1 h-1.5 ml:h-1 rounded-full bg-slate-950 overflow-hidden border border-cyan-400/50">
                     <div
                       className="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-400 transition-all duration-75"
                       style={{ width: `${(boss.hitShield / boss.maxHitShield) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono font-black text-cyan-300">
+                  <span className="text-[10px] ml:text-[8px] font-mono font-black text-cyan-300">
                     {boss.hitShield} HITS
                   </span>
                 </div>
               )}
 
               {boss.isCasting && (
-                <div className="mt-1">
-                  <div className="flex items-center justify-between text-[10px] font-black mb-0.5">
+                <div className="mt-1 ml:mt-0.5">
+                  <div className="flex items-center justify-between text-[10px] ml:text-[9px] font-black mb-0.5">
                     <span
                       className={`flex items-center gap-1 uppercase tracking-wider truncate ${
                         boss.castCancelable ? 'text-amber-300 animate-pulse' : 'text-rose-400'
                       }`}
                     >
-                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                      <AlertTriangle className="w-3 h-3 ml:w-2.5 ml:h-2.5 shrink-0" />
                       {boss.castName}
                       {boss.castCancelable && ' — STUN TO CANCEL!'}
                     </span>
@@ -597,7 +615,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                       {Math.round(boss.castProgress * 100)}%
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-950 overflow-hidden border border-amber-400/75">
+                  <div className="h-2 ml:h-1.5 w-full rounded-full bg-slate-950 overflow-hidden border border-amber-400/75">
                     <div
                       className={`h-full transition-all duration-75 ${
                         boss.castCancelable
@@ -613,11 +631,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
           )}
         </div>
 
-        {/* UPPER EVENT TOAST & AIM PROMPT */}
-        <div className="flex flex-col items-center gap-1 mt-1 mb-auto pointer-events-none px-2">
+        {/* UPPER EVENT TOAST & AIM PROMPT (With Touch Cancel Button!) */}
+        <div className="flex flex-col items-center gap-1 mt-1 ml:mt-0.5 mb-auto pointer-events-none px-2">
           {bannerToast && (
             <div
-              className={`px-4 sm:px-6 py-1 rounded-full bg-slate-950/90 border border-amber-400/75 text-amber-300 font-display font-bold text-[11px] sm:text-sm tracking-[0.14em] uppercase text-center shadow-[0_4px_20px_rgba(0,0,0,0.85)] ${
+              className={`px-4 sm:px-6 ml:px-3 py-1 ml:py-0.5 rounded-full bg-slate-950/90 border border-amber-400/75 text-amber-300 font-display font-bold text-[11px] sm:text-sm ml:text-[10px] tracking-[0.14em] uppercase text-center shadow-[0_4px_20px_rgba(0,0,0,0.85)] ${
                 boss ? 'ls-hide' : ''
               }`}
             >
@@ -625,51 +643,148 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             </div>
           )}
           {aiming && (
-            <div className="px-4 py-1 rounded-full bg-cyan-950/95 border border-cyan-400 text-cyan-200 text-[10px] sm:text-[11px] font-extrabold tracking-wider uppercase text-center shadow-[0_0_20px_rgba(56,232,255,0.45)]">
-              SLOW-MO 0.35× • {aiming.skillName} — TAP / DRAG ARENA TO CAST
+            <div className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1 ml:py-0.5 rounded-full bg-cyan-950/95 border border-cyan-300 text-cyan-100 text-[10px] sm:text-[11px] ml:text-[9px] font-extrabold tracking-wider uppercase shadow-[0_0_22px_rgba(56,232,255,0.5)]">
+              <span className="truncate">
+                SLOW-MO 0.35× • {aiming.skillName} — DRAG ARENA OR TAP ORB
+              </span>
+              <button
+                type="button"
+                onClick={handleCancelAim}
+                className="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-rose-600/85 hover:bg-rose-500 border border-rose-200/70 text-white text-[9px] font-display font-black uppercase tracking-wider transition"
+              >
+                <X className="w-2.5 h-2.5" />
+                <span>Cancel</span>
+              </button>
             </div>
           )}
         </div>
 
         {/* GRAND CHASE MOBILE–STYLE FLOATING BOTTOM COMBAT DECK */}
-        <div className="relative flex flex-col items-center gap-1.5 pb-0.5">
+        <div className="relative flex flex-col items-center gap-1.5 ml:gap-1 pb-0.5 ml:pb-0 ml:safe-x">
           {/* Soft atmospheric floor fade (no rigid box!) */}
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 h-28 sm:h-24 bg-gradient-to-t from-[#040714]/85 via-[#040714]/35 to-transparent -z-10" />
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 h-28 sm:h-24 ml:h-20 bg-gradient-to-t from-[#040714]/85 via-[#040714]/35 to-transparent -z-10" />
+
+          {/* TAP-TO-INSPECT HERO TACTICAL POPOVER (Touch-Friendly Buff & Skill Inspector!) */}
+          {inspectedHero && inspectedHeroDef && !combatResult && (
+            <div className="pointer-events-auto w-full max-w-md rpg-panel px-3 py-2 ml:px-2.5 ml:py-1.5 border-amber-300/65 shadow-[0_12px_36px_rgba(0,0,0,0.88)] z-30">
+              <div className="flex items-center justify-between gap-2 pb-1 border-b border-white/10">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    className="w-7 h-7 rounded-full overflow-hidden border shrink-0"
+                    style={{ borderColor: inspectedHero.themeColor }}
+                  >
+                    <PortraitImg
+                      heroId={inspectedHero.heroId}
+                      src={inspectedHero.cardAsset ?? inspectedHeroDef.assets.card}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-display font-black text-xs text-white truncate">
+                        {inspectedHero.name}
+                      </span>
+                      <span className="text-[9px] font-mono font-bold text-emerald-300">
+                        {inspectedHero.hp.toLocaleString()}/{inspectedHero.maxHp.toLocaleString()} HP
+                      </span>
+                      {inspectedHero.shield > 0 && (
+                        <span className="text-[9px] font-mono font-bold text-sky-300">
+                          +{inspectedHero.shield.toLocaleString()} SHD
+                        </span>
+                      )}
+                    </div>
+                    {inspectedHero.stacksLabel && (
+                      <div className="text-[9px] font-mono text-cyan-200">
+                        {inspectedHero.stacksLabel}: ×{inspectedHero.stacksCount ?? 0}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedHeroId(null)}
+                  className="p-1 rounded-full bg-slate-900/90 border border-white/15 text-slate-300 hover:text-white shrink-0"
+                  title="Close Inspector"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+
+              {/* Active Statuses / Buffs */}
+              {inspectedHero.activeStatuses && inspectedHero.activeStatuses.length > 0 && (
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {inspectedHero.activeStatuses.map((st) => (
+                    <span
+                      key={st.id}
+                      className="px-1.5 py-0.5 rounded-full text-[8px] font-display font-black uppercase border bg-slate-950/90"
+                      style={{ borderColor: `${st.color}88`, color: st.color }}
+                    >
+                      {st.label}
+                      {st.stacks && st.stacks > 1 ? ` ×${st.stacks}` : ''}
+                      {st.remainingSec !== undefined ? ` ${st.remainingSec.toFixed(1)}s` : ''}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Compact Skill Kit Summary (S1, S2, ULT) */}
+              <div className="grid grid-cols-3 gap-1.5 pt-1.5 text-[9px] leading-tight">
+                {[
+                  { tag: `S1 • ${inspectedHeroDef.skills[0].spCost} SP`, sk: inspectedHeroDef.skills[0], color: '#38e8ff' },
+                  { tag: `S2 • ${inspectedHeroDef.skills[1].spCost} SP`, sk: inspectedHeroDef.skills[1], color: '#c084fc' },
+                  { tag: `ULT • ${inspectedHero.ultGaugeCost}G`, sk: inspectedHeroDef.ultimate, color: '#fde047' },
+                ].map(({ tag, sk, color }) => (
+                  <div
+                    key={tag}
+                    className="rounded-lg bg-slate-950/85 border border-white/10 p-1.5"
+                  >
+                    <div className="font-mono font-black text-[8px]" style={{ color }}>
+                      {tag}
+                    </div>
+                    <div className="font-display font-bold text-white truncate">{sk.name}</div>
+                    <div className="text-[8px] text-slate-300 line-clamp-2 mt-0.5">
+                      {sk.description}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* STARLIGHT LINK WINDOW COUNTDOWN STRIP (Cast another Hero's ULT for +35% Link Burst!) */}
           {linkWindow && !combatResult && (
-            <div className="pointer-events-none px-3.5 py-1 rounded-full bg-gradient-to-r from-slate-950/95 via-indigo-950/95 to-slate-950/95 border border-amber-300/85 shadow-[0_0_24px_rgba(253,224,71,0.5)] flex items-center gap-2.5 max-w-xl">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin shrink-0" style={{ animationDuration: '3s' }} />
-              <span className="font-display text-[10px] sm:text-xs font-black uppercase tracking-[0.16em] text-amber-200 whitespace-nowrap">
+            <div className="pointer-events-none px-3.5 py-1 ml:py-0.5 rounded-full bg-gradient-to-r from-slate-950/95 via-indigo-950/95 to-slate-950/95 border border-amber-300/85 shadow-[0_0_24px_rgba(253,224,71,0.5)] flex items-center gap-2.5 ml:gap-1.5 max-w-xl">
+              <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300 animate-spin shrink-0" style={{ animationDuration: '3s' }} />
+              <span className="font-display text-[10px] sm:text-xs ml:text-[9px] font-black uppercase tracking-[0.16em] text-amber-200 whitespace-nowrap">
                 LINK WINDOW ({linkWindow.remaining.toFixed(1)}s)
               </span>
-              <div className="w-16 sm:w-24 h-1.5 rounded-full bg-slate-900 overflow-hidden border border-amber-300/40 shrink-0">
+              <div className="w-16 sm:w-24 ml:w-16 h-1.5 rounded-full bg-slate-900 overflow-hidden border border-amber-300/40 shrink-0">
                 <div
                   className="h-full bg-gradient-to-r from-cyan-300 via-amber-300 to-fuchsia-400 transition-all duration-75"
                   style={{ width: `${Math.min(100, (linkWindow.remaining / linkWindow.maxDuration) * 100)}%` }}
                 />
               </div>
-              <span className="hidden sm:inline text-[10px] font-bold text-cyan-200 truncate">
+              <span className="hidden sm:inline ml:hidden text-[10px] font-bold text-cyan-200 truncate">
                 Chain another Hero&apos;s ULT for +35% Link Burst!
               </span>
             </div>
           )}
 
           {/* Floating Arched SP Crystal Capsule & Party Chaser Energy Bar */}
-          <div className="pointer-events-auto w-full max-w-3xl flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/35 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.75)]">
+          <div className="pointer-events-auto w-full max-w-3xl flex items-center gap-2 sm:gap-3 ml:gap-2 px-2.5 sm:px-3.5 ml:px-2.5 py-1 ml:py-0.5 rounded-full bg-slate-950/85 border border-cyan-400/35 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.75)]">
             {/* SP Orb Counter + 10 Faceted Cyan Crystals */}
-            <div className="flex items-center gap-1.5 flex-1 min-w-0">
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/60 shrink-0">
-                <Zap className="w-3 h-3 text-cyan-300 fill-cyan-300" />
-                <span className="font-mono text-[10px] sm:text-[11px] font-black text-white leading-none">
+            <div className="flex items-center gap-1.5 ml:gap-1 flex-1 min-w-0">
+              <div className="flex items-center gap-1 px-2 ml:px-1.5 py-0.5 ml:py-0 rounded-full bg-cyan-500/20 border border-cyan-300/60 shrink-0">
+                <Zap className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-cyan-300 fill-cyan-300" />
+                <span className="font-mono text-[10px] sm:text-[11px] ml:text-[9px] font-black text-white leading-none">
                   {sp.toFixed(1)}
                 </span>
               </div>
-              <div className="grid grid-cols-10 gap-1 flex-1">
+              <div className="grid grid-cols-10 gap-1 ml:gap-0.5 flex-1">
                 {spSegments.map((fill, i) => (
                   <div
                     key={i}
-                    className="h-2 sm:h-2.5 rounded-full bg-slate-900/90 border border-cyan-400/35 overflow-hidden shadow-inner"
+                    className="h-2 sm:h-2.5 ml:h-1.5 rounded-full bg-slate-900/90 border border-cyan-400/35 overflow-hidden shadow-inner"
                   >
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-300 to-white transition-all duration-75"
@@ -683,12 +798,12 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               </div>
             </div>
 
-            <div className="w-px h-4 bg-slate-700/80 shrink-0" />
+            <div className="w-px h-4 ml:h-3 bg-slate-700/80 shrink-0" />
 
             {/* Party Chaser Ultimate Energy Bar (2-Charge 90-cap for Link Burst Chaining!) */}
-            <div className="flex items-center gap-1.5 w-32 sm:w-48 shrink-0">
-              <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5" />
-              <div className="relative flex-1 h-2 sm:h-2.5 rounded-full bg-slate-900/95 border border-amber-400/50 overflow-hidden">
+            <div className="flex items-center gap-1.5 ml:gap-1 w-32 sm:w-48 ml:w-32 shrink-0">
+              <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
+              <div className="relative flex-1 h-2 sm:h-2.5 ml:h-1.5 rounded-full bg-slate-900/95 border border-amber-400/50 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-fuchsia-400 transition-all duration-100"
                   style={{
@@ -701,7 +816,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                 <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[1.5px] bg-slate-950/85" />
               </div>
               <span
-                className={`font-mono text-[10px] sm:text-[11px] font-black shrink-0 ${
+                className={`font-mono text-[10px] sm:text-[11px] ml:text-[9px] font-black shrink-0 ${
                   ultGauge >= 90
                     ? 'text-fuchsia-300'
                     : ultGauge >= 45
@@ -714,8 +829,8 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             </div>
           </div>
 
-          {/* 4 FLOATING GRAND CHASE HERO CLUSTERS (Zero-Overlap Math for 390x844, 844x390 & 1280x800!) */}
-          <div className="pointer-events-auto grid grid-cols-2 sm:grid-cols-4 gap-1.5 lg:gap-3 w-full max-w-5xl px-0.5">
+          {/* 4 FLOATING GRAND CHASE HERO CLUSTERS (Zero-Overlap Math for 390x844, 740x360, 844x390 & 1280x800!) */}
+          <div className="pointer-events-auto grid grid-cols-2 sm:grid-cols-4 gap-1.5 lg:gap-3 ml:gap-1 w-full max-w-5xl px-0.5 ml:px-0">
             {heroes.map((h, idx) => {
               const def = HERO_MAP[h.heroId];
               if (!def) return null;
@@ -737,22 +852,33 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               const key1 = idx * 2 + 1;
               const key2 = idx * 2 + 2;
               const roleMeta = ROLE_META[def.role];
+              const isInspected = inspectedHeroId === h.heroId;
 
               return (
                 <div
                   key={h.heroId}
-                  className={`relative min-w-0 flex items-center justify-between gap-1 lg:gap-2 px-1.5 lg:px-2.5 py-1 rounded-full bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-950/85 backdrop-blur-md border transition ${
+                  className={`relative min-w-0 flex items-center justify-between gap-1 lg:gap-2 ml:gap-0.5 px-1.5 lg:px-2.5 ml:px-1 py-1 ml:py-0.5 rounded-full bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-950/85 backdrop-blur-md border transition ${
                     !h.alive
                       ? 'opacity-40 grayscale border-slate-800'
-                      : ultReady
-                        ? 'border-amber-300/90 shadow-[0_0_22px_rgba(245,200,76,0.48)]'
-                        : 'border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.65)]'
+                      : isInspected
+                        ? 'border-cyan-300 shadow-[0_0_20px_rgba(56,232,255,0.55)]'
+                        : ultReady
+                          ? 'border-amber-300/90 shadow-[0_0_22px_rgba(245,200,76,0.48)]'
+                          : 'border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.65)]'
                   }`}
                 >
-                  {/* Circular Hero Portrait Medallion + Integrated Curved HP/Shield Pill */}
-                  <div className="relative flex flex-col items-center shrink-0">
+                  {/* Tap-to-Inspect Circular Hero Portrait Medallion + Integrated Curved HP/Shield Pill */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioManager.playSfx('button');
+                      setInspectedHeroId((prev) => (prev === h.heroId ? null : h.heroId));
+                    }}
+                    title={`Tap to inspect ${h.name}'s skills & active buffs`}
+                    className="relative flex flex-col items-center shrink-0 cursor-pointer focus:outline-none"
+                  >
                     <div
-                      className={`relative w-10 h-10 lg:w-14 lg:h-14 rounded-full p-[2px] ${
+                      className={`relative w-10 h-10 lg:w-14 lg:h-14 ml:w-9 ml:h-9 rounded-full p-[2px] ${
                         ultReady ? 'animate-pulse' : ''
                       }`}
                       style={{
@@ -776,7 +902,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                       <img
                         src={roleMeta.asset}
                         alt={roleMeta.label}
-                        className="absolute -top-1 -left-1 w-4 h-4 lg:w-5 lg:h-5 object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
+                        className="absolute -top-1 -left-1 w-4 h-4 lg:w-5 lg:h-5 ml:w-3.5 ml:h-3.5 object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
                       />
 
                       {/* Passive Stack Pill (Top-Right of Portrait Ring) */}
@@ -788,7 +914,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                     </div>
 
                     {/* Curved HP + Shield Bar Tucked Right Under Portrait Chin */}
-                    <div className="-mt-2 relative z-10 w-11 lg:w-16 bg-slate-950/95 border border-white/20 rounded-full px-1 py-[1.5px] shadow-md">
+                    <div className="-mt-2 ml:-mt-1.5 relative z-10 w-11 lg:w-16 ml:w-10 bg-slate-950/95 border border-white/20 rounded-full px-1 py-[1.5px] shadow-md">
                       <div className="h-1 lg:h-1.5 w-full rounded-full bg-slate-800 relative overflow-hidden">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-all duration-100"
@@ -801,14 +927,14 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                           />
                         )}
                       </div>
-                      <div className="text-[7px] lg:text-[8px] font-display font-bold text-white truncate text-center leading-none mt-[1px]">
+                      <div className="text-[7px] lg:text-[8px] ml:text-[6.5px] font-display font-bold text-white truncate text-center leading-none mt-[1px]">
                         {h.name}
                       </div>
                     </div>
-                  </div>
+                  </button>
 
-                  {/* 3 Glowing Circular Grand Chase Skill Orbs (S1, S2, ULT) */}
-                  <div className="flex items-center gap-1 lg:gap-1.5 shrink-0">
+                  {/* 3 Glowing Circular Grand Chase Skill Orbs (S1, S2, ULT — Ergonomic 38×38px on Mobile Landscape!) */}
+                  <div className="flex items-center gap-1 lg:gap-1.5 ml:gap-[3px] shrink-0">
                     {[
                       { slot: 1 as const, sk: s1, ready: s1Ready, cd: h.cd1, maxCd: h.maxCd1, key: key1 },
                       { slot: 2 as const, sk: s2, ready: s2Ready, cd: h.cd2, maxCd: h.maxCd2, key: key2 },
@@ -822,7 +948,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                           disabled={!ready}
                           onClick={() => handleTriggerSkill(h.heroId, slot)}
                           title={`${sk.name} (${sk.spCost} SP): ${sk.description}`}
-                          className={`gc-skill-orb w-8 h-8 lg:w-12 lg:h-12 flex flex-col items-center justify-center border-2 ${
+                          className={`gc-skill-orb w-8 h-8 lg:w-12 lg:h-12 ml:w-[38px] ml:h-[38px] flex flex-col items-center justify-center border-2 ${
                             isAimingThis
                               ? 'bg-cyan-500/45 border-cyan-200 ring-2 ring-cyan-300 text-white scale-105'
                               : ready
@@ -846,7 +972,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
 
                           {/* Glowing Skill Emblem */}
                           <div style={{ color: ready ? '#ffffff' : undefined }}>
-                            {renderSkillGlyph(sk, 'w-3.5 h-3.5 lg:w-5 lg:h-5')}
+                            {renderSkillGlyph(sk, 'w-3.5 h-3.5 lg:w-5 lg:h-5 ml:w-4 ml:h-4')}
                           </div>
 
                           {/* Radial Conic Cooldown Sweep */}
@@ -857,7 +983,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                                 background: `conic-gradient(rgba(3, 7, 18, 0.86) ${cdPct}%, rgba(3, 7, 18, 0.25) 0)`,
                               }}
                             >
-                              <span className="font-mono text-[9px] lg:text-xs font-black text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
+                              <span className="font-mono text-[9px] lg:text-xs ml:text-[10px] font-black text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
                                 {cd}
                               </span>
                             </div>
@@ -882,7 +1008,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                             ? `ULTIMATE COOLDOWN: ${def.ultimate.name} ready in ${h.ultCd.toFixed(1)}s (${h.ultGaugeCost} Gauge · ${Math.round(h.maxUltCd)}s CD)`
                             : `ULTIMATE: ${def.ultimate.name} (${h.ultGaugeCost} Gauge · ${Math.round(h.maxUltCd)}s CD)`
                       }
-                      className={`relative gc-skill-orb w-8 h-8 lg:w-12 lg:h-12 flex flex-col items-center justify-center border-2 ${
+                      className={`relative gc-skill-orb w-8 h-8 lg:w-12 lg:h-12 ml:w-[38px] ml:h-[38px] flex flex-col items-center justify-center border-2 ${
                         isLinkReady
                           ? 'bg-gradient-to-br from-cyan-300 via-amber-300 to-fuchsia-500 border-white text-slate-950 shadow-[0_0_26px_rgba(56,232,255,0.95)] scale-105 animate-pulse'
                           : ultReady
@@ -900,12 +1026,12 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                       }
                     >
                       <Sparkles
-                        className={`w-3 h-3 lg:w-4 lg:h-4 ${
+                        className={`w-3 h-3 lg:w-4 lg:h-4 ml:w-3.5 ml:h-3.5 ${
                           ultReady ? 'text-slate-950 fill-slate-950' : 'text-amber-400/55'
                         }`}
                       />
                       <span
-                        className={`text-[6.5px] lg:text-[8px] font-black uppercase leading-none mt-0.5 ${
+                        className={`text-[6.5px] lg:text-[8px] ml:text-[7px] font-black uppercase leading-none mt-0.5 ${
                           ultReady ? 'text-slate-950' : 'text-amber-200/75 font-mono'
                         }`}
                       >
@@ -926,7 +1052,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                             background: `conic-gradient(rgba(3, 7, 18, 0.90) ${ultCdPct}%, rgba(3, 7, 18, 0.35) 0)`,
                           }}
                         >
-                          <span className="font-mono text-[9px] lg:text-xs font-black text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
+                          <span className="font-mono text-[9px] lg:text-xs ml:text-[10px] font-black text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
                             {h.ultCd >= 10 ? `${Math.ceil(h.ultCd)}s` : h.ultCd.toFixed(1)}
                           </span>
                         </div>
@@ -940,142 +1066,183 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
         </div>
       </div>
 
-      {/* LIVE REAL-TIME DPS METER & WORLD BOSS SCORE PANEL (Top-Left Floating) */}
+      {/* LIVE REAL-TIME DPS METER & WORLD BOSS SCORE PANEL (Top-Left Floating — Collapsible on Mobile Landscape!) */}
       {(isWorldBoss || isSandbox) && !combatResult && (
-        <div className="pointer-events-none fixed left-2 sm:left-3 top-[106px] sm:top-[56px] z-20 w-[176px] sm:w-[252px] flex flex-col gap-1.5">
+        <div className="pointer-events-none fixed left-2 sm:left-3 ml:safe-left top-[106px] sm:top-[56px] ml:top-[40px] z-20 w-[176px] sm:w-[252px] ml:w-auto flex flex-col gap-1.5">
           {/* Raid Countdown + Score / Sandbox DPS Summary Card */}
           <div
-            className="rounded-xl bg-[#070b1a]/88 backdrop-blur-md border px-2.5 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.75)]"
+            className={`rounded-xl bg-[#070b1a]/88 backdrop-blur-md border shadow-[0_10px_28px_rgba(0,0,0,0.75)] ${
+              dpsCollapsed ? 'px-2 py-1' : 'px-2.5 py-2 ml:px-2 ml:py-1.5 ml:w-[214px]'
+            }`}
             style={{
               borderColor: isWorldBoss ? `${raidRankColor}88` : 'rgba(34,211,238,0.45)',
             }}
           >
-            {isWorldBoss ? (
-              <>
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1 text-[10px] font-display font-black uppercase tracking-wider text-rose-300">
-                    <Timer className="w-3.5 h-3.5 text-rose-400" />
-                    <span
-                      className={`font-mono text-xs ${
-                        raidTimeRemaining <= 15 ? 'text-rose-400 animate-pulse' : 'text-white'
-                      }`}
-                    >
-                      {formatClock(Math.max(0, Math.ceil(raidTimeRemaining)))}
-                    </span>
-                  </div>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-300/50 text-[9px] font-mono font-black text-amber-200">
-                    BAR ×{raidBarsCleared + 1}
-                  </span>
-                  <span
-                    className="px-1.5 py-0.5 rounded text-[9px] font-display font-black uppercase border"
-                    style={{
-                      color: raidRankColor,
-                      borderColor: `${raidRankColor}88`,
-                      backgroundColor: `${raidRankColor}22`,
-                    }}
-                  >
-                    {raidRankLabel}
-                  </span>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between gap-1">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                    RAID SCORE
-                  </span>
-                  <span className="font-mono text-base sm:text-lg font-black text-amber-300 leading-none drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">
-                    {Math.round(raidTotalScore).toLocaleString()}
-                  </span>
-                </div>
-                <div className="mt-0.5 flex items-center justify-between text-[9px] font-mono text-cyan-300/90">
-                  <span>SQUAD DPS</span>
-                  <span className="font-black">
-                    {Math.round(liveSquadDps).toLocaleString()} /s
-                  </span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1 text-[10px] font-display font-black uppercase tracking-wider text-cyan-300">
-                    <Activity className="w-3.5 h-3.5 text-cyan-300" />
-                    <span>LIVE DPS METER</span>
-                  </div>
-                  <span className="px-1.5 py-0.5 rounded bg-slate-900/90 border border-cyan-400/40 text-[9px] font-mono font-black text-cyan-200">
-                    {sandboxDurationSec > 0
-                      ? formatClock(Math.max(0, Math.ceil(raidTimeRemaining)))
-                      : `∞ ${formatClock(elapsedSec)}`}
-                  </span>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between gap-1">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                    SQUAD DPS
-                  </span>
-                  <span className="font-mono text-base sm:text-lg font-black text-cyan-200 leading-none drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]">
-                    {Math.round(liveSquadDps).toLocaleString()} /s
-                  </span>
-                </div>
-                <div className="mt-0.5 flex items-center justify-between text-[9px] font-mono text-slate-300">
-                  <span>TOTAL DMG</span>
-                  <span className="font-black text-amber-200">
-                    {Math.round(liveTotalDamage).toLocaleString()}
-                  </span>
-                </div>
-              </>
-            )}
-
-            {/* Per-Hero Live DPS Bars */}
-            {liveDpsEntries.length > 0 && (
-              <div className="mt-2 pt-1.5 border-t border-white/10 space-y-1">
-                {liveDpsEntries.map((entry) => {
-                  const topDmg = Math.max(1, liveDpsEntries[0]?.totalDamage ?? 1);
-                  const barPct = Math.max(4, Math.min(100, (entry.totalDamage / topDmg) * 100));
-                  return (
-                    <div key={entry.heroId} className="space-y-0.5">
-                      <div className="flex items-center justify-between gap-1 text-[9px] leading-none">
-                        <span
-                          className="font-display font-extrabold uppercase truncate max-w-[92px]"
-                          style={{ color: entry.themeColor }}
-                        >
-                          {entry.name}
-                        </span>
-                        <div className="flex items-center gap-1.5 font-mono shrink-0">
-                          <span className="text-white font-bold">
-                            {entry.dps >= 1000
-                              ? `${(entry.dps / 1000).toFixed(1)}k`
-                              : Math.round(entry.dps)}
-                            /s
-                          </span>
-                          <span className="text-slate-400 w-7 text-right">
-                            {Math.round(entry.sharePct)}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-slate-900/95 overflow-hidden border border-white/5">
-                        <div
-                          className="h-full rounded-full transition-all duration-150"
-                          style={{
-                            width: `${barPct}%`,
-                            background: `linear-gradient(90deg, ${entry.themeColor}, #ffffffcc)`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Instant Finish & Report CTA in DPS Sandbox */}
-            {isSandbox && (
+            {dpsCollapsed ? (
               <button
+                type="button"
                 onClick={() => {
                   audioManager.playSfx('button');
-                  engineRef.current?.forceFinishCurrentBattle();
+                  setDpsCollapsed(false);
                 }}
-                className="pointer-events-auto mt-2 w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-cyan-500/25 via-sky-500/25 to-amber-500/25 hover:from-cyan-400/35 hover:to-amber-400/35 border border-cyan-300/65 text-[10px] font-display font-black uppercase tracking-wider text-cyan-100 flex items-center justify-center gap-1.5 transition shadow-[0_0_14px_rgba(34,211,238,0.28)]"
+                className="pointer-events-auto flex items-center gap-1.5 text-[10px] font-display font-black uppercase tracking-wider text-cyan-200"
               >
-                <Flag className="w-3 h-3 text-amber-300" />
-                Finish &amp; Report
+                <Activity className="w-3 h-3 text-cyan-300" />
+                <span>
+                  {isWorldBoss
+                    ? `${Math.round(raidTotalScore).toLocaleString()} (${raidRankLabel})`
+                    : `${Math.round(liveSquadDps).toLocaleString()}/s`}
+                </span>
+                <ChevronDown className="w-3 h-3 text-slate-400" />
               </button>
+            ) : (
+              <>
+                {isWorldBoss ? (
+                  <>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1 text-[10px] font-display font-black uppercase tracking-wider text-rose-300">
+                        <Timer className="w-3.5 h-3.5 text-rose-400" />
+                        <span
+                          className={`font-mono text-xs ${
+                            raidTimeRemaining <= 15 ? 'text-rose-400 animate-pulse' : 'text-white'
+                          }`}
+                        >
+                          {formatClock(Math.max(0, Math.ceil(raidTimeRemaining)))}
+                        </span>
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-300/50 text-[9px] font-mono font-black text-amber-200">
+                        BAR ×{raidBarsCleared + 1}
+                      </span>
+                      <span
+                        className="px-1.5 py-0.5 rounded text-[9px] font-display font-black uppercase border"
+                        style={{
+                          color: raidRankColor,
+                          borderColor: `${raidRankColor}88`,
+                          backgroundColor: `${raidRankColor}22`,
+                        }}
+                      >
+                        {raidRankLabel}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDpsCollapsed(true)}
+                        className="pointer-events-auto p-0.5 rounded text-slate-400 hover:text-white"
+                        title="Minimize Meter"
+                      >
+                        <ChevronUp className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <div className="mt-1 flex items-baseline justify-between gap-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                        RAID SCORE
+                      </span>
+                      <span className="font-mono text-base sm:text-lg ml:text-sm font-black text-amber-300 leading-none drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">
+                        {Math.round(raidTotalScore).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between text-[9px] font-mono text-cyan-300/90">
+                      <span>SQUAD DPS</span>
+                      <span className="font-black">
+                        {Math.round(liveSquadDps).toLocaleString()} /s
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1 text-[10px] font-display font-black uppercase tracking-wider text-cyan-300">
+                        <Activity className="w-3.5 h-3.5 text-cyan-300" />
+                        <span>LIVE DPS METER</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-900/90 border border-cyan-400/40 text-[9px] font-mono font-black text-cyan-200">
+                          {sandboxDurationSec > 0
+                            ? formatClock(Math.max(0, Math.ceil(raidTimeRemaining)))
+                            : `∞ ${formatClock(elapsedSec)}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDpsCollapsed(true)}
+                          className="pointer-events-auto p-0.5 rounded text-slate-400 hover:text-white"
+                          title="Minimize Meter"
+                        >
+                          <ChevronUp className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mt-1 flex items-baseline justify-between gap-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                        SQUAD DPS
+                      </span>
+                      <span className="font-mono text-base sm:text-lg ml:text-sm font-black text-cyan-200 leading-none drop-shadow-[0_0_10px_rgba(34,211,238,0.5)]">
+                        {Math.round(liveSquadDps).toLocaleString()} /s
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between text-[9px] font-mono text-slate-300">
+                      <span>TOTAL DMG</span>
+                      <span className="font-black text-amber-200">
+                        {Math.round(liveTotalDamage).toLocaleString()}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {/* Per-Hero Live DPS Bars */}
+                {liveDpsEntries.length > 0 && (
+                  <div className="mt-2 ml:mt-1 pt-1.5 ml:pt-1 border-t border-white/10 space-y-1 ml:space-y-0.5">
+                    {liveDpsEntries.map((entry) => {
+                      const topDmg = Math.max(1, liveDpsEntries[0]?.totalDamage ?? 1);
+                      const barPct = Math.max(4, Math.min(100, (entry.totalDamage / topDmg) * 100));
+                      return (
+                        <div key={entry.heroId} className="space-y-0.5">
+                          <div className="flex items-center justify-between gap-1 text-[9px] leading-none">
+                            <span
+                              className="font-display font-extrabold uppercase truncate max-w-[92px]"
+                              style={{ color: entry.themeColor }}
+                            >
+                              {entry.name}
+                            </span>
+                            <div className="flex items-center gap-1.5 font-mono shrink-0">
+                              <span className="text-white font-bold">
+                                {entry.dps >= 1000
+                                  ? `${(entry.dps / 1000).toFixed(1)}k`
+                                  : Math.round(entry.dps)}
+                                /s
+                              </span>
+                              <span className="text-slate-400 w-7 text-right">
+                                {Math.round(entry.sharePct)}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="h-1.5 ml:h-1 w-full rounded-full bg-slate-900/95 overflow-hidden border border-white/5">
+                            <div
+                              className="h-full rounded-full transition-all duration-150"
+                              style={{
+                                width: `${barPct}%`,
+                                background: `linear-gradient(90deg, ${entry.themeColor}, #ffffffcc)`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Instant Finish & Report CTA in DPS Sandbox */}
+                {isSandbox && (
+                  <button
+                    onClick={() => {
+                      audioManager.playSfx('button');
+                      engineRef.current?.forceFinishCurrentBattle();
+                    }}
+                    className="pointer-events-auto mt-2 ml:mt-1.5 w-full py-1.5 ml:py-1 px-2.5 rounded-lg bg-gradient-to-r from-cyan-500/25 via-sky-500/25 to-amber-500/25 hover:from-cyan-400/35 hover:to-amber-400/35 border border-cyan-300/65 text-[10px] font-display font-black uppercase tracking-wider text-cyan-100 flex items-center justify-center gap-1.5 transition shadow-[0_0_14px_rgba(34,211,238,0.28)]"
+                  >
+                    <Flag className="w-3 h-3 text-amber-300" />
+                    Finish &amp; Report
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -1083,11 +1250,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
 
       {/* TACTILE SQUAD EVADE & ACTIVE COMPANION PET ORB (Right Edge Above Hero Dock) */}
       {!combatResult && !paused && (
-        <div className="fixed right-3 sm:right-5 bottom-[126px] sm:bottom-[104px] z-30 flex flex-col items-center gap-2">
+        <div className="fixed right-3 sm:right-5 ml:safe-right bottom-[126px] sm:bottom-[104px] ml:bottom-[90px] z-30 flex flex-col items-center gap-2 ml:gap-1.5">
           {activePet && (
             <div
               title={`🐾 ${activePet.name} (R${activePet.rank} Lv.${activePet.level}) — Auto-Skill: ${activePet.skillName} (${activePet.cd <= 0.2 ? 'CASTING!' : `ready in ${activePet.cd.toFixed(1)}s`})`}
-              className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full p-[2px] bg-slate-950/90 border-2 shadow-xl flex items-center justify-center overflow-hidden"
+              className="relative w-11 h-11 sm:w-12 sm:h-12 ml:w-9 ml:h-9 rounded-full p-[2px] bg-slate-950/90 border-2 shadow-xl flex items-center justify-center overflow-hidden"
               style={{
                 borderColor: activePet.themeColor,
                 boxShadow: `0 0 18px ${activePet.themeColor}66`,
@@ -1096,7 +1263,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
               <img
                 src={activePet.spriteAsset}
                 alt={activePet.name}
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
+                className="w-9 h-9 sm:w-10 sm:h-10 ml:w-7 ml:h-7 object-contain"
               />
               {activePet.cd > 0.2 && (
                 <div
@@ -1105,12 +1272,12 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                     background: `conic-gradient(rgba(3, 7, 18, 0.84) ${Math.min(100, (activePet.cd / Math.max(1, activePet.maxCd)) * 100)}%, rgba(3, 7, 18, 0.15) 0)`,
                   }}
                 >
-                  <span className="font-mono text-[10px] font-black text-cyan-200 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
+                  <span className="font-mono text-[10px] ml:text-[9px] font-black text-cyan-200 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
                     {Math.ceil(activePet.cd)}s
                   </span>
                 </div>
               )}
-              <span className="absolute -bottom-0.5 inset-x-0 text-center bg-black/85 text-[7px] font-display font-black text-amber-200 leading-tight">
+              <span className="absolute -bottom-0.5 inset-x-0 text-center bg-black/85 text-[7px] ml:text-[6.5px] font-display font-black text-amber-200 leading-tight">
                 🐾 R{activePet.rank}
               </span>
             </div>
@@ -1119,7 +1286,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             disabled={!evadeReady}
             onClick={handleSquadEvade}
             title="Squad Evade (Shift): Coordinated blink-dodge. Trigger inside enemy red telegraphs for PERFECT DODGE Bullet-Time (+1.5 SP, +8 Ult, +25% Crit)!"
-            className={`relative gc-skill-orb w-12 h-12 sm:w-14 sm:h-14 flex flex-col items-center justify-center border-2 transition-all ${
+            className={`relative gc-skill-orb w-12 h-12 sm:w-14 sm:h-14 ml:w-11 ml:h-11 flex flex-col items-center justify-center border-2 transition-all ${
               evadeReady && inDangerZone
                 ? 'bg-gradient-to-br from-cyan-300 via-sky-400 to-amber-300 border-white text-slate-950 scale-110 shadow-[0_0_28px_rgba(56,232,255,0.95)]'
                 : evadeReady
@@ -1130,8 +1297,8 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             {evadeReady && inDangerZone && (
               <span className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-cyan-300 animate-ping opacity-80" />
             )}
-            <Wind className={`w-4 h-4 sm:w-5 sm:h-5 ${evadeReady && inDangerZone ? 'text-slate-950' : ''}`} />
-            <span className="font-display font-black text-[8px] sm:text-[9px] uppercase tracking-wider leading-none mt-0.5">
+            <Wind className={`w-4 h-4 sm:w-5 sm:h-5 ml:w-4 ml:h-4 ${evadeReady && inDangerZone ? 'text-slate-950' : ''}`} />
+            <span className="font-display font-black text-[8px] sm:text-[9px] ml:text-[7.5px] uppercase tracking-wider leading-none mt-0.5">
               {evadeReady && inDangerZone ? 'DODGE!' : 'EVADE'}
             </span>
             {!evadeReady && (
@@ -1141,7 +1308,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                   background: `conic-gradient(rgba(3, 7, 18, 0.88) ${evadeCdPct}%, rgba(3, 7, 18, 0.25) 0)`,
                 }}
               >
-                <span className="font-mono text-xs font-black text-cyan-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
+                <span className="font-mono text-xs ml:text-[11px] font-black text-cyan-300 drop-shadow-[0_1px_4px_rgba(0,0,0,1)]">
                   {evadeCd}
                 </span>
               </div>
@@ -1157,7 +1324,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
       {perfectDodgeActive && !combatResult && (
         <div
           key={perfectDodgeId}
-          className="pointer-events-none fixed inset-0 z-40 flex items-start justify-center pt-[16%] sm:pt-[14%]"
+          className="pointer-events-none fixed inset-0 z-40 flex items-start justify-center pt-[16%] sm:pt-[14%] ml:pt-[10%]"
         >
           <div
             className="absolute inset-0 animate-pulse"
@@ -1166,11 +1333,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                 'radial-gradient(circle at 50% 50%, transparent 45%, rgba(56,232,255,0.28) 85%, rgba(253,224,71,0.34) 100%)',
             }}
           />
-          <div className="relative animate-wave-slash px-6 py-2 rounded-full bg-slate-950/90 border-2 border-cyan-300 shadow-[0_0_36px_rgba(56,232,255,0.85)] text-center">
-            <div className="font-display font-black text-base sm:text-2xl uppercase tracking-[0.26em] text-cyan-200 drop-shadow-[0_0_16px_rgba(56,232,255,0.95)]">
+          <div className="relative animate-wave-slash px-6 ml:px-4 py-2 ml:py-1 rounded-full bg-slate-950/90 border-2 border-cyan-300 shadow-[0_0_36px_rgba(56,232,255,0.85)] text-center">
+            <div className="font-display font-black text-base sm:text-2xl ml:text-sm uppercase tracking-[0.26em] text-cyan-200 drop-shadow-[0_0_16px_rgba(56,232,255,0.95)]">
               ✦ STARLIGHT REFLEX — PERFECT DODGE! ✦
             </div>
-            <div className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-[0.2em] text-amber-300 mt-0.5">
+            <div className="text-[10px] sm:text-xs ml:text-[9px] font-mono font-black uppercase tracking-[0.2em] text-amber-300 mt-0.5">
               +1.5 SP • +8 ULT GAUGE • +25% CRIT RATE
             </div>
           </div>
@@ -1179,7 +1346,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
 
       {/* DYNAMIC ANIME HIT COMBO COUNTER (Top-Right Floating) */}
       {comboCount >= 2 && !combatResult && (
-        <div className="pointer-events-none fixed right-3 sm:right-6 top-[20%] sm:top-[22%] z-30 flex flex-col items-end">
+        <div className="pointer-events-none fixed right-3 sm:right-6 ml:safe-right top-[20%] sm:top-[22%] ml:top-[11%] z-30 flex flex-col items-end">
           <div
             key={comboCount}
             className="animate-combo-pop flex items-baseline gap-1.5"
@@ -1187,10 +1354,10 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             <span
               className={`font-display font-black leading-none drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)] ${
                 comboCount >= 25
-                  ? 'text-4xl sm:text-6xl text-fuchsia-300'
+                  ? 'text-4xl sm:text-6xl ml:text-3xl text-fuchsia-300'
                   : comboCount >= 10
-                    ? 'text-3xl sm:text-5xl text-amber-300'
-                    : 'text-2xl sm:text-4xl text-cyan-200'
+                    ? 'text-3xl sm:text-5xl ml:text-2xl text-amber-300'
+                    : 'text-2xl sm:text-4xl ml:text-xl text-cyan-200'
               }`}
               style={{
                 textShadow:
@@ -1203,11 +1370,11 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             >
               {comboCount}
             </span>
-            <span className="font-display text-xs sm:text-base font-black uppercase tracking-[0.2em] text-white">
+            <span className="font-display text-xs sm:text-base ml:text-[10px] font-black uppercase tracking-[0.2em] text-white">
               HITS
             </span>
           </div>
-          <div className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.24em] text-amber-200">
+          <div className="text-[9px] sm:text-[10px] ml:text-[8px] font-black uppercase tracking-[0.24em] text-amber-200">
             {comboCount >= 25
               ? '★ STARLIGHT OVERDRIVE!!'
               : comboCount >= 10

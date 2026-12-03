@@ -7,7 +7,9 @@ import {
   Download,
   Heart,
   Image as ImageIcon,
+  Maximize2,
   MessageSquare,
+  Minimize2,
   RefreshCw,
   Settings,
   Sparkles,
@@ -43,6 +45,7 @@ import {
   getActivePetPower,
   getSquadSynergyPills,
 } from '../engine/CombatMath';
+import { useFullscreen } from '../hooks/useFullscreen';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { CODEX_MILESTONES, DAILY_SUPPLY_COOLDOWN_MS, usePlayerStore } from '../store/usePlayerStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -129,6 +132,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
   const { muted, toggleMuted, lobbySceneId, setLobbySceneId } = useSettingsStore();
   const { canInstall, promptInstall } = usePwaInstall();
+  const { isFullscreen, supported: fullscreenSupported, toggleFullscreen } = useFullscreen();
   const [showMap, setShowMap] = useState(false);
   const [showPartyModal, setShowPartyModal] = useState(false);
   const [showCommissions, setShowCommissions] = useState(false);
@@ -518,7 +522,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   id={activePetDef.id}
                   src={activePetDef.assets.sprite}
                   alt={activePetDef.name}
-                  className="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 object-contain group-hover:scale-110 transition-transform"
+                  className="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 ml:w-20 ml:h-20 object-contain group-hover:scale-110 transition-transform"
                   style={{
                     filter: `drop-shadow(0 12px 20px rgba(0,0,0,0.9)) drop-shadow(0 0 18px ${activePetDef.themeColor}88)`,
                   }}
@@ -584,17 +588,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   setShowProfile(true);
                 }}
                 title="Open Commander Profile, Avatar Frames & Account Stats"
-                className="pointer-events-auto group flex items-center gap-2 sm:gap-2.5 rpg-panel-subtle hover:border-amber-300/80 px-2 sm:px-3 py-1 sm:py-1.5 min-w-0 text-left transition"
+                className="pointer-events-auto group flex items-center gap-2 sm:gap-2.5 ml:gap-1.5 rpg-panel-subtle hover:border-amber-300/80 px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-0.5 min-w-0 text-left transition"
                 style={{ borderLeft: `4px solid ${activeFrame.borderColor}` }}
               >
                 <div
-                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl p-[2px] shrink-0 transition-transform group-hover:scale-105"
+                  className="w-8 h-8 sm:w-10 sm:h-10 ml:w-7 ml:h-7 rounded-xl ml:rounded-lg p-[2px] shrink-0 transition-transform group-hover:scale-105"
                   style={{
                     background: activeFrame.ringGradient,
                     boxShadow: `0 0 14px ${activeFrame.glowColor}`,
                   }}
                 >
-                  <div className="w-full h-full rounded-[9px] overflow-hidden bg-slate-950">
+                  <div className="w-full h-full rounded-[9px] ml:rounded-[6px] overflow-hidden bg-slate-950">
                     <ArtImage
                       kind="HERO"
                       id={profHero.id}
@@ -606,11 +610,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 </div>
                 <div className="pl-0.5 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-display text-xs sm:text-sm font-extrabold tracking-[0.08em] text-white group-hover:text-amber-200 leading-none truncate transition">
+                    <span className="font-display text-xs sm:text-sm ml:text-[11px] font-extrabold tracking-[0.08em] text-white group-hover:text-amber-200 leading-none truncate transition">
                       {commanderName}
                     </span>
                     <span
-                      className="hidden lg:inline px-1.5 py-0.5 rounded-full text-[8px] font-display font-black uppercase tracking-wider border shrink-0"
+                      className="hidden lg:inline ls-hide px-1.5 py-0.5 rounded-full text-[8px] font-display font-black uppercase tracking-wider border shrink-0"
                       style={{
                         backgroundColor: `${activeTitle.color}1a`,
                         borderColor: `${activeTitle.color}55`,
@@ -620,12 +624,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                       {activeTitle.label}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-300 mt-0.5">
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] ml:text-[10px] text-slate-300 mt-0.5">
                     <span className="font-mono text-cyan-300 font-bold">
                       PWR {squadPower.toLocaleString()}
                     </span>
-                    <span className="text-slate-500 hidden sm:inline">•</span>
-                    <span className="text-[9px] text-amber-200/85 hidden sm:inline uppercase font-display font-bold tracking-wider">
+                    <span className="text-slate-500 hidden sm:inline ls-hide">•</span>
+                    <span className="text-[9px] text-amber-200/85 hidden sm:inline ls-hide uppercase font-display font-bold tracking-wider">
                       Profile →
                     </span>
                   </div>
@@ -634,14 +638,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             );
           })()}
 
-          {/* Top-Right: Resource Capsules + PWA Install + Audio */}
-          <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-            <div className="rpg-panel-subtle px-2 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-              <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5" />
+          {/* Top-Right: Resource Capsules + PWA Install + Fullscreen + Audio */}
+          <div className="pointer-events-auto flex items-center justify-end gap-1.5 sm:gap-2 ml:gap-1 shrink-0">
+            <div className="rpg-panel-subtle px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1 text-[11px] sm:text-xs ml:text-[11px] font-bold">
+              <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
               <span className="font-mono text-white">{starlightCrystals.toLocaleString()}</span>
             </div>
-            <div className="rpg-panel-subtle px-2 sm:px-3 py-1 sm:py-1.5 hidden xs:flex sm:flex items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-              <GameIcon name="gold" className="w-4 h-4 sm:w-5 sm:h-5" />
+            <div className="rpg-panel-subtle px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-0.5 hidden xs:flex sm:flex items-center gap-1.5 ml:gap-1 text-[11px] sm:text-xs ml:text-[11px] font-bold">
+              <GameIcon name="gold" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
               <span className="font-mono text-amber-200">{gold.toLocaleString()}</span>
             </div>
             {canInstall && (
@@ -650,11 +654,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   audioManager.playSfx('button');
                   promptInstall();
                 }}
-                className="rpg-panel-subtle border-cyan-400/70 px-2.5 py-1 sm:py-1.5 text-[11px] font-black uppercase tracking-wider text-cyan-200 flex items-center gap-1 hover:bg-cyan-500/20"
+                className="rpg-panel-subtle border-cyan-400/70 px-2.5 ml:px-1.5 py-1 sm:py-1.5 ml:py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200 flex items-center gap-1 hover:bg-cyan-500/20"
                 title="Install Starlight Chasers PWA"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Install</span>
+                <span className="hidden sm:inline ls-hide">Install</span>
               </button>
             )}
             <button
@@ -665,12 +669,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
               }}
               title="Claim 4h Commander Supply Dispatch (Gold, Crystals, EXP, Stones, Essences, Rift & Sweep Tickets)"
-              className={`rpg-panel-subtle hover:border-amber-400 px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] font-extrabold uppercase flex items-center gap-1.5 transition relative ${
+              className={`rpg-panel-subtle hover:border-amber-400 px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-1 text-[11px] font-extrabold uppercase flex items-center gap-1.5 transition relative ${
                 dailySupplyReady ? 'text-amber-300 border-amber-400/60' : 'text-slate-400'
               }`}
             >
-              <GameIcon name="supply" className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="hidden md:inline">{dailySupplyReady ? 'Daily Supply' : 'Supply'}</span>
+              <GameIcon name="supply" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-4 ml:h-4" />
+              <span className="hidden md:inline ls-hide">{dailySupplyReady ? 'Daily Supply' : 'Supply'}</span>
               {dailySupplyReady && (
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse" />
               )}
@@ -680,7 +684,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 setShowCheckIn(true);
               }}
-              className={`relative rpg-panel-subtle px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
+              className={`relative rpg-panel-subtle px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-1 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
                 checkInStatus.canClaimToday
                   ? 'border-amber-300/90 text-amber-200 hover:bg-amber-400/20 shadow-[0_0_16px_rgba(245,200,76,0.35)]'
                   : 'text-slate-200 hover:border-amber-400/70 hover:text-amber-200'
@@ -688,7 +692,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               title="7-Day Starfall Check-In Calendar"
             >
               <CalendarDays className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden md:inline">Check-In</span>
+              <span className="hidden md:inline ls-hide">Check-In</span>
               {checkInStatus.canClaimToday && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border border-amber-200 text-white text-[9px] font-mono font-black flex items-center justify-center shadow-[0_0_10px_rgba(244,63,94,0.9)] animate-pulse">
                   D{checkInStatus.nextClaimableDay}
@@ -700,7 +704,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 setShowCommissions(true);
               }}
-              className={`relative rpg-panel-subtle px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
+              className={`relative rpg-panel-subtle px-2 sm:px-3 ml:px-2 py-1 sm:py-1.5 ml:py-1 text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
                 claimableCommissions > 0
                   ? 'border-amber-300/90 text-amber-200 hover:bg-amber-400/20 shadow-[0_0_16px_rgba(245,200,76,0.35)]'
                   : 'text-slate-200 hover:border-amber-400/70 hover:text-amber-200'
@@ -708,30 +712,47 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               title="Chaser Commissions — Daily Quests & Commander Milestones"
             >
               <ClipboardList className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden md:inline">Quests</span>
+              <span className="hidden md:inline ls-hide">Quests</span>
               {claimableCommissions > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 border border-amber-200 text-white text-[9px] font-mono font-black flex items-center justify-center shadow-[0_0_10px_rgba(244,63,94,0.9)] animate-pulse">
                   {claimableCommissions}
                 </span>
               )}
             </button>
+            {fullscreenSupported && (
+              <button
+                onClick={() => {
+                  audioManager.playSfx('button');
+                  toggleFullscreen();
+                }}
+                className="rpg-panel-subtle p-1.5 sm:p-2 ml:p-1 text-cyan-200 hover:text-amber-300 hover:border-cyan-300/70 transition"
+                title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Landscape'}
+                aria-label="Toggle Fullscreen"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
+                ) : (
+                  <Maximize2 className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
+                )}
+              </button>
+            )}
             <button
               onClick={() => toggleMuted()}
-              className="rpg-panel-subtle p-1.5 sm:p-2 text-slate-200 hover:text-amber-300 transition"
+              className="rpg-panel-subtle p-1.5 sm:p-2 ml:p-1 text-slate-200 hover:text-amber-300 transition"
               title="Toggle Music & SFX"
             >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {muted ? <VolumeX className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> : <Volume2 className="w-4 h-4 ml:w-3.5 ml:h-3.5" />}
             </button>
             <button
               onClick={() => {
                 audioManager.playSfx('button');
                 setShowSettings(true);
               }}
-              className="rpg-panel-subtle p-1.5 sm:p-2 text-slate-200 hover:text-amber-300 hover:border-amber-400/70 transition"
+              className="rpg-panel-subtle p-1.5 sm:p-2 ml:p-1 text-slate-200 hover:text-amber-300 hover:border-amber-400/70 transition"
               title="Game Settings, Manual Save, Export & Import"
               aria-label="Open Settings"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
             </button>
           </div>
         </div>
@@ -780,13 +801,13 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               </motion.button>
             )}
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 ml:gap-1">
               <button
                 onClick={cycleFavorite}
-                className="pointer-events-auto rpg-panel-subtle hover:border-amber-400/80 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-200 hover:text-amber-300 flex items-center gap-1.5 transition"
+                className="pointer-events-auto rpg-panel-subtle hover:border-amber-400/80 px-2.5 ml:px-2 py-1 ml:py-0.5 text-[10px] sm:text-[11px] ml:text-[9px] font-bold uppercase tracking-wider text-slate-200 hover:text-amber-300 flex items-center gap-1.5 ml:gap-1 transition"
                 title="Switch displayed Lobby Hero"
               >
-                <RefreshCw className="w-3 h-3 text-cyan-300" />
+                <RefreshCw className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-cyan-300" />
                 <span>
                   {displayHero.name} Lv.{displayOwned?.level ?? 1} ({ownedHeroIds.length}/{HEROES.length})
                 </span>
@@ -794,35 +815,35 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
               <button
                 onClick={cycleLobbyScene}
-                className="pointer-events-auto rpg-panel-subtle hover:border-cyan-400/80 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-cyan-200 hover:text-white flex items-center gap-1.5 transition"
+                className="pointer-events-auto rpg-panel-subtle hover:border-cyan-400/80 px-2.5 ml:px-2 py-1 ml:py-0.5 text-[10px] sm:text-[11px] ml:text-[9px] font-bold uppercase tracking-wider text-cyan-200 hover:text-white flex items-center gap-1.5 ml:gap-1 transition"
                 title="Cycle Living Lobby Backdrop Scene (Citadel / Auto Chapter / Unlocked Chapters)"
               >
-                <ImageIcon className="w-3 h-3 text-amber-300" />
-                <span className="max-w-[130px] truncate">{activeLobbyScene.label}</span>
+                <ImageIcon className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-amber-300" />
+                <span className="max-w-[130px] ml:max-w-[96px] truncate">{activeLobbyScene.label}</span>
               </button>
             </div>
           </div>
 
           {/* Right Side Sculpted RPG Crest Menu Cards (4 Core Menus: Heroes, Shop, Summon, Codex) */}
-          <div className="pointer-events-auto sm:ml-auto grid grid-cols-4 sm:flex sm:flex-col items-stretch gap-1.5 sm:gap-2 w-full sm:w-[250px] md:w-[345px] ls-tight-gap">
+          <div className="pointer-events-auto sm:ml-auto grid grid-cols-4 sm:flex sm:flex-col items-stretch gap-1.5 sm:gap-2 w-full sm:w-[250px] md:w-[345px] ml:w-[196px] ml:gap-1 ls-tight-gap">
             {/* Crest Card 1: Heroes & Forge */}
             <button
               onClick={() => {
                 audioManager.playSfx('button');
                 onNavigate('SQUAD');
               }}
-              className="rpg-blade px-2 sm:px-3.5 py-2 sm:py-2 md:py-2.5 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group"
+              className="rpg-blade px-2 sm:px-3.5 ml:px-2.5 py-2 sm:py-2 md:py-2.5 ml:py-1 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group"
             >
-              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 ml:gap-2">
                 <div className="relative flex items-center justify-center shrink-0">
                   <div className="absolute inset-0 rounded-full bg-amber-400/25 blur-md group-hover:bg-amber-400/45 transition" />
                   <GameIcon
                     name="heroes"
-                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 group-hover:scale-110 transition"
+                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 ml:w-6 ml:h-6 group-hover:scale-110 transition"
                   />
                 </div>
                 <div className="text-center sm:text-left">
-                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base tracking-wider text-white group-hover:text-amber-300 leading-tight">
+                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base ml:text-xs tracking-wider text-white group-hover:text-amber-300 leading-tight">
                     HEROES
                   </div>
                   <div className="hidden md:block ls-hide text-[11px] text-slate-400">
@@ -830,7 +851,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 font-mono text-[10px] font-bold text-amber-200">
+              <span className="hidden sm:inline px-2 ml:px-1.5 py-0.5 ml:py-0 rounded-full bg-amber-400/15 border border-amber-400/40 font-mono text-[10px] ml:text-[9px] font-bold text-amber-200">
                 {ownedHeroIds.length}/{HEROES.length}
               </span>
             </button>
@@ -841,18 +862,18 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 onNavigate('SHOP');
               }}
-              className="rpg-blade px-2 sm:px-3.5 py-2 sm:py-2 md:py-2.5 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group border-emerald-400/45 hover:border-emerald-300"
+              className="rpg-blade px-2 sm:px-3.5 ml:px-2.5 py-2 sm:py-2 md:py-2.5 ml:py-1 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group border-emerald-400/45 hover:border-emerald-300"
             >
-              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 ml:gap-2">
                 <div className="relative flex items-center justify-center shrink-0">
                   <div className="absolute inset-0 rounded-full bg-emerald-400/25 blur-md group-hover:bg-emerald-400/45 transition" />
                   <GameIcon
                     name="shop"
-                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 group-hover:scale-110 transition"
+                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 ml:w-6 ml:h-6 group-hover:scale-110 transition"
                   />
                 </div>
                 <div className="text-center sm:text-left">
-                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base tracking-wider text-white group-hover:text-emerald-300 leading-tight">
+                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base ml:text-xs tracking-wider text-white group-hover:text-emerald-300 leading-tight">
                     SHOP
                   </div>
                   <div className="hidden md:block ls-hide text-[11px] text-emerald-200/75">
@@ -860,7 +881,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-200">
+              <span className="hidden sm:inline px-2 ml:px-1.5 py-0.5 ml:py-0 rounded-full bg-emerald-400/15 border border-emerald-400/40 font-mono text-[10px] ml:text-[9px] font-bold text-emerald-200">
                 OPEN
               </span>
             </button>
@@ -871,18 +892,18 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 onNavigate('GACHA');
               }}
-              className="rpg-blade px-2 sm:px-3.5 py-2 sm:py-2 md:py-2.5 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group border-cyan-400/50 hover:border-cyan-300"
+              className="rpg-blade px-2 sm:px-3.5 ml:px-2.5 py-2 sm:py-2 md:py-2.5 ml:py-1 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group border-cyan-400/50 hover:border-cyan-300"
             >
-              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 ml:gap-2">
                 <div className="relative flex items-center justify-center shrink-0">
                   <div className="absolute inset-0 rounded-full bg-cyan-400/25 blur-md group-hover:bg-cyan-400/45 transition" />
                   <GameIcon
                     name="summon"
-                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 group-hover:scale-110 transition"
+                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 ml:w-6 ml:h-6 group-hover:scale-110 transition"
                   />
                 </div>
                 <div className="text-center sm:text-left">
-                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base tracking-wider text-white group-hover:text-cyan-300 leading-tight">
+                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base ml:text-xs tracking-wider text-white group-hover:text-cyan-300 leading-tight">
                     SUMMON
                   </div>
                   <div className="hidden md:block ls-hide text-[11px] text-fuchsia-200/90 font-semibold">
@@ -890,7 +911,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-400/50 text-[10px] font-mono font-extrabold text-cyan-200">
+              <span className="hidden sm:inline px-2 ml:px-1.5 py-0.5 ml:py-0 rounded-full bg-cyan-400/20 border border-cyan-400/50 text-[10px] ml:text-[9px] font-mono font-extrabold text-cyan-200">
                 {Math.floor(starlightCrystals / 160)}×
               </span>
             </button>
@@ -901,18 +922,18 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 onNavigate('CODEX');
               }}
-              className="rpg-blade px-2 sm:px-3.5 py-2 sm:py-2 md:py-2.5 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group relative border-fuchsia-400/45 hover:border-fuchsia-300"
+              className="rpg-blade px-2 sm:px-3.5 ml:px-2.5 py-2 sm:py-2 md:py-2.5 ml:py-1 text-left flex flex-col sm:flex-row items-center justify-between gap-1 group relative border-fuchsia-400/45 hover:border-fuchsia-300"
             >
-              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3">
+              <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 ml:gap-2">
                 <div className="relative flex items-center justify-center shrink-0">
                   <div className="absolute inset-0 rounded-full bg-fuchsia-400/25 blur-md group-hover:bg-fuchsia-400/45 transition" />
                   <GameIcon
                     name="codex"
-                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 group-hover:scale-110 transition"
+                    className="relative w-8 h-8 sm:w-8 sm:h-8 md:w-10 md:h-10 ml:w-6 ml:h-6 group-hover:scale-110 transition"
                   />
                 </div>
                 <div className="text-center sm:text-left">
-                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base tracking-wider text-white group-hover:text-fuchsia-300 leading-tight">
+                  <div className="font-display font-black text-[10px] sm:text-xs md:text-base ml:text-xs tracking-wider text-white group-hover:text-fuchsia-300 leading-tight">
                     CODEX
                   </div>
                   <div className="hidden md:block ls-hide text-[11px] text-slate-400">
@@ -921,11 +942,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 </div>
               </div>
               {claimableCodex ? (
-                <span className="sm:static absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.85)]">
+                <span className="sm:static absolute top-1.5 right-1.5 w-5 h-5 ml:w-4 ml:h-4 rounded-full bg-rose-500 text-white text-[10px] ml:text-[9px] font-black flex items-center justify-center animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.85)]">
                   !
                 </span>
               ) : (
-                <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-fuchsia-400/15 border border-fuchsia-400/40 font-mono text-[10px] text-fuchsia-200">
+                <span className="hidden sm:inline px-2 ml:px-1.5 py-0.5 ml:py-0 rounded-full bg-fuchsia-400/15 border border-fuchsia-400/40 font-mono text-[10px] ml:text-[9px] text-fuchsia-200">
                   {unlockedCodexIds.length}/{HEROES.length + PETS.length + RELICS.length + ENEMIES.length}
                 </span>
               )}
@@ -934,16 +955,16 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </div>
 
         {/* BOTTOM DOCK: Active Squad Emblem Strip + Royal Gold Sculpted BATTLE Crest */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2 sm:gap-3 mt-1">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2 sm:gap-3 ml:gap-2 mt-1 ml:mt-0.5 min-w-0">
           {/* Active Deployed Squad Portraits — Opens Dedicated 3-Preset Party Manager! */}
           <button
             onClick={() => {
               audioManager.playSfx('button');
               setShowPartyModal(true);
             }}
-            className="pointer-events-auto rpg-panel-subtle px-2.5 sm:px-3 py-1.5 flex items-center justify-between sm:justify-start gap-2.5 hover:border-amber-400/80 transition group"
+            className="pointer-events-auto rpg-panel-subtle px-2.5 sm:px-3 ml:px-2 py-1.5 ml:py-1 flex items-center justify-between sm:justify-start gap-2.5 ml:gap-1.5 shrink-0 hover:border-amber-400/80 transition group"
           >
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 ml:gap-1">
               {squadIds.map((hid, idx) => {
                 const h = HERO_MAP[hid];
                 if (!h) return null;
@@ -952,7 +973,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 return (
                   <div
                     key={`${hid}_${idx}`}
-                    className="relative w-9 h-9 sm:w-9 sm:h-9 md:w-11 md:h-11 rounded-lg overflow-hidden border-2 bg-slate-950 shadow-md"
+                    className="relative w-9 h-9 sm:w-9 sm:h-9 md:w-11 md:h-11 ml:w-7 ml:h-7 rounded-lg ml:rounded-md overflow-hidden border-2 bg-slate-950 shadow-md"
                     style={{
                       borderColor: isActiveLeader
                         ? h.tier === 'UR'
@@ -975,7 +996,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     />
                     {isActiveLeader && (
                       <span
-                        className={`absolute top-0 left-0 px-1 py-0.2 rounded-br text-[7px] font-display font-black leading-tight shadow ${
+                        className={`absolute top-0 left-0 px-1 py-0.2 rounded-br text-[7px] ml:text-[6px] font-display font-black leading-tight shadow ${
                           h.tier === 'UR'
                             ? 'bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950'
                             : 'bg-amber-300 text-slate-950'
@@ -984,7 +1005,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                         ★L
                       </span>
                     )}
-                    <span className="absolute bottom-0 inset-x-0 bg-black/85 text-[8px] font-mono font-bold text-center text-amber-300 leading-tight">
+                    <span className="absolute bottom-0 inset-x-0 bg-black/85 text-[8px] ml:text-[7px] font-mono font-bold text-center text-amber-300 leading-tight">
                       {roster[hid]?.level ?? 1}
                     </span>
                   </div>
@@ -992,7 +1013,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               })}
               {activePetDef && activeOwnedPet && (
                 <div
-                  className="relative w-9 h-9 sm:w-9 sm:h-9 md:w-11 md:h-11 rounded-full overflow-hidden border-2 bg-slate-950 shadow-md p-0.5 flex items-center justify-center"
+                  className="relative w-9 h-9 sm:w-9 sm:h-9 md:w-11 md:h-11 ml:w-7 ml:h-7 rounded-full overflow-hidden border-2 bg-slate-950 shadow-md p-0.5 flex items-center justify-center"
                   style={{ borderColor: activePetDef.themeColor }}
                   title={`Companion Pet: ${activePetDef.name} (R${activeOwnedPet.rank} Lv.${activeOwnedPet.level})`}
                 >
@@ -1009,40 +1030,40 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 </div>
               )}
             </div>
-            <div className="text-right sm:text-left pr-1">
-              <div className="text-[9px] uppercase tracking-widest text-amber-300 font-black flex items-center justify-end sm:justify-start gap-1 leading-none">
-                <Users className="w-3 h-3" />
-                <span>
+            <div className="text-right sm:text-left pr-1 ml:pr-0.5 min-w-0 max-w-[110px] ml:max-w-[78px]">
+              <div className="text-[9px] ml:text-[8px] uppercase tracking-widest text-amber-300 font-black flex items-center justify-end sm:justify-start gap-1 leading-none truncate">
+                <Users className="w-3 h-3 ml:w-2.5 ml:h-2.5 shrink-0" />
+                <span className="truncate">
                   P{activePresetIndex + 1}: {activePreset.name}
                 </span>
               </div>
               {synergyPills.length > 0 ? (
-                <div className="flex items-center justify-end sm:justify-start gap-1 text-[11px] font-bold mt-1">
+                <div className="flex items-center justify-end sm:justify-start gap-1 text-[11px] ml:text-[9px] font-bold mt-1 ml:mt-0.5 truncate">
                   <Crown
-                    className="w-3 h-3"
+                    className="w-3 h-3 ml:w-2.5 ml:h-2.5 shrink-0"
                     style={{ color: synergyPills[0].color }}
                   />
-                  <span style={{ color: synergyPills[0].color }}>
+                  <span className="truncate" style={{ color: synergyPills[0].color }}>
                     {synergyPills[0].shortLabel}
                   </span>
                 </div>
               ) : (
-                <div className="text-[11px] text-cyan-200 font-bold mt-0.5 group-hover:text-amber-200">
-                  Manage Party →
+                <div className="text-[11px] ml:text-[9px] text-cyan-200 font-bold mt-0.5 group-hover:text-amber-200 truncate">
+                  Party →
                 </div>
               )}
             </div>
           </button>
 
           {/* Illustrated Art-Style Mode Cards: RIFT DUNGEONS + ASTRAL SPIRE + ENDGAME SANCTUM + CAMPAIGN */}
-          <div className="pointer-events-auto grid grid-cols-2 sm:flex items-stretch gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto">
+          <div className="pointer-events-auto grid grid-cols-2 sm:flex items-stretch gap-1.5 sm:gap-2 ml:gap-1.5 w-full sm:w-auto sm:ml-auto ml:flex-1 ml:min-w-0">
             {/* Art Card 1: Dedicated Farming Dungeons Button */}
             <button
               onClick={() => {
                 audioManager.playSfx('button');
                 onOpenDungeon('GOLD_VAULT');
               }}
-              className="relative h-[66px] sm:h-[74px] md:h-[86px] sm:w-[144px] md:w-[168px] rounded-2xl overflow-hidden border-2 border-fuchsia-400/75 hover:border-cyan-300 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_22px_rgba(192,132,252,0.3)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+              className="relative h-[66px] sm:h-[74px] md:h-[86px] ml:h-[52px] sm:w-[144px] md:w-[168px] ml:w-auto ml:flex-1 ml:min-w-0 rounded-2xl ml:rounded-xl overflow-hidden border-2 border-fuchsia-400/75 hover:border-cyan-300 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_22px_rgba(192,132,252,0.3)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <ModeArtBanner
                 primarySrc="/assets/ui/card_rift_dungeons.webp"
@@ -1058,18 +1079,18 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               />
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-fuchsia-400 via-cyan-300 to-transparent opacity-90" />
 
-              <div className="relative z-10 h-full px-2.5 sm:px-3 py-2 flex flex-col justify-between">
+              <div className="relative z-10 h-full px-2.5 sm:px-3 ml:px-2 py-2 ml:py-1.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[8px] sm:text-[9px] font-display font-black uppercase tracking-[0.16em] text-fuchsia-300 leading-none truncate">
+                  <span className="text-[8px] sm:text-[9px] ml:text-[7.5px] font-display font-black uppercase tracking-[0.16em] text-fuchsia-300 leading-none truncate">
                     FARMING
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-slate-950/85 border border-fuchsia-400/60 font-mono text-[8px] sm:text-[9px] font-black text-cyan-200 leading-none shrink-0">
+                  <span className="px-1.5 ml:px-1 py-0.5 rounded-md bg-slate-950/85 border border-fuchsia-400/60 font-mono text-[8px] sm:text-[9px] ml:text-[8px] font-black text-cyan-200 leading-none shrink-0">
                     {totalDungeonFreeLeft}/{totalDungeonDailyMax}
                     {(dungeonTickets ?? 0) > 0 && ` +${dungeonTickets}`}
                   </span>
                 </div>
                 <div>
-                  <div className="font-display text-xs sm:text-sm md:text-base font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(192,132,252,0.85)] leading-none group-hover:text-cyan-200 transition truncate">
+                  <div className="font-display text-xs sm:text-sm md:text-base ml:text-xs font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(192,132,252,0.85)] leading-none group-hover:text-cyan-200 transition truncate">
                     DUNGEONS
                   </div>
                   <div className="hidden sm:block ls-hide text-[9px] md:text-[10px] font-bold text-fuchsia-100/85 mt-0.5 truncate">
@@ -1085,7 +1106,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 onNavigate('SPIRE');
               }}
-              className="relative h-[66px] sm:h-[74px] md:h-[86px] sm:w-[144px] md:w-[168px] rounded-2xl overflow-hidden border-2 border-cyan-400/80 hover:border-amber-300 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_22px_rgba(56,232,255,0.28)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+              className="relative h-[66px] sm:h-[74px] md:h-[86px] ml:h-[52px] sm:w-[144px] md:w-[168px] ml:w-auto ml:flex-1 ml:min-w-0 rounded-2xl ml:rounded-xl overflow-hidden border-2 border-cyan-400/80 hover:border-amber-300 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_22px_rgba(56,232,255,0.28)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <ModeArtBanner
                 primarySrc="/assets/environments/env_region_2.webp"
@@ -1101,17 +1122,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               />
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-300 via-amber-300 to-transparent opacity-90" />
 
-              <div className="relative z-10 h-full px-2.5 sm:px-3 py-2 flex flex-col justify-between">
+              <div className="relative z-10 h-full px-2.5 sm:px-3 ml:px-2 py-2 ml:py-1.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[8px] sm:text-[9px] font-display font-black uppercase tracking-[0.16em] text-cyan-300 leading-none truncate">
+                  <span className="text-[8px] sm:text-[9px] ml:text-[7.5px] font-display font-black uppercase tracking-[0.16em] text-cyan-300 leading-none truncate">
                     120F TOWER
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-slate-950/85 border border-cyan-400/60 font-mono text-[8px] sm:text-[9px] font-black text-amber-200 leading-none shrink-0">
+                  <span className="px-1.5 ml:px-1 py-0.5 rounded-md bg-slate-950/85 border border-cyan-400/60 font-mono text-[8px] sm:text-[9px] ml:text-[8px] font-black text-amber-200 leading-none shrink-0">
                     F{spireHighestFloor ?? 0}/{SPIRE_MAX_FLOOR}
                   </span>
                 </div>
                 <div>
-                  <div className="font-display text-xs sm:text-sm md:text-base font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(56,232,255,0.85)] leading-none group-hover:text-amber-200 transition truncate">
+                  <div className="font-display text-xs sm:text-sm md:text-base ml:text-xs font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(56,232,255,0.85)] leading-none group-hover:text-amber-200 transition truncate">
                     SPIRE
                   </div>
                   <div className="hidden sm:block ls-hide text-[9px] md:text-[10px] font-bold text-cyan-100/85 mt-0.5 truncate">
@@ -1127,7 +1148,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 onNavigate('ENDGAME');
               }}
-              className="relative h-[66px] sm:h-[74px] md:h-[86px] sm:w-[156px] md:w-[186px] rounded-2xl overflow-hidden border-2 border-rose-400/85 hover:border-amber-300 shadow-[0_10px_28px_rgba(0,0,0,0.8),0_0_24px_rgba(244,63,94,0.34)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+              className="relative h-[66px] sm:h-[74px] md:h-[86px] ml:h-[52px] sm:w-[156px] md:w-[186px] ml:w-auto ml:flex-1 ml:min-w-0 rounded-2xl ml:rounded-xl overflow-hidden border-2 border-rose-400/85 hover:border-amber-300 shadow-[0_10px_28px_rgba(0,0,0,0.8),0_0_24px_rgba(244,63,94,0.34)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <ModeArtBanner
                 primarySrc="/assets/ui/card_endgame_raid.webp"
@@ -1143,13 +1164,13 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               />
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-amber-300 to-transparent opacity-95" />
 
-              <div className="relative z-10 h-full px-2.5 sm:px-3 py-2 flex flex-col justify-between">
+              <div className="relative z-10 h-full px-2.5 sm:px-3 ml:px-2 py-2 ml:py-1.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-[8px] sm:text-[9px] font-display font-black uppercase tracking-[0.16em] text-rose-300 leading-none truncate">
+                  <span className="text-[8px] sm:text-[9px] ml:text-[7.5px] font-display font-black uppercase tracking-[0.16em] text-rose-300 leading-none truncate">
                     ENDGAME
                   </span>
                   <div className="flex items-center gap-1 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded-md bg-rose-600/90 border border-amber-300/75 font-display text-[7px] sm:text-[8px] font-black text-amber-100 leading-none uppercase">
+                    <span className="px-1.5 ml:px-1 py-0.5 rounded-md bg-rose-600/90 border border-amber-300/75 font-display text-[7px] sm:text-[8px] font-black text-amber-100 leading-none uppercase">
                       NEW
                     </span>
                     {endgameBadges > 0 && (
@@ -1160,7 +1181,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="font-display text-xs sm:text-sm md:text-base font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(244,63,94,0.9)] leading-none group-hover:text-amber-200 transition truncate">
+                  <div className="font-display text-xs sm:text-sm md:text-base ml:text-xs font-black tracking-[0.1em] text-white drop-shadow-[0_2px_10px_rgba(244,63,94,0.9)] leading-none group-hover:text-amber-200 transition truncate">
                     RAID &amp; RIFT
                   </div>
                   <div className="hidden sm:block ls-hide text-[9px] md:text-[10px] font-bold text-rose-100/85 mt-0.5 truncate">
@@ -1176,7 +1197,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 audioManager.playSfx('button');
                 setShowMap(true);
               }}
-              className="relative h-[66px] sm:h-[74px] md:h-[86px] sm:w-[178px] md:w-[218px] rounded-2xl overflow-hidden border-2 border-amber-300/90 hover:border-yellow-200 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_26px_rgba(245,200,76,0.4)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+              className="relative h-[66px] sm:h-[74px] md:h-[86px] ml:h-[52px] sm:w-[178px] md:w-[218px] ml:w-auto ml:flex-[1.2] ml:min-w-0 rounded-2xl ml:rounded-xl overflow-hidden border-2 border-amber-300/90 hover:border-yellow-200 shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_26px_rgba(245,200,76,0.4)] text-left group transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <ModeArtBanner
                 primarySrc="/assets/ui/card_campaign_battle.webp"
@@ -1198,9 +1219,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 </span>
               )}
 
-              <div className="relative z-10 h-full px-2.5 sm:px-3.5 py-2 flex flex-col justify-between">
-                <div className="text-[8px] sm:text-[9px] font-display font-black uppercase tracking-[0.16em] text-amber-300 flex items-center gap-1 leading-none truncate pr-6">
-                  <GameIcon name="worldmap" className="w-3.5 h-3.5" />
+              <div className="relative z-10 h-full px-2.5 sm:px-3.5 ml:px-2 py-2 ml:py-1.5 flex flex-col justify-between">
+                <div className="text-[8px] sm:text-[9px] ml:text-[7.5px] font-display font-black uppercase tracking-[0.16em] text-amber-300 flex items-center gap-1 leading-none truncate pr-6 ml:pr-1">
+                  <GameIcon name="worldmap" className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
                   {activeDifficulty !== 'NORMAL' && (
                     <span
                       className="px-1.5 py-0.5 rounded bg-slate-950/90 border text-[7px] font-black tracking-wider shrink-0"
@@ -1216,16 +1237,16 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     CH.{selectedRegion.chapter} {selectedRegion.name.toUpperCase()}
                   </span>
                 </div>
-                <div className="flex items-end justify-between gap-2">
+                <div className="flex items-end justify-between gap-2 ml:gap-1">
                   <div className="min-w-0">
-                    <div className="font-display text-sm sm:text-base md:text-lg font-black tracking-[0.1em] text-white text-glow-gold leading-none group-hover:text-amber-200 transition truncate">
+                    <div className="font-display text-sm sm:text-base md:text-lg ml:text-xs font-black tracking-[0.1em] text-white text-glow-gold leading-none group-hover:text-amber-200 transition truncate">
                       CAMPAIGN
                     </div>
                     <div className="ls-hide text-[9px] md:text-[10px] font-bold text-amber-100/90 mt-0.5 truncate">
                       {selectedStage.code} {selectedStage.name}
                     </div>
                   </div>
-                  <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-slate-950/85 border-2 border-amber-300/90 p-1 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(245,200,76,0.55)]">
+                  <div className="w-8 h-8 md:w-9 md:h-9 ml:w-6 ml:h-6 rounded-full bg-slate-950/85 border-2 border-amber-300/90 p-1 ml:p-0.5 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(245,200,76,0.55)]">
                     <GameIcon
                       name="battle"
                       className="w-full h-full group-hover:scale-110 transition"

@@ -3517,8 +3517,8 @@ export class CombatEngine {
     const minWorldY = viewH - scaledH;
     const maxWorldY = 0;
 
-    // Place visual midpoint slightly below 50% (0.55) to compensate for taller Top Boss HP Card vs Bottom Deck
-    const screenAnchorY = viewW < viewH ? 0.54 : 0.555;
+    // Place visual midpoint slightly higher on short mobile landscape so fighting lane centers between slim top bar & bottom deck
+    const screenAnchorY = viewW < viewH ? 0.54 : viewH < 520 ? 0.515 : 0.555;
     const rawWorldX = viewW * 0.5 - this.cameraX * finalScale;
     const rawWorldY = viewH * screenAnchorY - this.cameraY * finalScale;
     const clampedX = Math.max(minWorldX, Math.min(maxWorldX, rawWorldX + shakeX));
@@ -3707,6 +3707,13 @@ export class CombatEngine {
     } else {
       useCombatStore.getState().setAiming(null);
     }
+  }
+
+  public cancelSkillAim(): void {
+    if (this.skillExec.pendingAim) {
+      this.skillExec.cancelAiming();
+    }
+    useCombatStore.getState().setAiming(null);
   }
 
   public forceFinishCurrentBattle(): void {

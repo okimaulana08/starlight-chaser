@@ -166,35 +166,35 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
       <StarlightBackdrop variant="CODEX" accentColor={floorInfo.themeColor} />
 
       {/* TOP HEADER */}
-      <div className="relative z-20 shrink-0 px-3 sm:px-5 py-2.5 sm:py-3 border-b border-cyan-400/25 bg-slate-950/75 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="relative z-20 shrink-0 safe-x py-2.5 sm:py-3 ml:py-1.5 border-b border-cyan-400/25 bg-slate-950/75 backdrop-blur-md flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5">
+        <div className="flex items-center gap-2.5 ml:gap-1.5 min-w-0">
           <RpgBackButton onClick={onBack} />
           <div className="min-w-0">
-            <div className="text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em] text-cyan-300 leading-none">
+            <div className="ls-hide text-[9px] sm:text-[10px] font-display font-black uppercase tracking-[0.24em] text-cyan-300 leading-none">
               ENDGAME 120-FLOOR ASCENSION TOWER • 💎 FIRST-CLEAR CRYSTALS EVERY FLOOR
             </div>
-            <h1 className="font-display text-base sm:text-xl font-black text-white text-glow-gold leading-tight truncate flex items-center gap-2">
+            <h1 className="font-display text-base sm:text-xl ml:text-sm font-black text-white text-glow-gold leading-tight truncate flex items-center gap-2 ml:gap-1.5">
               <span>Astral Spire</span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 font-mono text-[11px] text-amber-200">
+              <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-amber-400/20 border border-amber-300/60 font-mono text-[11px] ml:text-[10px] text-amber-200">
                 Cleared {highest}/{SPIRE_MAX_FLOOR}
               </span>
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 ml:gap-1 flex-wrap ml:flex-nowrap shrink-0">
           <RpgButton
             variant={dailyTributeReady ? 'emerald' : 'slate'}
             size="sm"
             onClick={handleDailyTribute}
-            className="relative font-display font-black uppercase tracking-wider"
+            className="relative font-display font-black uppercase tracking-wider ml:px-2 ml:py-1 ml:text-[10px]"
           >
-            <Gift className="w-3.5 h-3.5" />
+            <Gift className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
             <span>
               {highest < 1
                 ? 'Daily Tribute (Clear F1)'
                 : dailyTributeReady
-                  ? `Claim Daily Tribute (F${highest})`
+                  ? `Claim Tribute (F${highest})`
                   : 'Tribute Claimed'}
             </span>
             {dailyTributeReady && (
@@ -207,19 +207,19 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
               audioManager.playSfx('button');
               setShowPartyModal(true);
             }}
-            className="rpg-panel-subtle hover:border-amber-400 px-2.5 py-1.5 text-xs font-bold text-cyan-200 flex items-center gap-1.5 transition"
+            className="rpg-panel-subtle hover:border-amber-400 px-2.5 py-1.5 ml:px-2 ml:py-1 text-xs ml:text-[10px] font-bold text-cyan-200 flex items-center gap-1.5 ml:gap-1 transition"
           >
-            <Users className="w-3.5 h-3.5 text-amber-300" />
+            <Users className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300" />
             <span className="font-mono">PWR {squadPower.toLocaleString()}</span>
           </button>
         </div>
       </div>
 
       {/* MAIN TWO-PANE BODY */}
-      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 py-3 sm:py-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 pb-4">
+      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto safe-x py-3 sm:py-4 ml:py-2 no-scrollbar">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-4 ml:gap-2.5 pb-4 ml:pb-2">
           {/* LEFT: 3-STRATUM + 120-FLOOR TOWER LADDER */}
-          <div className="lg:col-span-5 rpg-panel p-3.5 space-y-3 border-cyan-400/35">
+          <div className="lg:col-span-5 ml:col-span-5 rpg-panel p-3.5 ml:p-2 space-y-3 ml:space-y-2 border-cyan-400/35">
             {/* 3 Stratum Tabs (Normal F1-40 | Hard F41-80 | Hell F81-120) */}
             <div className="grid grid-cols-3 gap-1.5">
               {SPIRE_STRATA.map((st) => {
@@ -351,11 +351,11 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
           </div>
 
           {/* RIGHT: SELECTED FLOOR TACTICAL BRIEFING */}
-          <div className="lg:col-span-7 rpg-panel overflow-hidden border-amber-400/40 flex flex-col">
+          <div className="lg:col-span-7 ml:col-span-7 rpg-panel overflow-hidden border-amber-400/40 flex flex-col">
             <CornerFiligree color={floorInfo.themeColor} size={10} opacity={0.75} />
 
             {/* Scenic Biome Header Banner */}
-            <div className="relative h-44 sm:h-52 overflow-hidden border-b border-white/10">
+            <div className="relative h-44 sm:h-52 ml:h-24 overflow-hidden border-b border-white/10">
               <img
                 src={floorInfo.arenaAsset}
                 alt={floorInfo.title}
@@ -388,10 +388,10 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                 />
               )}
 
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pr-36 sm:pr-44">
-                <div className="flex items-center gap-2 flex-wrap mb-1">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 ml:p-2.5 pr-36 sm:pr-44 ml:pr-24">
+                <div className="flex items-center gap-2 ml:gap-1 flex-wrap mb-1 ml:mb-0.5">
                   <span
-                    className="px-2 py-0.5 rounded-full text-[9px] font-display font-black uppercase tracking-[0.16em] bg-slate-950/90 border"
+                    className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[9px] ml:text-[8px] font-display font-black uppercase tracking-[0.16em] bg-slate-950/90 border"
                     style={{
                       borderColor: floorInfo.stratum.color,
                       color: floorInfo.stratum.color,
@@ -400,7 +400,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                     {floorInfo.stratum.name}
                   </span>
                   <span
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-display font-black uppercase tracking-[0.18em] bg-slate-950/90 border"
+                    className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.18em] bg-slate-950/90 border"
                     style={{
                       borderColor: floorInfo.modifier.color,
                       color: floorInfo.modifier.color,
@@ -413,25 +413,25 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                         : `FLOOR ${floorInfo.floor} TRIAL`}
                   </span>
                   {floorCleared && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-display font-black uppercase">
+                    <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] ml:text-[8px] font-display font-black uppercase">
                       ★ CLEARED
                     </span>
                   )}
                 </div>
-                <h2 className="font-display text-xl sm:text-3xl font-black text-white text-glow-gold leading-tight">
+                <h2 className="font-display text-xl sm:text-3xl ml:text-base font-black text-white text-glow-gold leading-tight">
                   {floorInfo.title}
                 </h2>
-                <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-white/15 text-xs">
-                  <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: floorInfo.modifier.color }} />
+                <div className="mt-1.5 ml:mt-0.5 inline-flex items-center gap-1.5 px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-slate-950/85 border border-white/15 text-xs ml:text-[10px]">
+                  <Zap className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" style={{ color: floorInfo.modifier.color }} />
                   <span className="font-bold text-white">{floorInfo.modifier.name}:</span>
-                  <span className="text-slate-300">{floorInfo.modifier.desc}</span>
+                  <span className="text-slate-300 truncate max-w-[260px]">{floorInfo.modifier.desc}</span>
                 </div>
               </div>
             </div>
 
             {/* Floor Details & Rewards */}
-            <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
-              <div className="space-y-4">
+            <div className="p-4 sm:p-5 ml:p-2.5 space-y-4 ml:space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="space-y-4 ml:space-y-2">
                 {/* Power & Active Faction Resonance Strip */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="rounded-xl bg-slate-950/80 border border-white/10 p-3 flex items-center justify-between">

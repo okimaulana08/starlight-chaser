@@ -240,7 +240,7 @@ export const RpgBackButton: React.FC<{
     whileHover={{ y: -1, borderColor: 'rgba(253,224,71,0.75)' }}
     whileTap={{ scale: 0.94 }}
     transition={{ type: 'spring', stiffness: 440, damping: 24 }}
-    className="relative overflow-hidden rounded-xl px-3 py-1.5 sm:py-2 text-xs font-display font-extrabold uppercase tracking-wider text-slate-100 hover:text-amber-300 flex items-center gap-1.5 shrink-0"
+    className="relative overflow-hidden rounded-xl ml:rounded-lg px-3 py-1.5 sm:py-2 ml:px-2 ml:py-1 text-xs ml:text-[11px] font-display font-extrabold uppercase tracking-wider text-slate-100 hover:text-amber-300 flex items-center gap-1.5 ml:gap-1 shrink-0"
     style={{
       background:
         'linear-gradient(180deg, rgba(26, 37, 74, 0.94) 0%, rgba(11, 17, 38, 0.96) 100%)',
@@ -249,8 +249,8 @@ export const RpgBackButton: React.FC<{
         '0 6px 16px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,251,235,0.22), inset 0 -2px 0 rgba(2,6,23,0.75)',
     }}
   >
-    <ArrowLeft className="w-4 h-4 text-amber-300" />
-    <span className="hidden sm:inline">{label}</span>
+    <ArrowLeft className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
+    <span className="hidden sm:inline ml:hidden">{label}</span>
   </motion.button>
 );
 
@@ -283,7 +283,7 @@ export function RpgTabs<T extends string>({
 }: RpgTabsProps<T>) {
   return (
     <div
-      className={`relative inline-flex items-center gap-1 p-1 rounded-xl border border-amber-400/30 bg-slate-950/85 backdrop-blur-md shadow-[0_8px_22px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] ${
+      className={`relative inline-flex items-center gap-1 ml:gap-0.5 p-1 ml:p-0.5 rounded-xl ml:rounded-lg border border-amber-400/30 bg-slate-950/85 backdrop-blur-md shadow-[0_8px_22px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
     >
@@ -300,7 +300,7 @@ export function RpgTabs<T extends string>({
             }}
             className={`relative z-10 ${
               fullWidth ? 'flex-1' : 'shrink-0'
-            } px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+            } px-3 sm:px-4 ml:px-2 py-1.5 ml:py-1 text-[11px] sm:text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-wider rounded-lg ml:rounded-md transition-colors flex items-center justify-center gap-1.5 ml:gap-1 ${
               active ? 'text-slate-950' : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -308,7 +308,7 @@ export function RpgTabs<T extends string>({
               <motion.div
                 layoutId={layoutId}
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-lg -z-10"
+                className="absolute inset-0 rounded-lg ml:rounded-md -z-10"
                 style={{
                   background: isCyan
                     ? 'linear-gradient(180deg, #a5f3fc 0%, #38e8ff 45%, #0284c7 100%)'
@@ -320,7 +320,7 @@ export function RpgTabs<T extends string>({
                 }}
               />
             )}
-            {item.icon && <GameIcon name={item.icon} className="w-4 h-4" />}
+            {item.icon && <GameIcon name={item.icon} className="w-4 h-4 ml:w-3.5 ml:h-3.5" />}
             <span className="truncate">{item.label}</span>
           </button>
         );
@@ -458,7 +458,7 @@ export const RpgEquipSlot: React.FC<{
       whileHover={{ x: -2, scale: 1.03 }}
       whileTap={{ scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-      className="relative sm:w-36 px-1.5 sm:px-2 py-1.5 rounded-xl text-left flex items-center gap-2 overflow-hidden backdrop-blur-md transition-colors"
+      className="relative sm:w-36 ml:w-auto px-1.5 sm:px-2 py-1.5 ml:p-1 rounded-xl ml:rounded-lg text-left flex items-center gap-2 ml:gap-0 overflow-hidden backdrop-blur-md transition-colors"
       style={{
         background: selected
           ? `linear-gradient(135deg, ${accentColor}30 0%, rgba(14, 21, 48, 0.95) 60%, rgba(7, 10, 24, 0.98) 100%)`
@@ -470,12 +470,13 @@ export const RpgEquipSlot: React.FC<{
             ? `0 6px 14px rgba(0,0,0,0.58), inset 0 0 14px ${accentColor}1f`
             : '0 6px 14px rgba(0,0,0,0.52)',
       }}
+      title={isRelic ? `Relic: ${relicName ?? 'Empty'}` : `${label}${item ? ` +${item.enhanceLevel}` : ' (Empty)'}`}
     >
       <CornerFiligree color={selected ? '#fde047' : enhanceLvl >= 15 ? '#f0abfc' : accentColor} size={7} opacity={selected || enhanceLvl >= 12 ? 0.92 : 0.45} />
 
       {/* Sculpted Square Jewel Socket Icon (Aura & Shine strictly inside this square frame!) */}
       <div
-        className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
+        className={`relative w-8 h-8 sm:w-9 sm:h-9 ml:w-7 ml:h-7 rounded-lg ml:rounded-md flex items-center justify-center shrink-0 overflow-hidden ${auraClass}`}
         style={{
           background: filled
             ? `radial-gradient(circle at 50% 45%, ${accentColor}44 0%, rgba(8, 12, 28, 0.96) 76%)`
@@ -486,20 +487,31 @@ export const RpgEquipSlot: React.FC<{
         {isRelic ? (
           <GameIcon
             name="relic"
-            className={`w-6 h-6 sm:w-7 sm:h-7 ${filled ? '' : 'opacity-40 grayscale'}`}
+            className={`w-6 h-6 sm:w-7 sm:h-7 ml:w-5 ml:h-5 ${filled ? '' : 'opacity-40 grayscale'}`}
           />
         ) : slot ? (
           <EquipIcon
             slot={slot}
             rarity={item?.rarity}
-            className={`w-6 h-6 sm:w-7 sm:h-7 ${filled ? '' : 'opacity-35 grayscale'}`}
+            className={`w-6 h-6 sm:w-7 sm:h-7 ml:w-5 ml:h-5 ${filled ? '' : 'opacity-35 grayscale'}`}
           />
         ) : null}
         {!isRelic && <GearAuraShine level={enhanceLvl} />}
+        {/* Compact enhancement badge overlay ONLY on Mobile Landscape */}
+        {!isRelic && item && (
+          <span
+            className="hidden ml:block absolute bottom-0 right-0 px-0.5 rounded-tl bg-slate-950/90 text-[7px] font-mono font-black leading-none"
+            style={{
+              color: enhanceLvl >= 15 ? '#f0abfc' : enhanceLvl >= 12 ? '#fde047' : accentColor,
+            }}
+          >
+            +{item.enhanceLevel}
+          </span>
+        )}
       </div>
 
       {/* Label, Enhancement Level Pill (outside icon box!) & Set Name */}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 ml:hidden">
         <div className="flex items-center justify-between gap-1">
           <div
             className="text-[7px] sm:text-[8px] font-display font-black uppercase tracking-[0.06em] leading-none truncate"

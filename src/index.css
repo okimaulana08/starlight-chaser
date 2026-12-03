@@ -24,20 +24,50 @@
   }
 }
 
-/* Mobile notched-device safe-area helpers */
-.safe-area-pad {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
+@layer utilities {
+  /* Mobile notched-device safe-area helpers (Top/Bottom + Left/Right Dynamic Island in Landscape!) */
+  .safe-area-pad {
+    padding-top: max(0.45rem, env(safe-area-inset-top));
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+  }
+
+  .safe-x {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .safe-left {
+    left: max(0.5rem, env(safe-area-inset-left));
+  }
+
+  .safe-right {
+    right: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .safe-top {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
-.safe-top {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
-}
-
-.safe-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+@media (min-width: 640px) and (min-height: 521px) {
+  .safe-x {
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
 }
 
 .touch-canvas {
@@ -217,16 +247,35 @@
   transform: scale(0.92);
 }
 
-/* Mobile Landscape Short-Viewport Helpers (e.g. 844x390, 667x375, 915x412) */
-@media (max-height: 500px) and (orientation: landscape) {
+/* Mobile Landscape Short-Viewport Helpers (e.g. 667x375, 740x360, 844x390, 915x412, 932x430) */
+@media (max-height: 520px) and (orientation: landscape) {
   .ls-hide {
     display: none !important;
   }
   .ls-compact-pad {
-    padding: 0.3rem 0.65rem !important;
+    padding-top: max(0.25rem, env(safe-area-inset-top)) !important;
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(0.5rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.5rem, env(safe-area-inset-right)) !important;
   }
   .ls-tight-gap {
-    gap: 0.35rem !important;
+    gap: 0.25rem !important;
+  }
+  .safe-top {
+    padding-top: max(0.35rem, env(safe-area-inset-top));
+  }
+  .safe-bottom {
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Portrait phone rotate-hint banner helper (hidden on desktop, tablet & landscape!) */
+.portrait-rotate-hint {
+  display: none;
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  .portrait-rotate-hint {
+    display: flex;
   }
 }
 

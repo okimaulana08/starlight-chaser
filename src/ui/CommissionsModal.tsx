@@ -288,7 +288,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/86 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/86 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.93, y: 16 }}
@@ -296,12 +296,12 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border-2 border-amber-400/65 shadow-[0_26px_84px_rgba(0,0,0,0.94)]"
+            className="relative rpg-panel w-full max-w-3xl max-h-[90dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-2 border-amber-400/65 shadow-[0_26px_84px_rgba(0,0,0,0.94)]"
           >
             <CornerFiligree color="#f5c84c" size={12} opacity={0.9} />
 
             {/* SCENIC ILLUSTRATED GUILD DISPATCH BANNER HEADER */}
-            <div className="relative shrink-0 h-[104px] sm:h-[114px] overflow-hidden border-b border-amber-400/35">
+            <div className="relative shrink-0 h-[104px] sm:h-[114px] ml:h-[64px] overflow-hidden border-b border-amber-400/35">
               <img
                 src={
                   bannerFallback

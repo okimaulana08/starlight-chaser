@@ -890,33 +890,33 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
           </div>
 
           {/* FLOATING FULL-SCREEN RPG CHROME */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 z-40 flex flex-col gap-1.5 safe-area-pad sm:p-3 ls-compact-pad">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="pointer-events-auto flex items-center gap-2">
+          <div className="pointer-events-none absolute top-0 inset-x-0 z-40 flex flex-col gap-1.5 ml:gap-1 safe-area-pad sm:p-3 ml:py-1 ml:safe-x ls-compact-pad">
+            <div className="flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5">
+              <div className="pointer-events-auto flex items-center gap-2 ml:gap-1.5">
                 <button
                   onClick={() => {
                     audioManager.playSfx('button');
                     onClose();
                   }}
-                  className="rpg-blade px-3 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5"
+                  className="rpg-blade px-3 py-1.5 ml:px-2 ml:py-1 text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 ml:gap-1"
                 >
-                  <ArrowLeft className="w-4 h-4 text-amber-300" />
-                  <span className="hidden sm:inline">Lobby</span>
+                  <ArrowLeft className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
+                  <span className="hidden sm:inline ml:hidden">Lobby</span>
                 </button>
 
                 <div
-                  className="rpg-panel-subtle px-3 py-1 flex items-center gap-2 border-l-4"
+                  className="rpg-panel-subtle px-3 py-1 ml:px-2 ml:py-0.5 flex items-center gap-2 ml:gap-1.5 border-l-4"
                   style={{ borderLeftColor: activeDiffCfg.themeColor }}
                 >
-                  <GameIcon name="worldmap" className="w-6 h-6 sm:w-7 sm:h-7" />
+                  <GameIcon name="worldmap" className="w-6 h-6 sm:w-7 sm:h-7 ml:w-5 ml:h-5" />
                   <div>
                     <div
-                      className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.22em] leading-none"
+                      className="text-[8px] sm:text-[9px] ml:text-[7.5px] font-black uppercase tracking-[0.22em] leading-none"
                       style={{ color: activeDiffCfg.themeColor }}
                     >
                       {activeDiffCfg.shortLabel} {activeDiffCfg.label} • {unlockedRegionsCount}/10 REALMS
                     </div>
-                    <h1 className="font-display text-xs sm:text-lg font-black text-white text-glow-gold leading-tight">
+                    <h1 className="font-display text-xs sm:text-lg ml:text-xs font-black text-white text-glow-gold leading-tight">
                       WORLD OF AETHERIA
                     </h1>
                   </div>
@@ -924,7 +924,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
               </div>
 
               {/* CAMPAIGN WORLD LEVEL SELECTOR (WL 1 NORMAL | WL 2 HARD | WL 3 HELL) */}
-              <div className="pointer-events-auto order-3 sm:order-2 w-full sm:w-auto flex justify-center">
+              <div className="pointer-events-auto order-3 sm:order-2 ml:order-2 w-full sm:w-auto ml:w-auto flex justify-center">
                 {renderWorldLevelSwitcher(false)}
               </div>
 
