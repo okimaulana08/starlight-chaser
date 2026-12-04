@@ -1006,9 +1006,9 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
           </div>
 
           {/* Bottom Floating Region Dossier & Quick-Jump Compass */}
-          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-40 safe-area-pad sm:p-3 ls-compact-pad flex flex-col items-center gap-1.5">
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 z-40 safe-area-pad sm:p-3 ml:py-1 ml:safe-x ls-compact-pad flex flex-col items-center gap-1.5 ml:gap-1">
             {/* Compact Floating 1–10 Quick-Jump Strip */}
-            <div className="pointer-events-auto flex items-center gap-1 max-w-full overflow-x-auto px-2 py-1 bg-slate-950/85 border border-amber-400/25 backdrop-blur-md rounded-full">
+            <div className="pointer-events-auto flex items-center gap-1 max-w-full overflow-x-auto no-scrollbar px-2 py-1 ml:py-0.5 bg-slate-950/85 border border-amber-400/25 backdrop-blur-md rounded-full">
               {REGIONS.map((r) => {
                 const open = isRegionUnlocked(r.id, clearedStages, worldDifficulty);
                 const sel = r.id === focusedRegion.id;
@@ -1016,7 +1016,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   <button
                     key={r.id}
                     onClick={() => selectRegionOnAtlas(r)}
-                    className={`shrink-0 px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
+                    className={`shrink-0 px-2.5 py-0.5 sm:py-1 ml:px-2 ml:py-0.5 rounded-full text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
                       sel
                         ? 'bg-amber-400 text-slate-950 shadow-[0_0_14px_rgba(245,200,76,0.7)]'
                         : open
@@ -1041,19 +1041,19 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
               const chestReady = focusedCleared >= focusedRegion.stageCount && !chestClaimed;
               return (
                 <div
-                  className="pointer-events-auto rpg-panel w-full max-w-4xl px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
+                  className="pointer-events-auto rpg-panel w-full max-w-4xl px-3 sm:px-4 py-2 sm:py-2.5 ml:px-2.5 ml:py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ml:gap-2"
                   style={{ borderColor: `${activeDiffCfg.themeColor}70` }}
                 >
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="flex items-center gap-2.5 sm:gap-3 ml:gap-2 min-w-0 flex-1">
                     <img
                       src={getRegionEmblemSrc(focusedRegion, focusedRegionUnlocked)}
                       alt={focusedRegion.name}
-                      className="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+                      className="w-10 h-10 sm:w-12 sm:h-12 ml:w-8 ml:h-8 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5 ml:gap-1">
                         <span
-                          className="px-2 py-0.5 rounded text-[9px] font-black uppercase border bg-black/80"
+                          className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-black uppercase border bg-black/80"
                           style={{
                             borderColor: focusedRegion.themeColor,
                             color: focusedRegion.themeColor,
@@ -1063,7 +1063,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                         </span>
                         {worldDifficulty !== 'NORMAL' && (
                           <span
-                            className="px-2 py-0.5 rounded text-[9px] font-display font-black uppercase border bg-black/80"
+                            className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-display font-black uppercase border bg-black/80"
                             style={{
                               borderColor: activeDiffCfg.themeColor,
                               color: activeDiffCfg.themeColor,
@@ -1077,16 +1077,16 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                             {FACTIONS[focusedRegion.faction].name}
                           </span>
                         )}
-                        <span className="text-[10px] font-mono text-amber-300 font-bold">
+                        <span className="text-[10px] ml:text-[9px] font-mono text-amber-300 font-bold">
                           PWR {pwrRange[0].toLocaleString()}–{pwrRange[1].toLocaleString()}
                         </span>
-                        <span className="text-[10px] text-fuchsia-300 font-bold flex items-center gap-1">
-                          <Skull className="w-3 h-3" /> {focusedRegion.bossName}
+                        <span className="text-[10px] ml:text-[9px] text-fuchsia-300 font-bold flex items-center gap-1">
+                          <Skull className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> {focusedRegion.bossName}
                         </span>
                       </div>
-                      <h2 className="font-display text-sm sm:text-lg font-black text-white leading-tight truncate mt-0.5">
+                      <h2 className="font-display text-sm sm:text-lg ml:text-xs font-black text-white leading-tight truncate mt-0.5">
                         {focusedRegion.name}{' '}
-                        <span className="text-xs font-serif-italic italic font-normal text-amber-200/85 hidden sm:inline">
+                        <span className="text-xs font-serif-italic italic font-normal text-amber-200/85 hidden sm:inline ml:hidden">
                           — {focusedRegion.subtitle}
                         </span>
                       </h2>
@@ -1096,13 +1096,13 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                     </div>
                   </div>
 
-                  <div className="shrink-0 flex items-center gap-2">
+                  <div className="shrink-0 flex items-center gap-2 ml:gap-1.5">
                     <button
                       onClick={() => {
                         audioManager.playSfx('button');
                         setShowChestModal(true);
                       }}
-                      className={`relative px-3 py-2 rounded-xl border font-display font-black text-[10px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 transition shrink-0 ${
+                      className={`relative px-3 py-2 ml:px-2 ml:py-1 rounded-xl border font-display font-black text-[10px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 transition shrink-0 ${
                         chestReady
                           ? 'bg-gradient-to-r from-amber-400/25 to-yellow-300/20 border-amber-300 text-amber-200 shadow-[0_0_18px_rgba(245,200,76,0.5)] animate-pulse'
                           : chestClaimed
@@ -1111,8 +1111,8 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                       }`}
                       title="Region Completion Reward Chest"
                     >
-                      <GameIcon name="reward_chest" className="w-5 h-5" />
-                      <span className="hidden md:inline">
+                      <GameIcon name="reward_chest" className="w-5 h-5 ml:w-4 ml:h-4" />
+                      <span className="hidden md:inline ml:hidden">
                         {chestReady
                           ? 'Claim Chest!'
                           : chestClaimed
@@ -1129,15 +1129,15 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                     {focusedRegionUnlocked ? (
                       <button
                         onClick={() => enterRegion(focusedRegion)}
-                        className="rpg-battle-cta w-full sm:w-auto px-5 sm:px-7 py-2 sm:py-2.5 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-[0.14em] flex items-center justify-center gap-2"
+                        className="rpg-battle-cta w-full sm:w-auto px-5 sm:px-7 py-2 sm:py-2.5 ml:px-4 ml:py-1.5 text-slate-950 font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 ml:gap-1"
                       >
-                        <GameIcon name="battle" className="w-5 h-5" />
+                        <GameIcon name="battle" className="w-5 h-5 ml:w-4 ml:h-4" />
                         <span>Enter Region</span>
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                       </button>
                     ) : (
-                      <div className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-950/90 border border-violet-500/50 text-violet-200 text-[11px] font-bold flex items-center justify-center gap-2">
-                        <Lock className="w-4 h-4 text-violet-400 shrink-0" />
+                      <div className="w-full sm:w-auto px-4 py-2 ml:px-3 ml:py-1.5 rounded-xl bg-slate-950/90 border border-violet-500/50 text-violet-200 text-[11px] ml:text-[10px] font-bold flex items-center justify-center gap-2">
+                        <Lock className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-violet-400 shrink-0" />
                         <span className="truncate max-w-[260px]">
                           {!activeDiffUnlocked
                             ? activeDiffCfg.unlockLabel
@@ -1226,43 +1226,43 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
           </div>
 
           {/* LAYER 1: Floating Top Region Bar */}
-          <div className="relative z-20 shrink-0 flex items-center justify-between gap-2 safe-area-pad sm:px-4 sm:py-2 ls-compact-pad">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="relative z-20 shrink-0 flex items-center justify-between gap-2 ml:gap-1.5 safe-area-pad sm:px-4 sm:py-2 ml:py-1 ml:safe-x ls-compact-pad">
+            <div className="flex items-center gap-2 ml:gap-1.5 min-w-0">
               <button
                 onClick={() => {
                   audioManager.playSfx('button');
                   setViewMode('CONTINENT');
                 }}
-                className="rpg-blade px-3 py-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 shrink-0"
+                className="rpg-blade px-3 py-1.5 ml:px-2 ml:py-1 text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 ml:gap-1 shrink-0"
               >
-                <ArrowLeft className="w-4 h-4 text-amber-300" />
+                <ArrowLeft className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
                 <span className="hidden sm:inline">World Map</span>
               </button>
 
               <div
-                className="rpg-panel-subtle px-2.5 sm:px-3 py-1 flex items-center gap-2 border-l-4 min-w-0"
+                className="rpg-panel-subtle px-2.5 sm:px-3 py-1 ml:px-2 ml:py-0.5 flex items-center gap-2 ml:gap-1.5 border-l-4 min-w-0"
                 style={{ borderLeftColor: focusedRegion.themeColor }}
               >
                 <img
                   src={getRegionEmblemSrc(focusedRegion, true)}
                   alt={focusedRegion.name}
-                  className="w-7 h-7 object-contain shrink-0"
+                  className="w-7 h-7 ml:w-5 ml:h-5 object-contain shrink-0"
                 />
                 <div className="min-w-0">
                   <div
-                    className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.2em] truncate leading-none"
+                    className="text-[8px] sm:text-[9px] ml:text-[7px] font-black uppercase tracking-[0.2em] truncate leading-none"
                     style={{ color: focusedRegion.themeColor }}
                   >
                     CHAPTER {focusedRegion.chapter} • {focusedRegion.subtitle}
                   </div>
-                  <h2 className="font-display text-xs sm:text-lg font-black text-white text-glow-gold leading-tight truncate">
+                  <h2 className="font-display text-xs sm:text-lg ml:text-xs font-black text-white text-glow-gold leading-tight truncate">
                     {focusedRegion.name.toUpperCase()}
                   </h2>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 ml:gap-1 shrink-0">
               <div className="hidden md:block">{renderWorldLevelSwitcher(true)}</div>
               <button
                 type="button"
@@ -1270,14 +1270,14 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   audioManager.playSfx('button');
                   setShowSweepSource(true);
                 }}
-                className={`flex items-center gap-1.5 rpg-panel-subtle px-2.5 py-1 text-[10px] sm:text-xs transition ${
+                className={`flex items-center gap-1.5 ml:gap-1 rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 text-[10px] sm:text-xs ml:text-[10px] transition ${
                   sweepInfo.canSweep
                     ? 'border-cyan-400/45 hover:border-cyan-300'
                     : 'border-rose-400/50 hover:border-amber-300'
                 }`}
                 title={`Daily Free Campaign Sweeps (${sweepInfo.freeLeft}/${sweepInfo.maxFree}) + Sweep Tickets (${sweepInfo.tickets}). Tap for sources.`}
               >
-                <FastForward className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                <FastForward className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-cyan-300 shrink-0" />
                 <span
                   className={`font-mono font-black ${
                     sweepInfo.freeLeft > 0 ? 'text-emerald-300' : 'text-slate-400'
@@ -1286,7 +1286,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   {sweepInfo.freeLeft}/{sweepInfo.maxFree}
                 </span>
                 <span className="text-slate-600">•</span>
-                <MaterialIcon material="sweepTickets" className="w-4 h-4" />
+                <MaterialIcon material="sweepTickets" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 <span
                   className={`font-mono font-black ${
                     sweepInfo.tickets > 0 ? 'text-cyan-200' : 'text-slate-400'
@@ -1306,7 +1306,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                       audioManager.playSfx('button');
                       setShowChestModal(true);
                     }}
-                    className={`relative flex items-center gap-2 rpg-panel-subtle px-2.5 py-1 text-xs transition ${
+                    className={`relative flex items-center gap-2 ml:gap-1 rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 text-xs ml:text-[10px] transition ${
                       chestReady
                         ? 'border-amber-300 bg-amber-500/20 shadow-[0_0_18px_rgba(245,200,76,0.5)] animate-pulse'
                         : chestClaimed
@@ -1315,9 +1315,9 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                     }`}
                     title="View / Claim Area Completion Reward Chest"
                   >
-                    <GameIcon name="reward_chest" className="w-5 h-5" />
-                    <div className="hidden sm:flex items-center gap-2">
-                      <div className="w-16 h-2 rounded-full bg-slate-900 overflow-hidden">
+                    <GameIcon name="reward_chest" className="w-5 h-5 ml:w-4 ml:h-4" />
+                    <div className="hidden sm:flex items-center gap-2 ml:gap-1">
+                      <div className="w-16 ml:w-10 h-2 ml:h-1.5 rounded-full bg-slate-900 overflow-hidden">
                         <div
                           className="h-full transition-all"
                           style={{
@@ -1351,16 +1351,16 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   audioManager.playSfx('button');
                   onClose();
                 }}
-                className="rpg-panel-subtle p-1.5 sm:p-2 text-slate-200 hover:text-amber-300 transition"
+                className="rpg-panel-subtle p-1.5 sm:p-2 ml:p-1 text-slate-200 hover:text-amber-300 transition"
                 title="Close to Lobby"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
               </button>
             </div>
           </div>
 
           {/* LAYER 2: SIDE-BY-SIDE ON LANDSCAPE & DESKTOP (`sm:grid-cols-12`), STACKED ON PORTRAIT! */}
-          <div className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 px-3 sm:px-4 safe-bottom min-h-0 overflow-y-auto sm:overflow-hidden">
+          <div className="relative z-10 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-4 ml:gap-2 px-3 sm:px-4 ml:safe-x ml:pb-1.5 safe-bottom min-h-0 overflow-y-auto sm:overflow-hidden">
             {/* LEFT (7 cols on sm+): Winding S-Curve RPG Adventure Roadmap */}
             <div className="sm:col-span-7 relative min-h-[340px] sm:min-h-0 flex items-center justify-center">
               <div className="relative w-full h-full max-w-3xl min-h-[320px] sm:min-h-0">
@@ -1575,13 +1575,13 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
             </div>
 
             {/* RIGHT (5 cols on sm+): Floating Tactical Briefing & DEPLOY Console */}
-            <div className="sm:col-span-5 flex items-center min-h-0">
-              <div className="rpg-panel w-full p-2.5 lg:p-4 flex flex-col justify-between gap-2 lg:gap-3 border-amber-400/45 max-h-full overflow-y-auto">
-                <div className="space-y-1.5 lg:space-y-2.5">
+            <div className="sm:col-span-5 flex items-center ml:items-stretch min-h-0">
+              <div className="rpg-panel w-full p-2.5 lg:p-4 ml:p-2 ml:h-full flex flex-col justify-between gap-2 lg:gap-3 ml:gap-1 border-amber-400/45 max-h-full overflow-hidden">
+                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-1.5 lg:space-y-2.5 ml:space-y-1 pr-0.5">
                   <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 ml:gap-1">
                       <span
-                        className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-black/80 border"
+                        className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-black uppercase bg-black/80 border"
                         style={{
                           borderColor: activeStage.isBossStage
                             ? '#e879f9'
@@ -1593,7 +1593,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                       </span>
                       {worldDifficulty !== 'NORMAL' && (
                         <span
-                          className="px-2 py-0.5 rounded text-[9px] font-display font-black uppercase border bg-black/85 flex items-center gap-1"
+                          className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-display font-black uppercase border bg-black/85 flex items-center gap-1"
                           style={{
                             borderColor: activeDiffCfg.themeColor,
                             color: activeDiffCfg.themeColor,
@@ -1609,22 +1609,22 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                         </span>
                       )}
                       {activeStage.isBossStage && (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-fuchsia-600 text-white">
+                        <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-black uppercase bg-fuchsia-600 text-white">
                           REGION BOSS
                         </span>
                       )}
                       {activeStage.isMiniBoss && (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-orange-500 text-slate-950">
+                        <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[9px] ml:text-[8px] font-black uppercase bg-orange-500 text-slate-950">
                           ELITE
                         </span>
                       )}
-                      <span className="text-[10px] font-mono font-bold text-slate-400">
+                      <span className="text-[10px] ml:text-[9px] font-mono font-bold text-slate-400">
                         Threat ×{activeStage.enemyScale.toFixed(2)}
                       </span>
                     </div>
                     {activeStage.worldModifier && (
                       <div
-                        className="mt-1 px-2 py-1 rounded-lg bg-slate-950/85 border text-[10px] font-semibold flex items-center gap-1.5"
+                        className="mt-1 ml:mt-0.5 px-2 py-1 ml:px-1.5 ml:py-0.5 rounded-lg bg-slate-950/85 border text-[10px] ml:text-[9px] font-semibold flex items-center gap-1.5"
                         style={{
                           borderColor: `${activeStage.worldModifier.color}55`,
                           color: '#fde68a',
@@ -1641,7 +1641,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                         </span>
                       </div>
                     )}
-                    <h3 className="font-display text-base lg:text-xl font-black text-white mt-0.5 leading-tight">
+                    <h3 className="font-display text-base lg:text-xl ml:text-xs font-black text-white mt-0.5 leading-tight truncate">
                       {activeStage.name}
                     </h3>
                     <div className="ls-hide font-serif-italic italic text-xs lg:text-sm text-amber-300/90 font-bold">
@@ -1654,46 +1654,46 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
 
                   {/* Power Comparison Gauge */}
                   <div
-                    className={`p-2 sm:p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
+                    className={`p-2 sm:p-2.5 ml:px-2 ml:py-1 rounded-lg border flex items-center justify-between gap-2 ${
                       isDanger
                         ? 'bg-rose-950/45 border-rose-500/60'
                         : 'bg-emerald-950/35 border-emerald-500/45'
                     }`}
                   >
                     <div>
-                      <div className="text-[8px] sm:text-[9px] uppercase tracking-widest text-slate-400 font-bold">
+                      <div className="text-[8px] sm:text-[9px] ml:text-[7px] uppercase tracking-widest text-slate-400 font-bold leading-none">
                         Recommended PWR
                       </div>
-                      <div className="font-mono text-sm sm:text-base font-black text-white">
+                      <div className="font-mono text-sm sm:text-base ml:text-xs font-black text-white leading-tight mt-0.5">
                         {activeStage.recommendedPower.toLocaleString()}
                       </div>
                     </div>
                     <div className="text-right">
                       <div
-                        className={`text-[9px] sm:text-[10px] font-black uppercase flex items-center justify-end gap-1 ${
+                        className={`text-[9px] sm:text-[10px] ml:text-[8px] font-black uppercase flex items-center justify-end gap-1 leading-none ${
                           isDanger ? 'text-rose-300' : 'text-emerald-300'
                         }`}
                       >
-                        {isDanger && <ShieldAlert className="w-3 h-3" />}
+                        {isDanger && <ShieldAlert className="w-3 h-3 ml:w-2.5 ml:h-2.5" />}
                         {isDanger ? 'HIGH THREAT' : 'SQUAD READY'}
                       </div>
-                      <div className="font-mono text-[11px] text-cyan-300 font-bold">
+                      <div className="font-mono text-[11px] ml:text-[9px] text-cyan-300 font-bold leading-tight mt-0.5">
                         Yours: {squadPower.toLocaleString()}
                       </div>
                     </div>
                   </div>
 
                   {/* Hostile Forces */}
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap ml:flex-nowrap ml:overflow-x-auto no-scrollbar gap-1.5 ml:gap-1">
                     {stageEnemyIds.map((eid) => {
                       const enemy = ENEMY_MAP[eid];
                       if (!enemy) return null;
                       return (
                         <div
                           key={eid}
-                          className="flex items-center gap-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 pr-2 pl-1 py-0.5"
+                          className="shrink-0 flex items-center gap-1.5 ml:gap-1 rounded-lg bg-slate-950/90 border border-slate-700/80 pr-2 pl-1 py-0.5 ml:pr-1.5 ml:pl-0.5"
                         >
-                          <div className="w-7 h-7 rounded bg-slate-900 border border-fuchsia-500/35 flex items-center justify-center overflow-hidden">
+                          <div className="w-7 h-7 ml:w-5 ml:h-5 rounded bg-slate-900 border border-fuchsia-500/35 flex items-center justify-center overflow-hidden">
                             <ArtImage
                               kind="ENEMY"
                               id={eid}
@@ -1703,12 +1703,12 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                             />
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-white leading-none">
+                            <div className="text-[10px] ml:text-[9px] font-bold text-white leading-none whitespace-nowrap">
                               {enemy.isBoss && activeStage.bossNameOverride
                                 ? activeStage.bossNameOverride
                                 : enemy.name}
                             </div>
-                            <div className="text-[8px] text-fuchsia-300 uppercase mt-0.5">
+                            <div className="text-[8px] ml:hidden text-fuchsia-300 uppercase mt-0.5">
                               {enemy.isBoss ? 'BOSS' : enemy.isMiniBoss ? 'ELITE' : 'MINION'}
                             </div>
                           </div>
@@ -1718,10 +1718,10 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   </div>
 
                   {/* Biome Rewards & Drop Table Preview */}
-                  <div className="space-y-1.5">
-                    <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 flex items-center gap-1.5">
-                        <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <div className="space-y-1.5 ml:space-y-1">
+                    <div className="grid grid-cols-2 gap-1.5 ml:gap-1 text-[11px] ml:text-[9px]">
+                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1">
+                        <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5 shrink-0" />
                         <div className="font-mono font-bold text-cyan-300">
                           +
                           {clearedStages.includes(activeStage.id)
@@ -1729,25 +1729,25 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                             : activeStage.firstClearCrystals}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 flex items-center gap-1.5">
-                        <GameIcon name="gold" className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1">
+                        <GameIcon name="gold" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5 shrink-0" />
                         <div className="font-mono font-bold text-amber-300 truncate">
                           {activeStage.rewards.gold[0].toLocaleString()}+
                         </div>
                       </div>
-                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 flex items-center gap-1.5 min-w-0">
+                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1 min-w-0">
                         <MaterialIcon
                           material={factionToEssenceKey(activeStage.rewards.primaryEssence)}
-                          className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5 shrink-0"
                         />
-                        <div className="font-mono font-bold text-amber-200 truncate text-[10px]">
+                        <div className="font-mono font-bold text-amber-200 truncate text-[10px] ml:text-[9px]">
                           {MATERIAL_META[factionToEssenceKey(activeStage.rewards.primaryEssence)].shortName} ×
                           {activeStage.rewards.primaryEssenceQty[0]}–{activeStage.rewards.primaryEssenceQty[1]}
                         </div>
                       </div>
-                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 flex items-center gap-1.5 min-w-0">
-                        <GameIcon name="forge" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                        <div className="font-mono font-bold text-violet-300 truncate text-[10px]">
+                      <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1 min-w-0">
+                        <GameIcon name="forge" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5 shrink-0" />
+                        <div className="font-mono font-bold text-violet-300 truncate text-[10px] ml:text-[9px]">
                           {(activeStage.rewards.equipmentDropChance ?? 1) < 1
                             ? `${Math.round((activeStage.rewards.equipmentDropChance ?? 1) * 100)}% ×${activeStage.rewards.equipmentDrops}`
                             : (activeStage.rewards.bonusEquipmentDropChance ?? 0) > 0
@@ -1763,31 +1763,31 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                     </div>
 
                     {/* Tiered Forge / Star Core / Relic Drop Tags */}
-                    <div className="flex flex-wrap gap-1 text-[9px] font-bold">
+                    <div className="flex flex-wrap gap-1 ml:gap-0.5 text-[9px] ml:text-[8px] font-bold">
                       {activeStage.rewards.starIronIngots && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-950/80 border border-sky-400/40 text-sky-200">
-                          <MaterialIcon material="starIronIngots" className="w-3 h-3" /> Star-Iron
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-sky-950/80 border border-sky-400/40 text-sky-200">
+                          <MaterialIcon material="starIronIngots" className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Star-Iron
                         </span>
                       )}
                       {activeStage.rewards.astralAnvilCores && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-400/40 text-amber-200">
-                          <MaterialIcon material="astralAnvilCores" className="w-3 h-3" /> Anvil Core
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-amber-950/80 border border-amber-400/40 text-amber-200">
+                          <MaterialIcon material="astralAnvilCores" className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Anvil Core
                         </span>
                       )}
                       {activeStage.rewards.starCores && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-fuchsia-950/80 border border-fuchsia-400/40 text-fuchsia-200">
-                          <MaterialIcon material="starCores" className="w-3 h-3" /> Star Core
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-fuchsia-950/80 border border-fuchsia-400/40 text-fuchsia-200">
+                          <MaterialIcon material="starCores" className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Star Core
                         </span>
                       )}
                       {activeStage.rewards.relicFragments && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-400/45 text-cyan-200">
-                          <GameIcon name="relic" className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-cyan-950/80 border border-cyan-400/45 text-cyan-200">
+                          <GameIcon name="relic" className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                           Relic Frags ×{activeStage.rewards.relicFragments[0]}–{activeStage.rewards.relicFragments[1]}
                         </span>
                       )}
                       {activeStage.rewards.guaranteedFirstClearRelicId &&
                         !clearedStages.includes(activeStage.id) && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gradient-to-r from-amber-400/25 to-cyan-400/25 border border-amber-300 text-amber-200">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 ml:px-1.5 ml:py-0 rounded bg-gradient-to-r from-amber-400/25 to-cyan-400/25 border border-amber-300 text-amber-200">
                             ★ 1st Clear Relic:{' '}
                             {RELIC_MAP[activeStage.rewards.guaranteedFirstClearRelicId]?.name}
                           </span>
@@ -1795,15 +1795,15 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                       {(!activeStage.rewards.guaranteedFirstClearRelicId ||
                         clearedStages.includes(activeStage.id)) &&
                         (activeStage.rewards.relicDropChance ?? 0) > 0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/45 text-amber-200">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-amber-500/15 border border-amber-400/45 text-amber-200">
                             Relic Drop {Math.round((activeStage.rewards.relicDropChance ?? 0) * 100)}%
                           </span>
                         )}
                       <span
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-950/75 border border-cyan-400/45 text-cyan-200"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-cyan-950/75 border border-cyan-400/45 text-cyan-200"
                         title="Manual Campaign victories drop Campaign Sweep Tickets (never dropped from Quick Sweep)"
                       >
-                        <MaterialIcon material="sweepTickets" className="w-3 h-3" />
+                        <MaterialIcon material="sweepTickets" className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                         {activeStage.isBossStage
                           ? `Sweep Tkt ×${worldDifficulty === 'NORMAL' ? 1 : 2} (Manual)`
                           : activeStage.isMiniBoss
@@ -1814,9 +1814,9 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   </div>
 
                   {/* Pre-Battle Quick Party Preset Bar (P1 / P2 / P3 + Edit Party) */}
-                  <div className="rounded-xl bg-slate-950/85 border border-amber-400/25 p-2 space-y-1.5">
+                  <div className="rounded-xl ml:rounded-lg bg-slate-950/85 border border-amber-400/25 p-2 ml:p-1.5 space-y-1.5 ml:space-y-1">
                     <div className="flex items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 min-w-0">
                         {partyPresets.map((pr, i) => {
                           const idx = i as 0 | 1 | 2;
                           const active = activePresetIndex === idx;
@@ -1827,7 +1827,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                 selectPreset(idx);
                                 audioManager.playSfx('button');
                               }}
-                              className={`px-2 py-0.5 rounded-lg text-[9px] font-display font-black uppercase border transition ${
+                              className={`px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-lg text-[9px] ml:text-[8px] font-display font-black uppercase border transition ${
                                 active
                                   ? 'bg-amber-400 text-slate-950 border-amber-200'
                                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/50'
@@ -1837,7 +1837,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                             </button>
                           );
                         })}
-                        <span className="text-[10px] font-bold text-amber-200 ml-1 truncate max-w-[100px]">
+                        <span className="text-[10px] ml:text-[9px] font-bold text-amber-200 ml-1 truncate max-w-[100px]">
                           {partyPresets[activePresetIndex]?.name}
                         </span>
                       </div>
@@ -1846,22 +1846,22 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                           setShowPartyModal(true);
                           audioManager.playSfx('button');
                         }}
-                        className="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/45 text-cyan-200 hover:bg-cyan-500/25 text-[9px] font-display font-black uppercase flex items-center gap-1 transition"
+                        className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-lg bg-cyan-500/15 border border-cyan-400/45 text-cyan-200 hover:bg-cyan-500/25 text-[9px] ml:text-[8px] font-display font-black uppercase flex items-center gap-1 transition shrink-0"
                       >
-                        <Users className="w-3 h-3" /> Edit Party
+                        <Users className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Edit Party
                       </button>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 ml:gap-1">
                       {squadIds.map((hid, i) => {
                         const h = HERO_MAP[hid];
                         if (!h) return null;
                         return (
                           <div
                             key={`${hid}_${i}`}
-                            className="flex-1 flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1 min-w-0"
+                            className="flex-1 flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg ml:rounded-md p-1 ml:p-0.5 min-w-0"
                           >
                             <div
-                              className="w-6 h-6 rounded overflow-hidden border shrink-0"
+                              className="w-6 h-6 ml:w-5 ml:h-5 rounded overflow-hidden border shrink-0"
                               style={{ borderColor: h.themeColor }}
                             >
                               <ArtImage
@@ -1872,7 +1872,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                 className="w-full h-full object-cover object-top"
                               />
                             </div>
-                            <span className="text-[9px] font-bold text-white truncate">
+                            <span className="text-[9px] ml:text-[8px] font-bold text-white truncate">
                               {h.name}
                             </span>
                           </div>
@@ -1882,8 +1882,8 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                   </div>
                 </div>
 
-                {/* DEPLOY & INSTANT QUICK SWEEP (HYBRID: DAILY FREE QUOTA + SWEEP TICKETS) */}
-                <div className="pt-1.5 border-t border-amber-400/20 space-y-2">
+                {/* DEPLOY & INSTANT QUICK SWEEP (ALWAYS PINNED FOOTER — NEVER SCROLLS OFF-SCREEN!) */}
+                <div className="shrink-0 pt-1.5 ml:pt-1 border-t border-amber-400/20 space-y-2 ml:space-y-1">
                   {activeStageUnlocked ? (
                     <>
                       {clearedStages.includes(activeStage.id) &&
@@ -1933,14 +1933,14 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                           };
 
                           return (
-                            <div className="space-y-1.5">
-                              <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-950/90 border border-cyan-400/25 text-[10px]">
-                                <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="space-y-1.5 ml:space-y-1">
+                              <div className="flex items-center justify-between gap-2 px-2 py-1 ml:px-1.5 ml:py-0.5 rounded-lg bg-slate-950/90 border border-cyan-400/25 text-[10px] ml:text-[9px]">
+                                <div className="flex items-center gap-1.5 ml:gap-1 min-w-0">
                                   <span className="font-display font-black uppercase tracking-wider text-slate-300">
                                     Sweeps
                                   </span>
                                   <span
-                                    className={`px-1.5 py-0.5 rounded font-mono font-black ${
+                                    className={`px-1.5 py-0.5 ml:px-1 ml:py-0 rounded font-mono font-black ${
                                       sweepInfo.freeLeft > 0
                                         ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
                                         : 'bg-slate-900 border border-slate-700 text-slate-400'
@@ -1949,13 +1949,13 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                     FREE {sweepInfo.freeLeft}/{sweepInfo.maxFree}
                                   </span>
                                   <span
-                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono font-black ${
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded font-mono font-black ${
                                       sweepInfo.tickets > 0
                                         ? 'bg-cyan-500/15 border border-cyan-400/40 text-cyan-200'
                                         : 'bg-slate-900 border border-slate-700 text-slate-400'
                                     }`}
                                   >
-                                    <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5" />
+                                    <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
                                     {sweepInfo.tickets}
                                   </span>
                                 </div>
@@ -1965,23 +1965,23 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                     audioManager.playSfx('button');
                                     setShowSweepSource(true);
                                   }}
-                                  className="text-[9px] font-display font-black uppercase tracking-wider text-cyan-300 hover:text-amber-200 transition shrink-0"
+                                  className="text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider text-cyan-300 hover:text-amber-200 transition shrink-0"
                                 >
                                   Sources →
                                 </button>
                               </div>
 
-                              <div className="grid grid-cols-2 gap-1.5">
+                              <div className="grid grid-cols-2 gap-1.5 ml:gap-1">
                                 <RpgButton
                                   variant="cyan"
                                   size="sm"
                                   disabled={!sweepInfo.canSweep}
                                   onClick={() => runCampaignSweep(1)}
-                                  className="font-display font-black uppercase tracking-wider w-full"
+                                  className="font-display font-black uppercase tracking-wider w-full ml:py-1 ml:px-2 ml:text-[10px]"
                                 >
-                                  <FastForward className="w-3.5 h-3.5 shrink-0" />
+                                  <FastForward className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
                                   <span>Sweep 1×</span>
-                                  <span className="px-1 py-0.5 rounded bg-slate-950/65 text-[8px] font-mono text-cyan-100">
+                                  <span className="px-1 py-0.5 ml:py-0 rounded bg-slate-950/65 text-[8px] font-mono text-cyan-100">
                                     {oneCostLabel}
                                   </span>
                                 </RpgButton>
@@ -1990,19 +1990,19 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                   size="sm"
                                   disabled={!canMulti}
                                   onClick={() => runCampaignSweep(5)}
-                                  className="font-display font-black uppercase tracking-wider w-full"
+                                  className="font-display font-black uppercase tracking-wider w-full ml:py-1 ml:px-2 ml:text-[10px]"
                                 >
-                                  <FastForward className="w-3.5 h-3.5 shrink-0" />
+                                  <FastForward className="w-3.5 h-3.5 ml:w-3 ml:h-3 shrink-0" />
                                   <span>Sweep {multiRuns}×</span>
-                                  <span className="px-1 py-0.5 rounded bg-slate-950/65 text-[8px] font-mono text-emerald-100">
+                                  <span className="px-1 py-0.5 ml:py-0 rounded bg-slate-950/65 text-[8px] font-mono text-emerald-100">
                                     {multiCostLabel}
                                   </span>
                                 </RpgButton>
                               </div>
 
                               {(!sweepInfo.canSweep || sweepError) && (
-                                <div className="rounded-lg bg-amber-950/45 border border-amber-400/40 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] text-amber-200">
-                                  <span className="leading-snug">
+                                <div className="rounded-lg bg-amber-950/45 border border-amber-400/40 px-2.5 py-1.5 ml:px-2 ml:py-0.5 flex items-center justify-between gap-2 text-[10px] ml:text-[9px] text-amber-200">
+                                  <span className="leading-snug ml:truncate">
                                     {sweepError ??
                                       'Daily Free Sweeps & Tickets exhausted! Play Campaign manually for Ticket drops, claim Daily Supply, or visit Shop.'}
                                   </span>
@@ -2013,7 +2013,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                                         audioManager.playSfx('button');
                                         onOpenShop();
                                       }}
-                                      className="px-2 py-1 rounded-md bg-amber-400/20 border border-amber-300/60 text-amber-200 hover:bg-amber-400/35 font-display font-black uppercase text-[9px] flex items-center gap-1 shrink-0 transition"
+                                      className="px-2 py-1 ml:py-0.5 rounded-md bg-amber-400/20 border border-amber-300/60 text-amber-200 hover:bg-amber-400/35 font-display font-black uppercase text-[9px] flex items-center gap-1 shrink-0 transition"
                                     >
                                       <ShoppingBag className="w-3 h-3" /> Shop
                                     </button>
@@ -2029,15 +2029,15 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                           setSelectedStage(activeStage.id);
                           onDeploy(activeStage.id);
                         }}
-                        className="rpg-battle-cta w-full py-2.5 sm:py-3 px-5 text-slate-950 font-display font-black text-sm sm:text-base uppercase tracking-[0.18em] flex items-center justify-center gap-2"
+                        className="rpg-battle-cta w-full py-2.5 sm:py-3 ml:py-1.5 px-5 ml:px-3 text-slate-950 font-display font-black text-sm sm:text-base ml:text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 ml:gap-1.5"
                       >
-                        <GameIcon name="battle" className="w-5 h-5 sm:w-6 sm:h-6" />
+                        <GameIcon name="battle" className="w-5 h-5 sm:w-6 sm:h-6 ml:w-4 ml:h-4" />
                         <span>DEPLOY {activeStage.code}</span>
                       </button>
                     </>
                   ) : (
-                    <div className="w-full py-2.5 px-4 rounded-xl bg-slate-950 border border-slate-700 text-center text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center gap-2">
-                      <Lock className="w-4 h-4 text-slate-500" />
+                    <div className="w-full py-2.5 ml:py-1.5 px-4 rounded-xl bg-slate-950 border border-slate-700 text-center text-xs ml:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center gap-2">
+                      <Lock className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-slate-500" />
                       <span>
                         Clear Stage {activeDiffCfg.codePrefix}
                         {activeStage.chapter}-{activeStage.stageNumber - 1} to Unlock
@@ -2082,21 +2082,21 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSweepResult(null)}
-            className="fixed inset-0 z-[60] bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-[60] bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-2"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 10 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative rpg-panel w-full max-w-xl overflow-hidden border-emerald-400/60"
+              className="relative rpg-panel w-full max-w-xl ml:max-w-2xl max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-emerald-400/60"
             >
               <CornerFiligree color="#34d399" size={10} opacity={0.85} />
-              <div className="px-4 py-3 border-b border-emerald-400/25 bg-slate-950/80 flex items-center justify-between">
+              <div className="shrink-0 px-4 py-3 ml:px-3 ml:py-1.5 border-b border-emerald-400/25 bg-slate-950/80 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 ml:w-4 ml:h-4 text-emerald-400 shrink-0" />
                   <div>
-                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-emerald-300 flex items-center gap-2 flex-wrap">
+                    <div className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.2em] text-emerald-300 flex items-center gap-2 flex-wrap">
                       <span>INSTANT CAMPAIGN QUICK SWEEP COMPLETE</span>
                       {sweepCostNote && (
                         <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-mono text-[9px] tracking-normal normal-case">
@@ -2104,20 +2104,20 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-base sm:text-lg font-black text-white">
+                    <h3 className="font-display text-base sm:text-lg ml:text-sm font-black text-white leading-tight">
                       {sweepResult.stageName}
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setSweepResult(null)}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300"
+                  className="p-1.5 ml:p-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 </button>
               </div>
 
-              <div className="p-4 space-y-4 max-h-[75dvh] overflow-y-auto">
+              <div className="flex-1 min-h-0 p-4 ml:p-2.5 space-y-4 ml:space-y-2 overflow-y-auto no-scrollbar">
                 {/* Squad EXP Gain */}
                 {sweepResult.heroExpResults && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2269,52 +2269,52 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                     ))}
                   </div>
                 )}
+              </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                    <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-emerald-400/35 text-emerald-300 font-bold">
-                      FREE {sweepInfo.freeLeft}/{sweepInfo.maxFree}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-400/35 text-cyan-200 font-bold">
-                      <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5" />
-                      {sweepInfo.tickets}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {activeStage && clearedStages.includes(activeStage.id) && (
-                      <RpgButton
-                        variant="emerald"
-                        size="sm"
-                        disabled={!sweepInfo.canSweep}
-                        onClick={() => {
-                          const res = sweepCampaignStage(activeStage.id, lastSweepCount);
-                          if (res.ok && res.summary) {
-                            audioManager.playSfx('victory');
-                            const parts: string[] = [];
-                            if (res.freeUsed) parts.push(`${res.freeUsed} Free`);
-                            if (res.ticketsUsed) {
-                              parts.push(
-                                `${res.ticketsUsed} Sweep Ticket${res.ticketsUsed > 1 ? 's' : ''}`,
-                              );
-                            }
-                            setSweepCostNote(parts.length > 0 ? `Used ${parts.join(' + ')}` : null);
-                            setSweepResult(res.summary);
-                          } else {
-                            audioManager.playSfx('button');
-                            setSweepError(res.message);
+              <div className="shrink-0 px-4 py-3 ml:px-3 ml:py-1.5 bg-slate-950/85 flex flex-wrap items-center justify-between gap-2 border-t border-white/10">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-emerald-400/35 text-emerald-300 font-bold">
+                    FREE {sweepInfo.freeLeft}/{sweepInfo.maxFree}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-cyan-400/35 text-cyan-200 font-bold">
+                    <MaterialIcon material="sweepTickets" className="w-3.5 h-3.5" />
+                    {sweepInfo.tickets}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {activeStage && clearedStages.includes(activeStage.id) && (
+                    <RpgButton
+                      variant="emerald"
+                      size="sm"
+                      disabled={!sweepInfo.canSweep}
+                      onClick={() => {
+                        const res = sweepCampaignStage(activeStage.id, lastSweepCount);
+                        if (res.ok && res.summary) {
+                          audioManager.playSfx('victory');
+                          const parts: string[] = [];
+                          if (res.freeUsed) parts.push(`${res.freeUsed} Free`);
+                          if (res.ticketsUsed) {
+                            parts.push(
+                              `${res.ticketsUsed} Sweep Ticket${res.ticketsUsed > 1 ? 's' : ''}`,
+                            );
                           }
-                        }}
-                      >
-                        <FastForward className="w-3.5 h-3.5" />{' '}
-                        {sweepInfo.canSweep
-                          ? `Sweep ${Math.min(lastSweepCount, sweepInfo.totalAvailable)}× Again`
-                          : 'No Sweeps Left'}
-                      </RpgButton>
-                    )}
-                    <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)}>
-                      Awesome!
+                          setSweepCostNote(parts.length > 0 ? `Used ${parts.join(' + ')}` : null);
+                          setSweepResult(res.summary);
+                        } else {
+                          audioManager.playSfx('button');
+                          setSweepError(res.message);
+                        }
+                      }}
+                    >
+                      <FastForward className="w-3.5 h-3.5" />{' '}
+                      {sweepInfo.canSweep
+                        ? `Sweep ${Math.min(lastSweepCount, sweepInfo.totalAvailable)}× Again`
+                        : 'No Sweeps Left'}
                     </RpgButton>
-                  </div>
+                  )}
+                  <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)}>
+                    Awesome!
+                  </RpgButton>
                 </div>
               </div>
             </motion.div>

@@ -1505,31 +1505,31 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
 
       {/* TACTICAL PAUSE OVERLAY + LIVE BUFF/DEBUFF INSPECTOR + QUICK CONTROLS */}
       {paused && !combatResult && (
-        <div className="fixed inset-0 z-40 bg-black/78 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div className="rpg-panel p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] flex flex-col gap-3.5 border-amber-400/45 overflow-hidden">
+        <div className="fixed inset-0 z-40 bg-black/78 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 ml:p-1.5">
+          <div className="rpg-panel p-4 sm:p-5 ml:p-2.5 max-w-2xl ml:max-w-3xl w-full max-h-[90dvh] ml:max-h-[96dvh] flex flex-col gap-3.5 ml:gap-1.5 border-amber-400/45 overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10 shrink-0">
-              <div>
-                <div className="text-[9px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
+            <div className="flex items-center justify-between gap-2 pb-2 ml:pb-1 border-b border-white/10 shrink-0">
+              <div className="min-w-0">
+                <div className="text-[9px] ml:text-[8px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
                   TACTICAL PAUSE &amp; STATUS INSPECTOR
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-wider leading-tight">
+                <h3 className="font-display text-xl sm:text-2xl ml:text-base font-extrabold text-white tracking-wider leading-tight">
                   BATTLE PAUSED
                 </h3>
-                <p className="text-[11px] text-cyan-200">{stageName}</p>
+                <p className="text-[11px] ml:text-[10px] text-cyan-200 truncate">{stageName}</p>
               </div>
               <button
                 onClick={togglePause}
-                className="rpg-battle-cta px-5 py-2.5 text-slate-950 font-display font-black text-xs uppercase tracking-widest shrink-0"
+                className="rpg-battle-cta px-5 py-2.5 ml:px-4 ml:py-1.5 text-slate-950 font-display font-black text-xs ml:text-[11px] uppercase tracking-widest shrink-0"
               >
                 Resume Battle
               </button>
             </div>
 
             {/* Quick Controls Strip: Damage Size & Cut-In Mode */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
-              <div className="rounded-xl bg-slate-950/85 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 ml:grid-cols-2 gap-2 ml:gap-1.5 shrink-0">
+              <div className="rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/10 px-3 py-2 ml:px-2.5 ml:py-1 flex items-center justify-between gap-2">
+                <span className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider text-slate-300">
                   Damage Text
                 </span>
                 <div className="flex items-center gap-1">
@@ -1547,7 +1547,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                         audioManager.playSfx('button');
                         setDamageTextScale(opt.key);
                       }}
-                      className={`px-2.5 py-1 rounded-md border font-mono text-[10px] font-black transition ${
+                      className={`px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-md border font-mono text-[10px] ml:text-[9px] font-black transition ${
                         activeDmgScale === opt.key
                           ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100'
                           : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
@@ -1559,8 +1559,8 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-950/85 border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-300">
+              <div className="rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/10 px-3 py-2 ml:px-2.5 ml:py-1 flex items-center justify-between gap-2">
+                <span className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider text-slate-300">
                   Ult Cut-In
                 </span>
                 <div className="flex items-center gap-1">
@@ -1578,7 +1578,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
                         audioManager.playSfx('button');
                         setUltCutInMode(opt.key);
                       }}
-                      className={`px-2 py-1 rounded-md border font-display text-[10px] font-black uppercase transition ${
+                      className={`px-2 py-1 ml:px-1.5 ml:py-0.5 rounded-md border font-display text-[10px] ml:text-[9px] font-black uppercase transition ${
                         activeCutInMode === opt.key
                           ? 'bg-amber-400/25 border-amber-300 text-amber-100'
                           : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
@@ -1592,7 +1592,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
             </div>
 
             {/* Live Buffs & Debuffs Inspector */}
-            <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2.5 ml:space-y-1.5 pr-1">
               <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-amber-300">
                 Active Battlefield Buffs &amp; Debuffs
               </div>

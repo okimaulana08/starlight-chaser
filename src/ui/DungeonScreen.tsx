@@ -291,10 +291,10 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
       </div>
 
       {/* MAIN TWO-PANE BODY */}
-      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto safe-x py-3 sm:py-4 ml:py-2 no-scrollbar">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-3.5 sm:gap-4 ml:gap-2.5 pb-4 ml:pb-2">
+      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto ml:overflow-hidden safe-x py-3 sm:py-4 ml:py-1.5 no-scrollbar">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-3.5 sm:gap-4 ml:gap-2 pb-4 ml:pb-0 ml:h-full">
           {/* LEFT: 5 ILLUSTRATED DUNGEON CARDS */}
-          <div className="lg:col-span-5 ml:col-span-5 space-y-2.5 ml:space-y-1.5">
+          <div className="lg:col-span-5 ml:col-span-5 space-y-2.5 ml:space-y-1.5 ml:h-full ml:overflow-y-auto no-scrollbar ml:pr-0.5">
             {DUNGEONS.map((d) => {
               const active = d.id === selectedDungeonId;
               const info = getDungeonEntriesLeft(d.id);
@@ -373,35 +373,35 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
           </div>
 
           {/* RIGHT: TRIAL DOSSIER, TARGET SELECTOR, TIERS & REWARDS */}
-          <div className="lg:col-span-7 ml:col-span-7 flex flex-col gap-3 ml:gap-2">
-            <div className="rpg-panel overflow-hidden border-amber-400/40 relative">
+          <div className="lg:col-span-7 ml:col-span-7 flex flex-col gap-3 ml:gap-2 ml:h-full ml:overflow-hidden">
+            <div className="rpg-panel overflow-hidden border-amber-400/40 relative ml:h-full ml:flex ml:flex-col">
               <CornerFiligree color={dungeon.accentColor} size={11} opacity={0.85} />
 
               {/* Hero Banner Header */}
-              <div className="relative h-36 sm:h-44 ml:h-24 overflow-hidden border-b border-white/15">
+              <div className="relative shrink-0 h-36 sm:h-44 ml:h-20 overflow-hidden border-b border-white/15">
                 <DungeonBannerImg
                   dungeon={dungeon}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070a18] via-[#070a18]/65 to-transparent" />
-                <div className="relative z-10 h-full p-4 flex flex-col justify-end">
+                <div className="relative z-10 h-full p-4 ml:p-2 flex flex-col justify-end">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div
-                        className="text-[10px] font-display font-black uppercase tracking-[0.22em]"
+                        className="text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.22em]"
                         style={{ color: dungeon.accentColor }}
                       >
                         {dungeon.badge} • {dungeon.subtitle}
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-black text-white text-glow-gold">
+                      <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white text-glow-gold leading-tight">
                         {dungeon.name}
                       </h2>
                     </div>
-                    <div className="px-3 py-1.5 rounded-xl bg-slate-950/85 border border-white/15 text-right">
-                      <div className="text-[9px] font-display font-bold uppercase tracking-wider text-slate-400">
+                    <div className="px-3 py-1.5 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/15 text-right">
+                      <div className="text-[9px] ml:text-[7px] font-display font-bold uppercase tracking-wider text-slate-400">
                         Daily Attempts
                       </div>
-                      <div className="font-mono text-sm font-black text-emerald-300">
+                      <div className="font-mono text-sm ml:text-xs font-black text-emerald-300 leading-tight">
                         {entryInfo.freeLeft} / {DAILY_DUNGEON_FREE_ENTRIES} Free
                         {entryInfo.freeLeft === 0 && entryInfo.tickets > 0 && (
                           <span className="text-fuchsia-300 ml-1.5">• {entryInfo.tickets} Tix</span>
@@ -409,13 +409,13 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-200/90 mt-1.5 leading-snug max-w-2xl">
+                  <p className="ls-hide text-xs text-slate-200/90 mt-1.5 leading-snug max-w-2xl">
                     {dungeon.description}
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 space-y-4">
+              <div className="p-4 ml:p-2.5 space-y-4 ml:space-y-2 ml:flex-1 ml:min-h-0 ml:overflow-y-auto no-scrollbar">
                 {/* TARGET FACTION SELECTOR (Sanctum of Pillars) */}
                 {dungeon.supportsFactionSelect && (
                   <div className="space-y-1.5">
@@ -749,140 +749,140 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                     )}
                   </div>
                 </div>
+              </div>
 
-                {/* DEPLOY, AUTO-REPEAT (×3 / ×5), QUICK SWEEP & AUTO-SALVAGE BAR */}
-                <div className="pt-3 border-t border-white/10 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] text-slate-400">
-                      Defeat NEVER consumes entries or tickets.{' '}
-                      {bestStars >= 3 ? (
-                        <span className="text-emerald-300 font-bold">★★★ Quick Sweep Unlocked!</span>
-                      ) : (
-                        <span>Clear with ★★★ to unlock Quick Sweep.</span>
-                      )}
-                    </div>
-
-                    {/* Auto-Salvage Low-Rarity Gear Drop Filter */}
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-display font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                        <Trash2 className="w-3 h-3 text-amber-300" /> Auto-Salvage:
-                      </span>
-                      {(
-                        [
-                          { key: 'NONE', label: 'Off' },
-                          { key: 'COMMON', label: 'Common' },
-                          { key: 'RARE', label: 'Rare' },
-                        ] as const
-                      ).map((opt) => {
-                        const active = (autoSalvageDungeonMaxRarity ?? 'NONE') === opt.key;
-                        return (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            onClick={() => {
-                              audioManager.playSfx('button');
-                              setAutoSalvageDungeonMaxRarity(opt.key);
-                            }}
-                            className={`px-2 py-0.5 rounded-md border text-[9px] font-display font-black uppercase tracking-wider transition ${
-                              active
-                                ? opt.key === 'NONE'
-                                  ? 'bg-slate-800 border-slate-500 text-white'
-                                  : 'bg-amber-500/20 border-amber-300 text-amber-200'
-                                : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+              {/* DEPLOY, AUTO-REPEAT (×3 / ×5), QUICK SWEEP & AUTO-SALVAGE BAR (PINNED ON MOBILE LANDSCAPE) */}
+              <div className="shrink-0 px-4 pb-4 pt-3 ml:px-2.5 ml:py-1.5 ml:bg-slate-950/85 border-t border-white/10 space-y-2.5 ml:space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 ml:gap-1">
+                  <div className="ls-hide text-[11px] text-slate-400">
+                    Defeat NEVER consumes entries or tickets.{' '}
+                    {bestStars >= 3 ? (
+                      <span className="text-emerald-300 font-bold">★★★ Quick Sweep Unlocked!</span>
+                    ) : (
+                      <span>Clear with ★★★ to unlock Quick Sweep.</span>
+                    )}
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap justify-end">
-                    <RpgButton
-                      variant="cyan"
-                      size="md"
-                      disabled={!tierUnlocked || bestStars < 3 || !entryInfo.canEnter}
-                      onClick={handleSweep}
-                      className="font-display font-black uppercase tracking-wider"
-                    >
-                      <FastForward className="w-4 h-4" /> Sweep 1×
-                    </RpgButton>
-                    {bestStars >= 3 && totalEntriesAvailable >= 3 && (
-                      <RpgButton
-                        variant="emerald"
-                        size="md"
-                        disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={() => handleMultiSweep(3)}
-                        className="font-display font-black uppercase tracking-wider"
-                      >
-                        <FastForward className="w-4 h-4" /> Sweep ×3
-                      </RpgButton>
-                    )}
-                    {bestStars >= 3 && totalEntriesAvailable >= 5 && (
-                      <RpgButton
-                        variant="emerald"
-                        size="md"
-                        disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={() => handleMultiSweep(5)}
-                        className="font-display font-black uppercase tracking-wider"
-                      >
-                        <FastForward className="w-4 h-4" /> Sweep ×5
-                      </RpgButton>
-                    )}
-                    {bestStars >= 3 && totalEntriesAvailable === 2 && (
-                      <RpgButton
-                        variant="emerald"
-                        size="md"
-                        disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={() => handleMultiSweep(2)}
-                        className="font-display font-black uppercase tracking-wider"
-                      >
-                        <FastForward className="w-4 h-4" /> Sweep ×2
-                      </RpgButton>
-                    )}
+                  {/* Auto-Salvage Low-Rarity Gear Drop Filter */}
+                  <div className="flex items-center gap-1.5 ml:gap-1">
+                    <span className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                      <Trash2 className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-amber-300" /> Auto-Salvage:
+                    </span>
+                    {(
+                      [
+                        { key: 'NONE', label: 'Off' },
+                        { key: 'COMMON', label: 'Common' },
+                        { key: 'RARE', label: 'Rare' },
+                      ] as const
+                    ).map((opt) => {
+                      const active = (autoSalvageDungeonMaxRarity ?? 'NONE') === opt.key;
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => {
+                            audioManager.playSfx('button');
+                            setAutoSalvageDungeonMaxRarity(opt.key);
+                          }}
+                          className={`px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-md border text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider transition ${
+                            active
+                              ? opt.key === 'NONE'
+                                ? 'bg-slate-800 border-slate-500 text-white'
+                                : 'bg-amber-500/20 border-amber-300 text-amber-200'
+                              : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                    {/* Live Auto-Repeat Battle Queue (×3 / ×5) */}
-                    {totalEntriesAvailable >= 2 && (
-                      <RpgButton
-                        variant="violet"
-                        size="md"
-                        disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={() => handleDeploy(Math.min(3, totalEntriesAvailable))}
-                        title="Auto-run consecutive live Dungeon battles with 3s auto-continue"
-                        className="font-display font-black uppercase tracking-wider"
-                      >
-                        <Repeat className="w-4 h-4" /> Auto ×{Math.min(3, totalEntriesAvailable)}
-                      </RpgButton>
-                    )}
-                    {totalEntriesAvailable >= 5 && (
-                      <RpgButton
-                        variant="violet"
-                        size="md"
-                        disabled={!tierUnlocked || !entryInfo.canEnter}
-                        onClick={() => handleDeploy(5)}
-                        title="Auto-run 5 consecutive live Dungeon battles"
-                        className="font-display font-black uppercase tracking-wider"
-                      >
-                        <Repeat className="w-4 h-4" /> Auto ×5
-                      </RpgButton>
-                    )}
-
+                <div className="flex items-center gap-2 ml:gap-1 flex-wrap justify-end">
+                  <RpgButton
+                    variant="cyan"
+                    size="md"
+                    disabled={!tierUnlocked || bestStars < 3 || !entryInfo.canEnter}
+                    onClick={handleSweep}
+                    className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
+                  >
+                    <FastForward className="w-4 h-4 ml:w-3 ml:h-3" /> Sweep 1×
+                  </RpgButton>
+                  {bestStars >= 3 && totalEntriesAvailable >= 3 && (
                     <RpgButton
-                      variant="gold"
+                      variant="emerald"
                       size="md"
                       disabled={!tierUnlocked || !entryInfo.canEnter}
-                      onClick={() => handleDeploy()}
-                      className="font-display font-black uppercase tracking-wider px-5"
+                      onClick={() => handleMultiSweep(3)}
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
                     >
-                      <Swords className="w-4 h-4" />
-                      {entryInfo.freeLeft > 0
-                        ? `Deploy (${entryInfo.freeLeft}/${DAILY_DUNGEON_FREE_ENTRIES})`
-                        : entryInfo.tickets > 0
-                          ? 'Deploy (1 Ticket)'
-                          : 'No Entries Left'}
+                      <FastForward className="w-4 h-4 ml:w-3 ml:h-3" /> Sweep ×3
                     </RpgButton>
-                  </div>
+                  )}
+                  {bestStars >= 3 && totalEntriesAvailable >= 5 && (
+                    <RpgButton
+                      variant="emerald"
+                      size="md"
+                      disabled={!tierUnlocked || !entryInfo.canEnter}
+                      onClick={() => handleMultiSweep(5)}
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
+                    >
+                      <FastForward className="w-4 h-4 ml:w-3 ml:h-3" /> Sweep ×5
+                    </RpgButton>
+                  )}
+                  {bestStars >= 3 && totalEntriesAvailable === 2 && (
+                    <RpgButton
+                      variant="emerald"
+                      size="md"
+                      disabled={!tierUnlocked || !entryInfo.canEnter}
+                      onClick={() => handleMultiSweep(2)}
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
+                    >
+                      <FastForward className="w-4 h-4 ml:w-3 ml:h-3" /> Sweep ×2
+                    </RpgButton>
+                  )}
+
+                  {/* Live Auto-Repeat Battle Queue (×3 / ×5) */}
+                  {totalEntriesAvailable >= 2 && (
+                    <RpgButton
+                      variant="violet"
+                      size="md"
+                      disabled={!tierUnlocked || !entryInfo.canEnter}
+                      onClick={() => handleDeploy(Math.min(3, totalEntriesAvailable))}
+                      title="Auto-run consecutive live Dungeon battles with 3s auto-continue"
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
+                    >
+                      <Repeat className="w-4 h-4 ml:w-3 ml:h-3" /> Auto ×{Math.min(3, totalEntriesAvailable)}
+                    </RpgButton>
+                  )}
+                  {totalEntriesAvailable >= 5 && (
+                    <RpgButton
+                      variant="violet"
+                      size="md"
+                      disabled={!tierUnlocked || !entryInfo.canEnter}
+                      onClick={() => handleDeploy(5)}
+                      title="Auto-run 5 consecutive live Dungeon battles"
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-1 ml:text-[10px]"
+                    >
+                      <Repeat className="w-4 h-4 ml:w-3 ml:h-3" /> Auto ×5
+                    </RpgButton>
+                  )}
+
+                  <RpgButton
+                    variant="gold"
+                    size="md"
+                    disabled={!tierUnlocked || !entryInfo.canEnter}
+                    onClick={() => handleDeploy()}
+                    className="font-display font-black uppercase tracking-wider px-5 ml:px-3.5 ml:py-1 ml:text-[11px]"
+                  >
+                    <Swords className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
+                    {entryInfo.freeLeft > 0
+                      ? `Deploy (${entryInfo.freeLeft}/${DAILY_DUNGEON_FREE_ENTRIES})`
+                      : entryInfo.tickets > 0
+                        ? 'Deploy (1 Ticket)'
+                        : 'No Entries Left'}
+                  </RpgButton>
                 </div>
               </div>
             </div>
@@ -905,37 +905,37 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSweepResult(null)}
-            className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-1.5"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 10 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative rpg-panel w-full max-w-xl overflow-hidden border-emerald-400/60"
+              className="relative rpg-panel w-full max-w-xl ml:max-w-2xl max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-emerald-400/60"
             >
               <CornerFiligree color="#34d399" size={10} opacity={0.85} />
-              <div className="px-4 py-3 border-b border-emerald-400/25 bg-slate-950/80 flex items-center justify-between">
+              <div className="shrink-0 px-4 py-3 ml:px-3 ml:py-1.5 border-b border-emerald-400/25 bg-slate-950/80 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 ml:w-4 ml:h-4 text-emerald-400 shrink-0" />
                   <div>
-                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-emerald-300">
+                    <div className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.2em] text-emerald-300">
                       ★★★ INSTANT QUICK SWEEP COMPLETE
                     </div>
-                    <h3 className="font-display text-base sm:text-lg font-black text-white">
+                    <h3 className="font-display text-base sm:text-lg ml:text-sm font-black text-white leading-tight">
                       {sweepResult.stageName}
                     </h3>
                   </div>
                 </div>
                 <button
                   onClick={() => setSweepResult(null)}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300"
+                  className="p-1.5 ml:p-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 </button>
               </div>
 
-              <div className="p-4 space-y-4 max-h-[75dvh] overflow-y-auto">
+              <div className="flex-1 min-h-0 p-4 ml:p-2.5 space-y-4 ml:space-y-2 overflow-y-auto no-scrollbar">
                 {/* Squad EXP Gain */}
                 {sweepResult.heroExpResults && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1099,17 +1099,17 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                     ))}
                   </div>
                 )}
+              </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-                  {entryInfo.canEnter && (
-                    <RpgButton variant="cyan" size="sm" onClick={handleSweep}>
-                      <FastForward className="w-3.5 h-3.5" /> Sweep Again
-                    </RpgButton>
-                  )}
-                  <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)}>
-                    Awesome!
+              <div className="shrink-0 px-4 py-3 ml:px-3 ml:py-1.5 bg-slate-950/90 flex items-center justify-end gap-2 border-t border-white/10">
+                {entryInfo.canEnter && (
+                  <RpgButton variant="cyan" size="sm" onClick={handleSweep} className="ml:py-1 ml:text-[11px]">
+                    <FastForward className="w-3.5 h-3.5" /> Sweep Again
                   </RpgButton>
-                </div>
+                )}
+                <RpgButton variant="gold" size="sm" onClick={() => setSweepResult(null)} className="ml:py-1 ml:text-[11px]">
+                  Awesome!
+                </RpgButton>
               </div>
             </motion.div>
           </motion.div>

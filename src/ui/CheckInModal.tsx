@@ -169,7 +169,7 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ open, onClose }) => 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/86 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/86 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 18 }}
@@ -230,16 +230,16 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ open, onClose }) => 
               />
 
               {/* Header Content */}
-              <div className="relative z-10 h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-                <div className="space-y-1.5 max-w-[78%] sm:max-w-[66%]">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/75 text-[10px] font-display font-black uppercase tracking-[0.2em] text-amber-200 shadow-[0_0_14px_rgba(245,200,76,0.35)]">
-                    <Sparkles className="w-3 h-3 text-amber-300" />
+              <div className="relative z-10 h-full px-4 sm:px-6 ml:px-3 flex items-center justify-between gap-3">
+                <div className="space-y-1.5 ml:space-y-0.5 max-w-[78%] sm:max-w-[66%]">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-amber-400/20 border border-amber-300/75 text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.2em] text-amber-200 shadow-[0_0_14px_rgba(245,200,76,0.35)]">
+                    <Sparkles className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-amber-300" />
                     <span>CYCLE {status.activeCycle} • STARFALL ATTENDANCE</span>
                   </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-black text-white tracking-wider text-glow-gold leading-none">
+                  <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white tracking-wider text-glow-gold leading-none">
                     7-DAY STARFALL CHECK-IN
                   </h2>
-                  <div className="flex items-center gap-2 pt-0.5">
+                  <div className="flex items-center gap-2 pt-0.5 ml:pt-0">
                     {/* Visual 7-Star Progress Pips */}
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5, 6, 7].map((d) => {
@@ -413,8 +413,8 @@ export const CheckInModal: React.FC<CheckInModalProps> = ({ open, onClose }) => 
             </div>
 
             {/* FOOTER */}
-            <div className="shrink-0 px-4 sm:px-5 py-3 border-t border-amber-400/25 bg-slate-950/92 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-slate-300">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-3 ml:py-1.5 border-t border-amber-400/25 bg-slate-950/92 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] ml:text-[10px] text-slate-300 truncate max-w-[60%]">
                 {status.canClaimToday
                   ? `Tap Day ${status.nextClaimableDay} or press Claim below to receive today’s Starfall Gift!`
                   : 'Today’s Starfall Check-In claimed! Return tomorrow for the next milestone.'}

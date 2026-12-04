@@ -115,7 +115,7 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 14 }}
@@ -123,22 +123,22 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_80px_rgba(0,0,0,0.92)]"
+            className="relative rpg-panel w-full max-w-2xl ml:max-w-3xl max-h-[90dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_80px_rgba(0,0,0,0.92)]"
           >
             <CornerFiligree color={activeFrame.borderColor} size={11} opacity={0.85} />
 
             {/* TOP COMMANDER BANNER */}
-            <div className="px-4 sm:px-5 py-4 border-b border-white/10 bg-gradient-to-r from-slate-950/95 via-[#0e1535]/95 to-slate-950/95 flex items-start justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3.5 min-w-0">
+            <div className="px-4 sm:px-5 ml:px-3 py-4 ml:py-1.5 border-b border-white/10 bg-gradient-to-r from-slate-950/95 via-[#0e1535]/95 to-slate-950/95 flex items-start justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3.5 ml:gap-2 min-w-0">
                 {/* Framed Commander Avatar */}
                 <div
-                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-[3px] shrink-0"
+                  className="relative w-16 h-16 sm:w-20 sm:h-20 ml:w-12 ml:h-12 rounded-2xl ml:rounded-xl p-[3px] ml:p-[2px] shrink-0"
                   style={{
                     background: activeFrame.ringGradient,
                     boxShadow: `0 0 24px ${activeFrame.glowColor}`,
                   }}
                 >
-                  <div className="w-full h-full rounded-[13px] overflow-hidden bg-slate-950 border border-black/50">
+                  <div className="w-full h-full rounded-[13px] ml:rounded-[10px] overflow-hidden bg-slate-950 border border-black/50">
                     <ArtImage
                       kind="HERO"
                       id={avatarHero.id}
@@ -148,7 +148,7 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
                     />
                   </div>
                   <span
-                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-slate-950 border text-[8px] font-display font-black uppercase tracking-wider whitespace-nowrap shadow-md"
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-slate-950 border text-[8px] ml:text-[7px] font-display font-black uppercase tracking-wider whitespace-nowrap shadow-md"
                     style={{
                       borderColor: activeFrame.borderColor,
                       color: activeFrame.badgeColor,
@@ -158,7 +158,7 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
                   </span>
                 </div>
 
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 space-y-1 ml:space-y-0.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span
                       className="px-2 py-0.5 rounded-full text-[9px] font-display font-black uppercase tracking-wider border"

@@ -505,9 +505,9 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
               />
             ) : (
               <>
-            <div className="md:col-span-5">
+            <div className="md:col-span-5 ml:col-span-5">
               {inspect.kind === 'ENEMY' ? (
-                <div className="aspect-[3/4] overflow-hidden border-2 border-fuchsia-400/50 bg-slate-950 p-3">
+                <div className="aspect-[3/4] ml:aspect-square overflow-hidden border-2 border-fuchsia-400/50 bg-slate-950 p-3 ml:p-2">
                   <ArtImage
                     kind="ENEMY"
                     id={inspect.data.id}
@@ -540,7 +540,7 @@ export const CodexScreen: React.FC<CodexScreenProps> = ({ onBack }) => {
                 />
               )}
             </div>
-            <div className="md:col-span-7 flex flex-col justify-between gap-4">
+            <div className="md:col-span-7 ml:col-span-7 flex flex-col justify-between gap-4 ml:gap-2">
               {inspect.kind === 'PET' && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">

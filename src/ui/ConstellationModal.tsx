@@ -181,7 +181,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#02040d]/88 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 select-none overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#02040d]/88 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.93, y: 18 }}
@@ -189,15 +189,15 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-5xl max-h-[93dvh] flex flex-col overflow-hidden border-cyan-300/60 shadow-[0_28px_80px_rgba(0,0,0,0.95),0_0_55px_rgba(56,232,255,0.22)]"
+            className="relative rpg-panel w-full max-w-5xl max-h-[93dvh] ml:max-h-[96dvh] ml:h-[96dvh] flex flex-col overflow-hidden border-cyan-300/60 shadow-[0_28px_80px_rgba(0,0,0,0.95),0_0_55px_rgba(56,232,255,0.22)]"
           >
             <CornerFiligree color={accentHex} size={12} opacity={0.9} />
 
             {/* HEADER */}
-            <div className="shrink-0 px-4 sm:px-5 py-3 border-b border-cyan-400/25 bg-gradient-to-r from-[#09122b] via-[#101230] to-[#080d20] flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-3 ml:py-1.5 border-b border-cyan-400/25 bg-gradient-to-r from-[#09122b] via-[#101230] to-[#080d20] flex flex-wrap ml:flex-nowrap items-center justify-between gap-2.5 ml:gap-1.5">
+              <div className="flex items-center gap-3 ml:gap-2 min-w-0">
                 <div
-                  className="relative w-11 h-11 rounded-xl overflow-hidden border-2 shrink-0 bg-slate-950 shadow-lg"
+                  className="relative w-11 h-11 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg overflow-hidden border-2 shrink-0 bg-slate-950 shadow-lg"
                   style={{ borderColor: accentHex }}
                 >
                   <ArtImage
@@ -212,16 +212,16 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <RarityCrest tier={hero.tier} size="xs" />
                     <RoleBadge role={hero.role} variant="medallion" size="sm" />
-                    <span className="text-[10px] font-display font-black uppercase tracking-[0.22em] text-cyan-300">
+                    <span className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.22em] text-cyan-300">
                       ✦ STARLIGHT CONSTELLATION
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <h2 className="font-display text-lg sm:text-xl font-black text-white leading-tight truncate">
+                  <div className="flex items-center gap-2 ml:gap-1.5 mt-0.5 ml:mt-0">
+                    <h2 className="font-display text-lg sm:text-xl ml:text-sm font-black text-white leading-tight truncate">
                       {hero.name}
                     </h2>
                     <span
-                      className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black border"
+                      className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[9px] font-mono font-black border"
                       style={{
                         borderColor: curLevel >= 6 ? '#fde047' : `${accentHex}99`,
                         backgroundColor:
@@ -235,11 +235,11 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 ml:gap-1.5 shrink-0">
                 {/* Owned Shards Counter Pill */}
-                <div className="px-2.5 py-1 rounded-xl bg-slate-950/90 border border-cyan-400/45 flex items-center gap-1.5 text-xs font-mono font-bold text-cyan-200">
+                <div className="px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/90 border border-cyan-400/45 flex items-center gap-1.5 ml:gap-1 text-xs ml:text-[10px] font-mono font-bold text-cyan-200">
                   <div
-                    className="w-5 h-5 rounded-full overflow-hidden border shrink-0"
+                    className="w-5 h-5 ml:w-4 ml:h-4 rounded-full overflow-hidden border shrink-0"
                     style={{ borderColor: accentHex }}
                   >
                     <ArtImage
@@ -251,12 +251,12 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                     />
                   </div>
                   <span>{owned.shards}</span>
-                  <span className="text-[10px] text-slate-400 font-sans">Shards</span>
+                  <span className="text-[10px] ml:text-[9px] text-slate-400 font-sans">Shards</span>
                 </div>
 
                 {/* Gold Counter Pill */}
-                <div className="hidden sm:flex px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-400/35 items-center gap-1 text-xs font-mono font-bold text-amber-200">
-                  <GameIcon name="gold" className="w-4 h-4" />
+                <div className="hidden sm:flex px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/90 border border-amber-400/35 items-center gap-1 text-xs ml:text-[10px] font-mono font-bold text-amber-200">
+                  <GameIcon name="gold" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                   <span>{gold.toLocaleString()}</span>
                 </div>
 
@@ -266,18 +266,18 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                     audioManager.playSfx('button');
                     onClose();
                   }}
-                  className="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
+                  className="p-2 ml:p-1.5 rounded-xl ml:rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
                   aria-label="Close Constellation"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* BODY: LEFT INTERACTIVE STAR CHART + RIGHT STAR INSPECTOR */}
-            <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-              {/* LEFT (7 cols): CELESTIAL CONSTELLATION SKY ALTAR */}
-              <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[410px] flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-cyan-400/20">
+            {/* BODY: LEFT INTERACTIVE STAR CHART + RIGHT STAR INSPECTOR (Side-by-Side on Mobile Landscape too!) */}
+            <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden ml:overflow-hidden grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12">
+              {/* LEFT (7 cols on lg, 6 cols on ml): CELESTIAL CONSTELLATION SKY ALTAR */}
+              <div className="lg:col-span-7 ml:col-span-6 relative min-h-[340px] sm:min-h-[410px] ml:min-h-0 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 ml:border-b-0 lg:border-r ml:border-r border-cyan-400/20">
                 {/* Deep Cosmic Nebula Sky */}
                 <div
                   className="pointer-events-none absolute inset-0"
@@ -337,9 +337,9 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                 </div>
 
                 {/* Top Floating Faction Constellation Crest */}
-                <div className="relative z-20 px-4 pt-3 flex items-center justify-between gap-2">
+                <div className="relative z-20 px-4 ml:px-2.5 pt-3 ml:pt-1.5 flex items-center justify-between gap-2">
                   <div
-                    className="px-2.5 py-1 rounded-full bg-slate-950/80 border text-[10px] font-display font-black uppercase tracking-[0.2em] backdrop-blur-sm"
+                    className="px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-full bg-slate-950/80 border text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.2em] backdrop-blur-sm"
                     style={{
                       borderColor: `${factionDef.color}70`,
                       color: factionDef.color,
@@ -347,13 +347,13 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                   >
                     ✦ {factionDef.name} Star Chart
                   </div>
-                  <div className="px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-[10px] font-mono text-slate-300 backdrop-blur-sm">
+                  <div className="ls-hide px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-[10px] font-mono text-slate-300 backdrop-blur-sm">
                     Tap any star (C1–C6) to inspect
                   </div>
                 </div>
 
                 {/* Interactive Constellation Canvas (SVG Ley-Lines + 6 Clickable Star Medallions) */}
-                <div className="relative z-20 flex-1 min-h-[250px] sm:min-h-[300px] mx-2 sm:mx-4">
+                <div className="relative z-20 flex-1 min-h-[250px] sm:min-h-[300px] ml:min-h-0 mx-2 sm:mx-4 ml:mx-2">
                   {/* Connecting Cosmic Constellation Arcs */}
                   <svg
                     viewBox="0 0 100 100"
@@ -476,7 +476,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
 
                         {/* Sculpted Star Diamond / Medallion */}
                         <div
-                          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center transition shadow-[0_8px_24px_rgba(0,0,0,0.85)] ${
+                          className={`relative w-12 h-12 sm:w-14 sm:h-14 ml:w-9 ml:h-9 rounded-full border-2 flex items-center justify-center transition shadow-[0_8px_24px_rgba(0,0,0,0.85)] ${
                             unlocked
                               ? 'bg-gradient-to-br from-amber-300/35 via-slate-950/90 to-fuchsia-500/35 text-amber-200'
                               : isNext
@@ -495,29 +495,29 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                         >
                           {unlocked ? (
                             node.index === 6 ? (
-                              <Crown className="w-6 h-6 text-amber-200 drop-shadow-[0_0_12px_rgba(253,224,71,0.95)]" />
+                              <Crown className="w-6 h-6 ml:w-4 ml:h-4 text-amber-200 drop-shadow-[0_0_12px_rgba(253,224,71,0.95)]" />
                             ) : (
                               <Sparkles
-                                className="w-5 h-5 sm:w-6 sm:h-6 drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]"
+                                className="w-5 h-5 sm:w-6 sm:h-6 ml:w-4 ml:h-4 drop-shadow-[0_0_10px_rgba(255,255,255,0.85)]"
                                 style={{ color: '#fef08a' }}
                               />
                             )
                           ) : isNext ? (
-                            <span className="font-display text-sm sm:text-base font-black">
+                            <span className="font-display text-sm sm:text-base ml:text-xs font-black">
                               {node.code}
                             </span>
                           ) : (
-                            <Lock className="w-4 h-4 text-slate-500" />
+                            <Lock className="w-4 h-4 ml:w-3 ml:h-3 text-slate-500" />
                           )}
 
                           {/* Status Mini Pip */}
                           {unlocked && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border border-slate-950 flex items-center justify-center">
-                              <CheckCircle2 className="w-3 h-3 text-slate-950" />
+                            <span className="absolute -top-1 -right-1 w-4 h-4 ml:w-3.5 ml:h-3.5 rounded-full bg-emerald-400 border border-slate-950 flex items-center justify-center">
+                              <CheckCircle2 className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-slate-950" />
                             </span>
                           )}
                           {readyNow && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-300 border border-slate-950 text-slate-950 text-[9px] font-black flex items-center justify-center animate-bounce">
+                            <span className="absolute -top-1 -right-1 w-4 h-4 ml:w-3.5 ml:h-3.5 rounded-full bg-amber-300 border border-slate-950 text-slate-950 text-[9px] font-black flex items-center justify-center animate-bounce">
                               !
                             </span>
                           )}
@@ -525,7 +525,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
 
                         {/* Star Code + Short Name Pill */}
                         <div
-                          className={`mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-display font-black uppercase tracking-wider border backdrop-blur-md whitespace-nowrap shadow-md ${
+                          className={`mt-1 ml:mt-0.5 px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[9px] sm:text-[10px] ml:text-[7.5px] font-display font-black uppercase tracking-wider border backdrop-blur-md whitespace-nowrap shadow-md ${
                             isSel
                               ? 'bg-amber-300 text-slate-950 border-white'
                               : unlocked
@@ -543,59 +543,59 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                 </div>
 
                 {/* Bottom Cosmic Account Mastery Footer */}
-                <div className="relative z-20 px-4 pb-3 pt-2 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                <div className="relative z-20 px-4 ml:px-2.5 pb-3 pt-2 ml:py-1 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent flex flex-wrap items-center justify-between gap-2 text-[10px] ml:text-[8.5px]">
                   <div className="flex items-center gap-1.5 text-amber-200 font-bold">
-                    <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <Crown className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300 shrink-0" />
                     <span>
                       Account C6 Mastery:{' '}
                       <strong className="font-mono text-emerald-300">
                         +{(accountMastery.totalPct * 100).toFixed(1)}% Global ATK &amp; HP
                       </strong>{' '}
-                      ({accountMastery.c6Count} C6 Chaser{accountMastery.c6Count === 1 ? '' : 's'})
+                      ({accountMastery.c6Count} C6)
                     </span>
                   </div>
-                  <div className="text-cyan-300/90 font-semibold">
+                  <div className="ls-hide text-cyan-300/90 font-semibold">
                     Max C6 Surplus Dupes → <strong>2× Star Dust</strong>
                   </div>
                 </div>
               </div>
 
-              {/* RIGHT (5 cols): SELECTED STAR DETAILS, LIVE STAT DIFF & IGNITION CONSOLE */}
-              <div className="lg:col-span-5 p-4 flex flex-col justify-between gap-3 bg-[#070b1a]/95 lg:overflow-y-auto">
-                <div className="space-y-3">
+              {/* RIGHT (5 cols on lg, 6 cols on ml): SELECTED STAR DETAILS + PINNED IGNITION FOOTER */}
+              <div className="lg:col-span-5 ml:col-span-6 flex flex-col min-h-0 overflow-hidden bg-[#070b1a]/95">
+                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 ml:p-2 space-y-3 ml:space-y-1.5">
                   {/* Tier Balance Transparency Banner */}
-                  <div className="px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-white/10 text-[10px] font-semibold text-slate-300 flex items-center gap-1.5">
+                  <div className="ls-hide px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-white/10 text-[10px] font-semibold text-slate-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                     <span>{TIER_BADGE_NOTE[hero.tier]}</span>
                   </div>
 
                   {/* Selected Constellation Node Card */}
                   <div
-                    className="relative rpg-ornate-card p-3.5 space-y-2.5 overflow-hidden"
+                    className="relative rpg-ornate-card p-3.5 ml:p-2 space-y-2.5 ml:space-y-1 overflow-hidden"
                     style={{
                       borderColor: isSelectedUnlocked ? '#fde04788' : `${accentHex}75`,
                       borderLeft: `4px solid ${isSelectedUnlocked ? '#fde047' : accentHex}`,
                     }}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className="px-2 py-0.5 rounded text-[10px] font-mono font-black border bg-slate-950"
+                            className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded text-[10px] ml:text-[9px] font-mono font-black border bg-slate-950"
                             style={{ borderColor: accentHex, color: accentHex }}
                           >
                             {selectedNode.code}
                           </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[10px] ml:text-[8.5px] font-bold uppercase tracking-wider text-slate-400 truncate">
                             {selectedNode.subtitle}
                           </span>
                         </div>
-                        <h3 className="font-display text-lg font-black text-white mt-1 leading-tight">
+                        <h3 className="font-display text-lg ml:text-sm font-black text-white mt-1 ml:mt-0.5 leading-tight truncate">
                           {selectedNode.name}
                         </h3>
                       </div>
                       <span
-                        className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-display font-black uppercase tracking-wider border ${
+                        className={`shrink-0 px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider border ${
                           isSelectedUnlocked
                             ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
                             : isSelectedNext
@@ -612,14 +612,14 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                     </div>
 
                     {/* Star Perk Effects List */}
-                    <ul className="space-y-1.5 pt-1 border-t border-white/10">
+                    <ul className="space-y-1.5 ml:space-y-0.5 pt-1 border-t border-white/10">
                       {selectedNode.effectsSummary.map((line, i) => (
                         <li
                           key={i}
-                          className="flex items-start gap-2 text-xs text-slate-100 leading-snug"
+                          className="flex items-start gap-2 ml:gap-1.5 text-xs ml:text-[10px] text-slate-100 leading-snug"
                         >
                           <span
-                            className="mt-0.5 text-[10px] shrink-0"
+                            className="mt-0.5 text-[10px] ml:text-[8px] shrink-0"
                             style={{ color: isSelectedUnlocked ? '#34d399' : '#fde047' }}
                           >
                             ✦
@@ -632,14 +632,14 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
 
                   {/* Live Stat Preview (Current -> Preview Target) */}
                   {!isSelectedUnlocked && (
-                    <div className="rounded-2xl bg-slate-950/85 border border-cyan-400/25 p-3 space-y-2">
-                      <div className="flex items-center justify-between text-[10px]">
-                        <span className="font-display font-black uppercase tracking-wider text-cyan-300">
+                    <div className="rounded-2xl ml:rounded-xl bg-slate-950/85 border border-cyan-400/25 p-3 ml:p-1.5 space-y-2 ml:space-y-1">
+                      <div className="flex items-center justify-between text-[10px] ml:text-[9px]">
+                        <span className="font-display font-black uppercase tracking-wider text-cyan-300 truncate">
                           {isSelectedNext
-                            ? `Stat Surge Preview (C${curLevel} → C${curLevel + 1})`
-                            : `Cumulative Preview (C${curLevel} → C${selectedNode.index})`}
+                            ? `Surge (C${curLevel} → C${curLevel + 1})`
+                            : `Preview (C${curLevel} → C${selectedNode.index})`}
                         </span>
-                        <span className="font-mono font-black text-amber-300 flex items-center gap-1">
+                        <span className="font-mono font-black text-amber-300 flex items-center gap-1 shrink-0">
                           PWR {currentStats.powerRating.toLocaleString()}
                           <ArrowRight className="w-3 h-3" />
                           <AnimatedNumber
@@ -648,40 +648,40 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                           />
                         </span>
                       </div>
-                      <div className="grid grid-cols-4 gap-1.5 text-center pt-1.5 border-t border-white/10">
+                      <div className="grid grid-cols-4 gap-1.5 ml:gap-1 text-center pt-1.5 ml:pt-1 border-t border-white/10">
                         <div>
-                          <div className="text-[9px] uppercase text-slate-400 font-bold">HP</div>
-                          <div className="font-mono text-[10px] text-slate-400">
+                          <div className="text-[9px] ml:text-[7.5px] uppercase text-slate-400 font-bold">HP</div>
+                          <div className="ls-hide font-mono text-[10px] text-slate-400">
                             {currentStats.maxHp.toLocaleString()}
                           </div>
-                          <div className="font-mono text-[11px] font-black text-emerald-400">
+                          <div className="font-mono text-[11px] ml:text-[9.5px] font-black text-emerald-400">
                             → {previewStats.maxHp.toLocaleString()}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase text-slate-400 font-bold">ATK</div>
-                          <div className="font-mono text-[10px] text-slate-400">
+                          <div className="text-[9px] ml:text-[7.5px] uppercase text-slate-400 font-bold">ATK</div>
+                          <div className="ls-hide font-mono text-[10px] text-slate-400">
                             {currentStats.atk.toLocaleString()}
                           </div>
-                          <div className="font-mono text-[11px] font-black text-amber-300">
+                          <div className="font-mono text-[11px] ml:text-[9.5px] font-black text-amber-300">
                             → {previewStats.atk.toLocaleString()}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase text-slate-400 font-bold">DEF</div>
-                          <div className="font-mono text-[10px] text-slate-400">
+                          <div className="text-[9px] ml:text-[7.5px] uppercase text-slate-400 font-bold">DEF</div>
+                          <div className="ls-hide font-mono text-[10px] text-slate-400">
                             {currentStats.def.toLocaleString()}
                           </div>
-                          <div className="font-mono text-[11px] font-black text-sky-300">
+                          <div className="font-mono text-[11px] ml:text-[9.5px] font-black text-sky-300">
                             → {previewStats.def.toLocaleString()}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase text-slate-400 font-bold">CRIT</div>
-                          <div className="font-mono text-[10px] text-slate-400">
+                          <div className="text-[9px] ml:text-[7.5px] uppercase text-slate-400 font-bold">CRIT</div>
+                          <div className="ls-hide font-mono text-[10px] text-slate-400">
                             {Math.round(currentStats.critRate * 100)}%
                           </div>
-                          <div className="font-mono text-[11px] font-black text-orange-300">
+                          <div className="font-mono text-[11px] ml:text-[9.5px] font-black text-orange-300">
                             → {Math.round(previewStats.critRate * 100)}%
                           </div>
                         </div>
@@ -691,16 +691,16 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
 
                   {/* Ignition Requirements (Hero Shards + Gold) */}
                   {!isSelectedUnlocked && (
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2.5 ml:gap-1.5">
                       <div
-                        className={`rounded-xl p-2.5 border-2 flex items-center gap-2.5 ${
+                        className={`rounded-xl ml:rounded-lg p-2.5 ml:p-1.5 border-2 flex items-center gap-2.5 ml:gap-1.5 ${
                           shardsMet
                             ? 'bg-emerald-950/25 border-emerald-400/55'
                             : 'bg-rose-950/25 border-rose-500/50'
                         }`}
                       >
                         <div
-                          className="w-10 h-10 rounded-xl overflow-hidden border-2 shrink-0 bg-slate-950"
+                          className="w-10 h-10 ml:w-7 ml:h-7 rounded-xl ml:rounded-md overflow-hidden border-2 shrink-0 bg-slate-950"
                           style={{ borderColor: accentHex }}
                         >
                           <ArtImage
@@ -712,11 +712,11 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                           />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-display font-bold text-white truncate">
+                          <div className="text-[10px] ml:text-[8.5px] font-display font-bold text-white truncate">
                             {hero.name} Shards
                           </div>
                           <div
-                            className={`font-mono text-sm font-black ${
+                            className={`font-mono text-sm ml:text-xs font-black ${
                               shardsMet ? 'text-emerald-300' : 'text-rose-400'
                             }`}
                           >
@@ -726,19 +726,19 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                       </div>
 
                       <div
-                        className={`rounded-xl p-2.5 border-2 flex items-center gap-2.5 ${
+                        className={`rounded-xl ml:rounded-lg p-2.5 ml:p-1.5 border-2 flex items-center gap-2.5 ml:gap-1.5 ${
                           goldMet
                             ? 'bg-emerald-950/25 border-emerald-400/55'
                             : 'bg-rose-950/25 border-rose-500/50'
                         }`}
                       >
-                        <div className="w-10 h-10 rounded-xl border border-amber-400/60 bg-amber-400/15 flex items-center justify-center shrink-0">
-                          <GameIcon name="gold" className="w-7 h-7" />
+                        <div className="w-10 h-10 ml:w-7 ml:h-7 rounded-xl ml:rounded-md border border-amber-400/60 bg-amber-400/15 flex items-center justify-center shrink-0">
+                          <GameIcon name="gold" className="w-7 h-7 ml:w-5 ml:h-5" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-display font-bold text-white">Gold</div>
+                          <div className="text-[10px] ml:text-[8.5px] font-display font-bold text-white">Gold</div>
                           <div
-                            className={`font-mono text-xs font-black truncate ${
+                            className={`font-mono text-xs ml:text-[10px] font-black truncate ${
                               goldMet ? 'text-emerald-300' : 'text-rose-400'
                             }`}
                           >
@@ -751,9 +751,9 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
 
                   {/* Quick Shortcut to Star Dust Shard Exchange when short on Shards */}
                   {!isSelectedUnlocked && !shardsMet && (
-                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-cyan-950/35 border border-cyan-400/35 text-[11px]">
-                      <span className="text-cyan-100/90">
-                        Earn Shards from Summon Dupes or exchange Star Dust in the Shop!
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 ml:px-2 ml:py-1 rounded-xl ml:rounded-lg bg-cyan-950/35 border border-cyan-400/35 text-[11px] ml:text-[9px]">
+                      <span className="text-cyan-100/90 leading-snug">
+                        Earn Shards from Summon Dupes or exchange Star Dust!
                       </span>
                       <button
                         type="button"
@@ -762,7 +762,7 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                           onClose();
                           onOpenShop('AWAKEN');
                         }}
-                        className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/60 text-amber-200 font-display font-black uppercase text-[10px] flex items-center gap-1 hover:bg-amber-400/30 transition"
+                        className="shrink-0 px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/60 text-amber-200 font-display font-black uppercase text-[10px] ml:text-[8.5px] flex items-center gap-1 hover:bg-amber-400/30 transition"
                       >
                         <ShoppingBag className="w-3 h-3" /> Shard Shop
                       </button>
@@ -770,15 +770,15 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                   )}
                 </div>
 
-                {/* ACTION FOOTER */}
-                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                  <RpgButton variant="slate" size="md" onClick={onClose}>
+                {/* PINNED ACTION FOOTER */}
+                <div className="shrink-0 px-4 ml:px-2.5 py-3 ml:py-1.5 border-t border-white/10 bg-slate-950/85 flex items-center justify-between gap-2">
+                  <RpgButton variant="slate" size="md" onClick={onClose} className="ml:py-1.5 ml:px-3 ml:text-[10px]">
                     Close
                   </RpgButton>
 
                   {curLevel >= MAX_CONSTELLATION_LEVEL ? (
-                    <span className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400/25 via-fuchsia-500/25 to-cyan-400/25 border border-amber-300/75 text-amber-200 font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
-                      <Crown className="w-4 h-4 text-amber-300" /> ★ C6 CONSTELLATION MAXED
+                    <span className="px-4 py-2 ml:px-2.5 ml:py-1 rounded-xl bg-gradient-to-r from-amber-400/25 via-fuchsia-500/25 to-cyan-400/25 border border-amber-300/75 text-amber-200 font-display font-black text-xs ml:text-[10px] uppercase tracking-wider flex items-center gap-1.5">
+                      <Crown className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" /> ★ C6 MAXED
                     </span>
                   ) : isSelectedUnlocked ? (
                     <RpgButton
@@ -788,13 +788,13 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                         audioManager.playSfx('button');
                         setSelectedIdx(curLevel + 1);
                       }}
-                      className="font-display font-black uppercase tracking-wider"
+                      className="font-display font-black uppercase tracking-wider ml:py-1.5 ml:px-3 ml:text-[10px]"
                     >
-                      Jump to Next Star (C{curLevel + 1}) →
+                      Next Star (C{curLevel + 1}) →
                     </RpgButton>
                   ) : isSelectedFuture ? (
-                    <span className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 font-display font-bold text-xs uppercase flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5" /> Ignite C{selectedNode.index - 1} First
+                    <span className="px-3.5 py-2 ml:px-2.5 ml:py-1 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 font-display font-bold text-xs ml:text-[10px] uppercase flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Ignite C{selectedNode.index - 1} First
                     </span>
                   ) : (
                     <RpgButton
@@ -802,9 +802,9 @@ export const ConstellationModal: React.FC<ConstellationModalProps> = ({
                       size="md"
                       disabled={!canIgniteSelected}
                       onClick={handleIgnite}
-                      className="font-display font-black uppercase tracking-wider px-5"
+                      className="font-display font-black uppercase tracking-wider px-5 ml:py-1.5 ml:px-3.5 ml:text-[10px]"
                     >
-                      <Sparkles className="w-4 h-4" /> Ignite {selectedNode.code} Star
+                      <Sparkles className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> Ignite {selectedNode.code} Star
                     </RpgButton>
                   )}
                 </div>

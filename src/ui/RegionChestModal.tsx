@@ -72,7 +72,7 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleClose}
-          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 18 }}
@@ -80,26 +80,26 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-xl overflow-hidden border-amber-400/60 shadow-[0_24px_64px_rgba(0,0,0,0.9)]"
+            className="relative rpg-panel w-full max-w-xl ml:max-w-2xl max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/60 shadow-[0_24px_64px_rgba(0,0,0,0.9)]"
           >
             <CornerFiligree color={region.themeColor} size={11} opacity={0.85} />
 
             {/* Top Header */}
-            <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-amber-400/25 bg-slate-950/75 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 pt-4 pb-3 ml:py-2 border-b border-amber-400/25 bg-slate-950/75 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 ml:gap-2 min-w-0">
                 <div
-                  className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center shrink-0 ${
+                  className={`w-14 h-14 ml:w-10 ml:h-10 rounded-2xl ml:rounded-xl border-2 flex items-center justify-center shrink-0 ${
                     isUnlocked && !isAlreadyClaimed
                       ? 'border-amber-300 bg-amber-400/20 shadow-[0_0_24px_rgba(245,200,76,0.5)] animate-pulse'
                       : 'border-slate-700 bg-slate-900/90'
                   }`}
                 >
-                  <GameIcon name="reward_chest" className="w-11 h-11" />
+                  <GameIcon name="reward_chest" className="w-11 h-11 ml:w-8 ml:h-8" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className="text-[10px] font-display font-black uppercase tracking-[0.22em]"
+                      className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.22em]"
                       style={{ color: region.themeColor }}
                     >
                       CHAPTER {region.chapter} COMPLETION REWARD
@@ -111,22 +111,22 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
                       {diffCfg.shortLabel} {diffCfg.label}
                     </span>
                   </div>
-                  <h2 className="font-display text-lg sm:text-2xl font-black text-white text-glow-gold truncate">
+                  <h2 className="font-display text-lg sm:text-2xl ml:text-sm font-black text-white text-glow-gold truncate leading-tight">
                     {reward.title}
                   </h2>
-                  <div className="text-xs text-slate-300 truncate">{region.name}</div>
+                  <div className="text-xs ml:text-[10px] text-slate-300 truncate">{region.name}</div>
                 </div>
               </div>
               <button
                 onClick={handleClose}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
+                className="p-2 ml:p-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-4 sm:p-5 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 sm:p-5 ml:p-2.5 space-y-4 ml:space-y-2">
               {/* Completion Progress */}
               <div className="rounded-xl bg-slate-950/80 border border-amber-400/25 p-3 space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
@@ -242,32 +242,32 @@ export const RegionChestModal: React.FC<RegionChestModalProps> = ({
                   </div>
                 </motion.div>
               )}
+            </div>
 
-              {/* Footer CTA */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-                <RpgButton variant="slate" size="md" onClick={handleClose}>
-                  Close
+            {/* Pinned Footer CTA */}
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-3 ml:py-1.5 bg-slate-950/90 flex items-center justify-end gap-2 border-t border-white/10">
+              <RpgButton variant="slate" size="md" onClick={handleClose} className="ml:py-1 ml:text-[11px]">
+                Close
+              </RpgButton>
+              {isAlreadyClaimed ? (
+                <span className="px-4 py-2 ml:px-3 ml:py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs ml:text-[11px] font-display font-black uppercase flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> Chest Claimed
+                </span>
+              ) : isUnlocked ? (
+                <RpgButton
+                  variant="gold"
+                  size="md"
+                  onClick={handleClaim}
+                  className="font-display font-black uppercase tracking-wider px-6 ml:px-4 ml:py-1 ml:text-[11px]"
+                >
+                  <Sparkles className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> Claim Reward Chest
                 </RpgButton>
-                {isAlreadyClaimed ? (
-                  <span className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-display font-black uppercase flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> Chest Claimed
-                  </span>
-                ) : isUnlocked ? (
-                  <RpgButton
-                    variant="gold"
-                    size="md"
-                    onClick={handleClaim}
-                    className="font-display font-black uppercase tracking-wider px-6"
-                  >
-                    <Sparkles className="w-4 h-4" /> Claim Reward Chest
-                  </RpgButton>
-                ) : (
-                  <span className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs font-display font-bold uppercase flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> Clear {region.stageCount - clearedCount} More Stage
-                    {region.stageCount - clearedCount > 1 ? 's' : ''}
-                  </span>
-                )}
-              </div>
+              ) : (
+                <span className="px-4 py-2 ml:px-3 ml:py-1 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs ml:text-[11px] font-display font-bold uppercase flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5" /> Clear {region.stageCount - clearedCount} More Stage
+                  {region.stageCount - clearedCount > 1 ? 's' : ''}
+                </span>
+              )}
             </div>
           </motion.div>
         </motion.div>

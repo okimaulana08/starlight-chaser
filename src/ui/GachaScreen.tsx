@@ -933,32 +933,35 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowSparkShop(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 ml:p-1.5"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            className="relative rpg-panel p-6 max-w-3xl w-full max-h-[85vh] overflow-y-auto border-amber-400/50"
+            onClick={(e) => e.stopPropagation()}
+            className="relative rpg-panel max-w-3xl ml:max-w-4xl w-full max-h-[88dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/50"
           >
             <CornerFiligree color="#f5c84c" size={10} opacity={0.65} />
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-display text-2xl font-black text-white tracking-wider">
+            <div className="shrink-0 px-6 pt-5 pb-3 ml:px-3 ml:py-1.5 border-b border-white/10 bg-slate-950/75 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl ml:text-sm font-black text-white tracking-wider leading-tight">
                   STARLIGHT SPARK EXCHANGE
                 </h3>
-                <p className="text-xs text-slate-300">
-                  Redeem 160 Tokens for UR Sovereign, 120 for SSR Hero/Relic, or 80/40 for Companion Pets (Balance:{' '}
-                  <span className="text-amber-300 font-mono font-bold text-sm">{starlightTokens}</span>)
+                <p className="text-xs ml:text-[10px] text-slate-300 truncate">
+                  Redeem 160 Tokens for UR Sovereign, 120 for SSR Hero/Relic, or 80/40 for Pets (Balance:{' '}
+                  <span className="text-amber-300 font-mono font-bold text-sm ml:text-xs">{starlightTokens}</span>)
                 </p>
               </div>
-              <RpgButton variant="slate" size="sm" onClick={() => setShowSparkShop(false)}>
+              <RpgButton variant="slate" size="sm" onClick={() => setShowSparkShop(false)} className="shrink-0 ml:py-1 ml:px-2.5 ml:text-[10px]">
                 Close
               </RpgButton>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-6 ml:p-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 ml:grid-cols-5 gap-3.5 ml:gap-2">
               {sparkUrHeroes.map((h) => (
                 <div key={h.id} className="flex flex-col gap-1.5">
                   <CollectibleCard
@@ -1074,6 +1077,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                   </div>
                 );
               })}
+              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -1088,7 +1092,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowHistoryModal(false)}
-            className="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-1.5"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.93, y: 16 }}
@@ -1096,19 +1100,19 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative rpg-panel w-full max-w-2xl max-h-[86dvh] flex flex-col overflow-hidden border-cyan-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
+              className="relative rpg-panel w-full max-w-2xl max-h-[86dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-cyan-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
             >
               <CornerFiligree color="#38e8ff" size={11} opacity={0.85} />
-              <div className="shrink-0 px-4 sm:px-5 py-3.5 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center">
-                    <History className="w-4 h-4 text-cyan-300" />
+              <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-3.5 ml:py-1.5 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 ml:gap-2">
+                  <div className="w-9 h-9 ml:w-7 ml:h-7 rounded-xl ml:rounded-lg bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center">
+                    <History className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-cyan-300" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
+                    <div className="text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
                       ASTRAL ARCHIVE • LAST 50 RECORDS
                     </div>
-                    <h3 className="font-display text-lg font-black text-white leading-tight">
+                    <h3 className="font-display text-lg ml:text-sm font-black text-white leading-tight">
                       Summon Pull History
                     </h3>
                   </div>
@@ -1116,35 +1120,35 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowHistoryModal(false)}
-                  className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-300 transition"
+                  className="p-2 ml:p-1 rounded-xl ml:rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-300 transition"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 </button>
               </div>
 
               {/* Current Pity Overview Strip */}
-              <div className="shrink-0 px-4 sm:px-5 py-2.5 bg-slate-950/60 border-b border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                <div className="rounded-lg bg-fuchsia-950/35 border border-fuchsia-400/35 px-2 py-1.5">
-                  <div className="text-[9px] font-display font-black uppercase text-fuchsia-300">UR Pity</div>
-                  <div className="font-mono text-xs font-black text-white">{pityCounterUR ?? 0} / 100</div>
+              <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-2.5 ml:py-1 bg-slate-950/60 border-b border-white/10 grid grid-cols-2 sm:grid-cols-4 ml:grid-cols-4 gap-2 ml:gap-1.5 text-center">
+                <div className="rounded-lg bg-fuchsia-950/35 border border-fuchsia-400/35 px-2 py-1.5 ml:py-0.5">
+                  <div className="text-[9px] ml:text-[7.5px] font-display font-black uppercase text-fuchsia-300">UR Pity</div>
+                  <div className="font-mono text-xs ml:text-[10px] font-black text-white">{pityCounterUR ?? 0} / 100</div>
                 </div>
-                <div className="rounded-lg bg-amber-950/35 border border-amber-400/35 px-2 py-1.5">
-                  <div className="text-[9px] font-display font-black uppercase text-amber-300">Hero SSR</div>
-                  <div className="font-mono text-xs font-black text-white">{pityCounterHero} / 80</div>
+                <div className="rounded-lg bg-amber-950/35 border border-amber-400/35 px-2 py-1.5 ml:py-0.5">
+                  <div className="text-[9px] ml:text-[7.5px] font-display font-black uppercase text-amber-300">Hero SSR</div>
+                  <div className="font-mono text-xs ml:text-[10px] font-black text-white">{pityCounterHero} / 80</div>
                 </div>
-                <div className="rounded-lg bg-cyan-950/35 border border-cyan-400/35 px-2 py-1.5">
-                  <div className="text-[9px] font-display font-black uppercase text-cyan-300">Pet SSR</div>
-                  <div className="font-mono text-xs font-black text-white">{pityCounterPet ?? 0} / 45</div>
+                <div className="rounded-lg bg-cyan-950/35 border border-cyan-400/35 px-2 py-1.5 ml:py-0.5">
+                  <div className="text-[9px] ml:text-[7.5px] font-display font-black uppercase text-cyan-300">Pet SSR</div>
+                  <div className="font-mono text-xs ml:text-[10px] font-black text-white">{pityCounterPet ?? 0} / 45</div>
                 </div>
-                <div className="rounded-lg bg-sky-950/35 border border-sky-400/35 px-2 py-1.5">
-                  <div className="text-[9px] font-display font-black uppercase text-sky-300">Relic SSR</div>
-                  <div className="font-mono text-xs font-black text-white">{pityCounterRelic} / 60</div>
+                <div className="rounded-lg bg-sky-950/35 border border-sky-400/35 px-2 py-1.5 ml:py-0.5">
+                  <div className="text-[9px] ml:text-[7.5px] font-display font-black uppercase text-sky-300">Relic SSR</div>
+                  <div className="font-mono text-xs ml:text-[10px] font-black text-white">{pityCounterRelic} / 60</div>
                 </div>
               </div>
 
               {/* Filter Chips */}
-              <div className="shrink-0 px-4 sm:px-5 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-2 ml:py-1 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 ml:gap-1">
+                <div className="flex items-center gap-1.5 ml:gap-1 flex-wrap">
                   {(
                     [
                       { key: 'ALL', label: `All (${historyList.length})` },
@@ -1161,7 +1165,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                         audioManager.playSfx('button');
                         setHistoryFilter(f.key);
                       }}
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-display font-black uppercase tracking-wider border transition ${
+                      className={`px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-full text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-wider border transition ${
                         historyFilter === f.key
                           ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
                           : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
@@ -1171,13 +1175,13 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                     </button>
                   ))}
                 </div>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[10px] ml:text-[9px] font-mono text-slate-400">
                   Showing {filteredHistory.length} pull{filteredHistory.length === 1 ? '' : 's'}
                 </span>
               </div>
 
               {/* Scrollable Records */}
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-1.5">
+              <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 sm:p-5 ml:p-2.5 space-y-1.5 ml:space-y-1">
                 {filteredHistory.length === 0 ? (
                   <div className="py-12 text-center space-y-2">
                     <History className="w-10 h-10 mx-auto text-slate-600" />

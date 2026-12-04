@@ -425,7 +425,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
 
       {/* SUB-PHASE 3: GRAND FULL-BODY HERO OR MYTHIC RELIC REVEAL STAGE */}
       {subPhase === 'STAGE' && (
-        <div className="relative w-full h-full flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden">
+        <div className="relative w-full h-full flex flex-col items-center justify-center p-4 sm:p-8 ml:p-2 ml:px-5 overflow-hidden">
           {/* Deep Tier Radial Aura */}
           <div
             className="pointer-events-none absolute inset-0"
@@ -463,18 +463,18 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
           <CelebrationCanvas tier={result.tier} themeColor={accentColor} />
 
           {/* Main Showcase Content: Hero or Relic */}
-          <div className="relative z-10 w-full max-w-5xl flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+          <div className="relative z-10 w-full max-w-5xl flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 ml:gap-5 max-h-full">
             {/* LEFT: Full-Body Standing Hero OR Floating Relic Medallion */}
             {hero ? (
               <motion.div
                 initial={{ opacity: 0, x: -72, scale: 1.16 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 185, damping: 22 }}
-                className="relative h-[46dvh] sm:h-[78dvh] max-h-[680px] flex items-end justify-center shrink-0"
+                className="relative h-[46dvh] sm:h-[78dvh] ml:h-[82dvh] max-h-[680px] flex items-end justify-center shrink-0"
               >
                 {/* Pedestal Halo Glow */}
                 <div
-                  className="pointer-events-none absolute bottom-4 w-56 sm:w-80 h-14 rounded-full blur-xl opacity-65"
+                  className="pointer-events-none absolute bottom-4 w-56 sm:w-80 ml:w-44 h-14 ml:h-10 rounded-full blur-xl opacity-65"
                   style={{ background: accentColor }}
                 />
                 <ArtImage
@@ -496,7 +496,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                 className="relative flex items-center justify-center shrink-0"
               >
                 <div
-                  className="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-dashed animate-spin opacity-65"
+                  className="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 ml:w-52 ml:h-52 rounded-full border-2 border-dashed animate-spin opacity-65"
                   style={{
                     animationDuration: '16s',
                     borderColor: accentColor,
@@ -506,7 +506,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                 <motion.div
                   animate={{ y: [0, -14, 0] }}
                   transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
-                  className="relative w-56 h-56 sm:w-80 sm:h-80 flex items-center justify-center"
+                  className="relative w-56 h-56 sm:w-80 sm:h-80 ml:w-48 ml:h-48 flex items-center justify-center"
                 >
                   <ArtImage
                     kind="PET"
@@ -529,7 +529,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
               >
                 {/* Rotating Relic Astrolabe Halo */}
                 <div
-                  className="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-dashed animate-spin opacity-60"
+                  className="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 ml:w-48 ml:h-48 rounded-full border-2 border-dashed animate-spin opacity-60"
                   style={{
                     animationDuration: '18s',
                     borderColor: accentColor,
@@ -539,7 +539,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                 <motion.div
                   animate={{ y: [0, -10, 0] }}
                   transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="relative w-44 sm:w-64"
+                  className="relative w-44 sm:w-64 ml:w-40"
                 >
                   <CollectibleCard
                     kind="RELIC"
@@ -561,7 +561,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
               initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.14, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative max-w-md text-center sm:text-left space-y-2.5 sm:space-y-3"
+              className="relative max-w-md text-center sm:text-left space-y-2.5 sm:space-y-3 ml:space-y-1.5 ml:max-h-[92dvh] ml:overflow-y-auto no-scrollbar"
             >
               {/* Animated Sequential Stars */}
               <div className="flex items-center justify-center sm:justify-start gap-1">
@@ -576,7 +576,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                       stiffness: 420,
                       damping: 18,
                     }}
-                    className="text-lg sm:text-2xl leading-none"
+                    className="text-lg sm:text-2xl ml:text-base leading-none"
                     style={{
                       color:
                         result.tier === 'UR'
@@ -599,7 +599,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
               </div>
 
               {/* Crest + Role + Faction + New/Rate-Up Pills */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 ml:gap-1">
                 <RarityCrest tier={result.tier} size="md" />
                 {(hero?.role || relic?.preferredRole) && (
                   <RoleBadge
@@ -609,26 +609,26 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                   />
                 )}
                 {hero && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-600/70 text-[10px] font-display font-bold uppercase tracking-widest text-slate-200">
+                  <span className="px-2.5 py-0.5 ml:px-2 rounded-full bg-slate-900/90 border border-slate-600/70 text-[10px] ml:text-[9px] font-display font-bold uppercase tracking-widest text-slate-200">
                     {hero.faction}
                   </span>
                 )}
                 {result.isFeatured && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 font-display font-black text-[10px] uppercase tracking-widest">
+                  <span className="px-2.5 py-0.5 ml:px-2 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 font-display font-black text-[10px] ml:text-[9px] uppercase tracking-widest">
                     ★ RATE-UP
                   </span>
                 )}
                 {pet && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/70 text-[10px] font-display font-black uppercase tracking-widest text-cyan-200">
+                  <span className="px-2.5 py-0.5 ml:px-2 rounded-full bg-cyan-500/20 border border-cyan-300/70 text-[10px] ml:text-[9px] font-display font-black uppercase tracking-widest text-cyan-200">
                     🐾 {pet.petRole} PET
                   </span>
                 )}
                 {result.isNew ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-widest shadow-[0_0_16px_rgba(251,191,36,0.75)]">
+                  <span className="px-2.5 py-0.5 ml:px-2 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] ml:text-[9px] uppercase tracking-widest shadow-[0_0_16px_rgba(251,191,36,0.75)]">
                     NEW {hero ? 'HERO' : pet ? 'PET' : 'RELIC'}!
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/60 text-fuchsia-200 font-mono font-bold text-[10px]">
+                  <span className="px-2.5 py-0.5 ml:px-2 rounded-full bg-fuchsia-950/90 border border-fuchsia-400/60 text-fuchsia-200 font-mono font-bold text-[10px] ml:text-[9px]">
                     {pet && result.petNewRank ? `RANK R${result.petNewRank} • ` : ''}
                     {result.isMaxConstellationSurplus
                       ? `C6 MAX 2× • +${result.starDustGained} Star Dust`
@@ -639,10 +639,10 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
 
               {/* Title & Name */}
               <div>
-                <h2 className="font-display text-4xl sm:text-6xl font-black text-white text-glow-gold leading-none">
+                <h2 className="font-display text-4xl sm:text-6xl ml:text-2xl font-black text-white text-glow-gold leading-none">
                   {hero ? hero.name : pet ? pet.name : relic?.name}
                 </h2>
-                <div className="text-sm sm:text-lg font-serif-italic italic text-cyan-200 tracking-wider mt-1">
+                <div className="text-sm sm:text-lg ml:text-xs font-serif-italic italic text-cyan-200 tracking-wider mt-1 ml:mt-0.5">
                   {hero ? hero.title : pet ? pet.title : `${relic?.preferredRole ?? ''} Starlight Relic`}
                 </div>
               </div>
@@ -651,13 +651,13 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
               {hero ? (
                 <>
                   <p
-                    className="text-xs sm:text-sm text-slate-100 italic bg-slate-950/80 border-l-4 px-3.5 py-2.5 backdrop-blur-md shadow-xl"
+                    className="text-xs sm:text-sm ml:text-[11px] text-slate-100 italic bg-slate-950/80 border-l-4 px-3.5 py-2.5 ml:px-2.5 ml:py-1.5 backdrop-blur-md shadow-xl"
                     style={{ borderColor: accentColor }}
                   >
                     “{hero.quote}”
                   </p>
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
-                    <div className="text-[11px] bg-slate-900/80 border border-slate-700/70 px-3 py-1 rounded-lg text-slate-300">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 ml:gap-1.5 pt-0.5">
+                    <div className="text-[11px] ml:text-[10px] bg-slate-900/80 border border-slate-700/70 px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg text-slate-300">
                       <span className="text-amber-300 font-display font-black uppercase tracking-wider mr-1.5">
                         ULTIMATE:
                       </span>
@@ -669,7 +669,7 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                           e.stopPropagation();
                           setSubPhase('VIDEO');
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/50 text-[10px] font-display font-black uppercase tracking-wider text-amber-200 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/50 text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider text-amber-200 transition-colors"
                       >
                         <Play className="w-3 h-3 fill-amber-200" />
                         <span>Replay Cut-In</span>
@@ -678,22 +678,22 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                   </div>
                 </>
               ) : pet ? (
-                <div className="space-y-2">
+                <div className="space-y-2 ml:space-y-1">
                   <p
-                    className="text-xs sm:text-sm text-slate-100 italic bg-slate-950/80 border-l-4 px-3.5 py-2 backdrop-blur-md shadow-xl"
+                    className="text-xs sm:text-sm ml:text-[11px] text-slate-100 italic bg-slate-950/80 border-l-4 px-3.5 py-2 ml:px-2.5 ml:py-1 backdrop-blur-md shadow-xl"
                     style={{ borderColor: accentColor }}
                   >
                     “{pet.quote}”
                   </p>
-                  <div className="text-xs sm:text-sm text-cyan-100 bg-slate-950/80 border border-cyan-400/40 rounded-lg px-3.5 py-2.5 backdrop-blur-md space-y-1.5">
+                  <div className="text-xs sm:text-sm ml:text-[10px] text-cyan-100 bg-slate-950/80 border border-cyan-400/40 rounded-lg px-3.5 py-2.5 ml:px-2.5 ml:py-1.5 backdrop-blur-md space-y-1.5 ml:space-y-1">
                     <div>
-                      <span className="text-[10px] font-display font-black uppercase tracking-widest text-amber-300 block">
+                      <span className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-widest text-amber-300 block">
                         Companion Squad Aura
                       </span>
                       <span>{pet.auraDesc}</span>
                     </div>
                     <div className="pt-1 border-t border-white/10">
-                      <span className="text-[10px] font-display font-black uppercase tracking-widest text-cyan-300 block">
+                      <span className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-widest text-cyan-300 block">
                         Auto-Skill — {pet.activeSkill.name} ({pet.activeSkill.cooldown}s CD)
                       </span>
                       <span className="text-slate-200">{pet.activeSkill.description}</span>
@@ -701,14 +701,14 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                   </div>
                 </div>
               ) : relic ? (
-                <div className="space-y-2">
-                  <div className="text-xs sm:text-sm text-cyan-100 bg-slate-950/80 border border-cyan-400/40 rounded-lg px-3.5 py-2.5 backdrop-blur-md">
-                    <span className="text-[10px] font-display font-black uppercase tracking-widest text-amber-300 block mb-0.5">
+                <div className="space-y-2 ml:space-y-1">
+                  <div className="text-xs sm:text-sm ml:text-[10px] text-cyan-100 bg-slate-950/80 border border-cyan-400/40 rounded-lg px-3.5 py-2.5 ml:px-2.5 ml:py-1.5 backdrop-blur-md">
+                    <span className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-widest text-amber-300 block mb-0.5">
                       Relic Resonance Effect
                     </span>
                     {relic.passiveDesc}
                   </div>
-                  <p className="text-xs text-slate-300 italic">{relic.lore}</p>
+                  <p className="text-xs ml:text-[10px] text-slate-300 italic">{relic.lore}</p>
                 </div>
               ) : null}
 
@@ -716,11 +716,11 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
               {isStandaloneSingle ? (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-3"
+                  className="pt-3 ml:pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3 ml:gap-2"
                 >
                   <button
                     onClick={onNext}
-                    className="rpg-blade px-7 py-2.5 text-white font-display font-black text-xs sm:text-sm uppercase tracking-[0.2em]"
+                    className="rpg-blade px-7 py-2.5 ml:px-5 ml:py-1.5 text-white font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.2em]"
                   >
                     Confirm
                   </button>
@@ -728,20 +728,20 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
                     <button
                       disabled={!canAffordSingle}
                       onClick={() => onSummonAgain(1)}
-                      className={`px-6 py-2.5 font-display font-black text-xs sm:text-sm uppercase tracking-[0.16em] flex items-center gap-2 ${
+                      className={`px-6 py-2.5 ml:px-4 ml:py-1.5 font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 ml:gap-1.5 ${
                         canAffordSingle
                           ? 'rpg-battle-cta text-slate-950'
                           : 'rounded-xl bg-slate-900/80 border border-slate-700 text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      <GameIcon name="crystal" className="w-4 h-4" />
+                      <GameIcon name="crystal" className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                       <span>Summon 1× Again ({banner.singleCost})</span>
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="pt-2 flex items-center justify-center sm:justify-start gap-2 text-amber-300 text-xs font-black uppercase tracking-[0.24em] animate-pulse">
-                  <Sparkles className="w-4 h-4" />
+                <div className="pt-2 ml:pt-1 flex items-center justify-center sm:justify-start gap-2 text-amber-300 text-xs ml:text-[10px] font-black uppercase tracking-[0.24em] animate-pulse">
+                  <Sparkles className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                   <span>
                     {isReplay
                       ? 'Tap Anywhere to Return →'
@@ -763,10 +763,10 @@ export const SummonSpotlight: React.FC<SummonSpotlightProps> = ({
             e.stopPropagation();
             onSkipAll();
           }}
-          className="fixed top-3.5 right-4 z-30 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-amber-300/40 hover:border-amber-300 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-[0.18em] text-slate-200 hover:text-amber-200 backdrop-blur-md shadow-xl transition-all"
+          className="fixed top-3.5 right-4 ml:top-2 ml:right-3 z-30 flex items-center gap-1.5 px-3.5 py-1.5 ml:px-2.5 ml:py-1 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-amber-300/40 hover:border-amber-300 text-[11px] sm:text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-[0.18em] text-slate-200 hover:text-amber-200 backdrop-blur-md shadow-xl transition-all"
         >
           <span>{isReplay ? 'Close' : 'Skip All'}</span>
-          <FastForward className="w-3.5 h-3.5" />
+          <FastForward className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
         </button>
       )}
     </motion.div>
@@ -808,7 +808,7 @@ export const SummonResultsStage: React.FC<SummonResultsStageProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-[#040612]/96 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto select-none"
+      className="fixed inset-0 z-50 h-[100dvh] bg-[#040612]/96 backdrop-blur-md flex flex-col items-center p-3 sm:p-5 ml:py-1.5 ml:px-3 overflow-hidden select-none"
     >
       {/* Radiant Backdrop Glow & Ambient Motes */}
       <div
@@ -826,184 +826,192 @@ export const SummonResultsStage: React.FC<SummonResultsStageProps> = ({
       />
       <CelebrationCanvas tier={highestTier} themeColor={banner.accentColor} />
 
-      {/* Header + Tier Summary Chips */}
+      {/* Pinned Header + Tier Summary Chips */}
       <motion.div
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 text-center mb-2 sm:mb-3"
+        className="relative z-10 shrink-0 text-center mb-2 sm:mb-3 ml:mb-1 w-full max-w-5xl"
       >
-        <h2 className="font-display text-2xl sm:text-4xl font-black text-white tracking-[0.22em] text-glow-gold">
-          SUMMON RESULTS
-        </h2>
-        {highestTier === 'UR' && (
-          <div className="text-[11px] sm:text-xs font-black uppercase tracking-[0.28em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-cyan-200 to-fuchsia-300 mt-0.5 animate-pulse">
-            ❖ ALMIGHTY UR CELESTIAL SOVEREIGN SUMMONED ❖
-          </div>
-        )}
-        {highestTier === 'SSR' && (
-          <div className="text-[11px] sm:text-xs font-black uppercase tracking-[0.28em] text-amber-300 mt-0.5 animate-pulse">
-            ★ CELESTIAL SSR RESONANCE ACHIEVED ★
-          </div>
-        )}
+        <div className="flex flex-col ml:flex-row ml:items-center ml:justify-center ml:gap-2.5">
+          <h2 className="font-display text-2xl sm:text-4xl ml:text-base font-black text-white tracking-[0.22em] ml:tracking-[0.16em] text-glow-gold leading-tight">
+            SUMMON RESULTS
+          </h2>
+          {highestTier === 'UR' && (
+            <div className="text-[11px] sm:text-xs ml:text-[9px] font-black uppercase tracking-[0.28em] ml:tracking-[0.16em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-cyan-200 to-fuchsia-300 mt-0.5 ml:mt-0 animate-pulse">
+              ❖ ALMIGHTY UR CELESTIAL SOVEREIGN SUMMONED ❖
+            </div>
+          )}
+          {highestTier === 'SSR' && (
+            <div className="text-[11px] sm:text-xs ml:text-[9px] font-black uppercase tracking-[0.28em] ml:tracking-[0.16em] text-amber-300 mt-0.5 ml:mt-0 animate-pulse">
+              ★ CELESTIAL SSR RESONANCE ACHIEVED ★
+            </div>
+          )}
+        </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono font-bold">
+        <div className="mt-2 ml:mt-1 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 ml:gap-1 text-[10px] sm:text-xs ml:text-[9px] font-mono font-bold">
           {urCount > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/25 via-fuchsia-500/30 to-cyan-400/25 border border-white text-white shadow-[0_0_16px_rgba(232,121,249,0.85)]">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-gradient-to-r from-amber-400/25 via-fuchsia-500/30 to-cyan-400/25 border border-white text-white shadow-[0_0_16px_rgba(232,121,249,0.85)]">
               ❖ {urCount} UR
             </span>
           )}
           {ssrCount > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200">
               ★ {ssrCount} SSR
             </span>
           )}
           {srCount > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/60 text-fuchsia-200">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/60 text-fuchsia-200">
               ✦ {srCount} SR
             </span>
           )}
           {rCount > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/50 text-sky-200">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-sky-500/15 border border-sky-400/50 text-sky-200">
               {rCount} R
             </span>
           )}
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-700 text-amber-300">
+          <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-slate-900/90 border border-slate-700 text-amber-300">
             +{results.length} Starlight Tokens
           </span>
           {totalShards > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-fuchsia-500/40 text-fuchsia-200">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-slate-900/90 border border-fuchsia-500/40 text-fuchsia-200">
               +{totalShards} Shards
             </span>
           )}
           {totalDust > 0 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-cyan-500/40 text-cyan-200">
+            <span className="px-2.5 py-0.5 ml:px-1.5 ml:py-0 rounded-full bg-slate-900/90 border border-cyan-500/40 text-cyan-200">
               +{totalDust} Star Dust
             </span>
           )}
         </div>
       </motion.div>
 
-      {/* 3D Choreographed Card-Flip Cascade Grid */}
-      <div
-        className={`relative z-10 grid gap-2.5 sm:gap-3 my-2 sm:my-3 w-full max-w-5xl [perspective:1200px] ${
-          results.length === 1 ? 'grid-cols-1 max-w-xs' : 'grid-cols-2 sm:grid-cols-5'
-        }`}
-      >
-        {results.map((res, idx) => {
-          const role =
-            res.kind === 'HERO'
-              ? HERO_MAP[res.id]?.role
-              : res.kind === 'RELIC'
-                ? RELIC_MAP[res.id]?.preferredRole
-                : undefined;
-          const sub =
-            res.kind === 'HERO'
-              ? HERO_MAP[res.id]?.title
-              : res.kind === 'PET'
-                ? PET_MAP[res.id]?.title
-                : `${RELIC_MAP[res.id]?.preferredRole ?? ''} Relic`;
-          const flipDelay = idx * 0.075;
-          return (
-            <motion.div
-              key={`${res.id}_${idx}`}
-              initial={{ opacity: 0, rotateY: 112, scale: 0.72, y: 26 }}
-              animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
-              transition={{
-                type: 'spring',
-                stiffness: res.tier === 'SSR' ? 230 : 310,
-                damping: 20,
-                delay: flipDelay,
-              }}
-              whileHover={{ y: -4, scale: 1.03 }}
-              onClick={() => onInspectResult(res)}
-              className="relative cursor-pointer group"
-            >
-              {/* Rarity Landing Pulse Ring for UR, SSR & SR */}
-              {(res.tier === 'UR' || res.tier === 'SSR' || res.tier === 'SR') && (
-                <motion.div
-                  initial={{ opacity: 0.95, scale: 0.7 }}
-                  animate={{ opacity: 0, scale: res.tier === 'UR' ? 1.65 : 1.45 }}
-                  transition={{ delay: flipDelay + 0.12, duration: 0.72, ease: 'easeOut' }}
-                  className="pointer-events-none absolute -inset-2 rounded-2xl border-2"
-                  style={{
-                    borderColor:
-                      res.tier === 'UR'
-                        ? '#ffffff'
-                        : res.tier === 'SSR'
-                          ? '#fde047'
-                          : '#c084fc',
-                    boxShadow:
-                      res.tier === 'UR'
-                        ? '0 0 46px rgba(232,121,249,0.95), 0 0 26px rgba(253,224,71,0.9)'
-                        : res.tier === 'SSR'
-                          ? '0 0 36px rgba(253,224,71,0.85)'
-                          : '0 0 24px rgba(192,132,252,0.75)',
-                  }}
-                />
-              )}
-              <CollectibleCard
-                kind={res.kind}
-                id={res.id}
-                src={res.assetCard}
-                name={res.name}
-                subtitle={results.length === 1 ? sub : undefined}
-                tier={res.tier}
-                role={role}
-                isNew={res.isNew}
-                compact={results.length > 1}
-                interactive={false}
-                footerExtra={
-                  !res.isNew ? (
-                    <div
-                      className={`text-[10px] font-mono font-bold ${
-                        res.isMaxConstellationSurplus ? 'text-amber-300' : 'text-fuchsia-200'
-                      }`}
-                    >
-                      {res.kind === 'PET' && res.petNewRank ? `R${res.petNewRank} • ` : ''}
-                      {res.isMaxConstellationSurplus
-                        ? `C6 2× • +${res.starDustGained} Dust`
-                        : `${res.shardsGained > 0 ? `+${res.shardsGained} Shards • ` : ''}+${res.starDustGained} Dust`}
-                    </div>
-                  ) : undefined
-                }
-              />
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <div className="relative z-10 text-[10px] text-slate-400 tracking-wider uppercase mb-2">
-        Tap any card to view full showcase
-      </div>
-
-      {/* Bottom Action Bar: Confirm + Instant Summon Again */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: Math.min(0.65, results.length * 0.06) }}
-        className="relative z-10 flex flex-wrap items-center justify-center gap-3 mt-1"
-      >
-        <button
-          onClick={onConfirm}
-          className="rpg-blade px-8 py-3 text-white font-display font-black text-xs sm:text-sm uppercase tracking-[0.2em]"
-        >
-          Confirm
-        </button>
-        <button
-          disabled={!canAffordRepeat}
-          onClick={() => onSummonAgain(repeatCount)}
-          className={`px-7 py-3 font-display font-black text-xs sm:text-sm uppercase tracking-[0.16em] flex items-center gap-2 ${
-            canAffordRepeat
-              ? 'rpg-battle-cta text-slate-950'
-              : 'rounded-xl bg-slate-900/80 border border-slate-700 text-slate-500 cursor-not-allowed'
+      {/* Scroll-Safe Centered 3D Card-Flip Cascade Grid (Fitted 5×2 on Mobile Landscape!) */}
+      <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center overflow-y-auto no-scrollbar py-1 ml:py-0.5">
+        <div
+          className={`grid gap-2.5 sm:gap-3 ml:gap-1.5 my-auto w-full [perspective:1200px] ${
+            results.length === 1
+              ? 'grid-cols-1 max-w-xs ml:max-w-[170px]'
+              : 'grid-cols-2 sm:grid-cols-5 ml:grid-cols-5 max-w-5xl ml:max-w-[560px]'
           }`}
         >
-          <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5" />
-          <span>
-            Summon {repeatCount}× Again ({repeatCost.toLocaleString()})
-          </span>
-        </button>
-      </motion.div>
+          {results.map((res, idx) => {
+            const role =
+              res.kind === 'HERO'
+                ? HERO_MAP[res.id]?.role
+                : res.kind === 'RELIC'
+                  ? RELIC_MAP[res.id]?.preferredRole
+                  : undefined;
+            const sub =
+              res.kind === 'HERO'
+                ? HERO_MAP[res.id]?.title
+                : res.kind === 'PET'
+                  ? PET_MAP[res.id]?.title
+                  : `${RELIC_MAP[res.id]?.preferredRole ?? ''} Relic`;
+            const flipDelay = idx * 0.075;
+            return (
+              <motion.div
+                key={`${res.id}_${idx}`}
+                initial={{ opacity: 0, rotateY: 112, scale: 0.72, y: 26 }}
+                animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: res.tier === 'SSR' ? 230 : 310,
+                  damping: 20,
+                  delay: flipDelay,
+                }}
+                whileHover={{ y: -4, scale: 1.03 }}
+                onClick={() => onInspectResult(res)}
+                className="relative cursor-pointer group"
+              >
+                {/* Rarity Landing Pulse Ring for UR, SSR & SR */}
+                {(res.tier === 'UR' || res.tier === 'SSR' || res.tier === 'SR') && (
+                  <motion.div
+                    initial={{ opacity: 0.95, scale: 0.7 }}
+                    animate={{ opacity: 0, scale: res.tier === 'UR' ? 1.65 : 1.45 }}
+                    transition={{ delay: flipDelay + 0.12, duration: 0.72, ease: 'easeOut' }}
+                    className="pointer-events-none absolute -inset-2 ml:-inset-1 rounded-2xl border-2"
+                    style={{
+                      borderColor:
+                        res.tier === 'UR'
+                          ? '#ffffff'
+                          : res.tier === 'SSR'
+                            ? '#fde047'
+                            : '#c084fc',
+                      boxShadow:
+                        res.tier === 'UR'
+                          ? '0 0 46px rgba(232,121,249,0.95), 0 0 26px rgba(253,224,71,0.9)'
+                          : res.tier === 'SSR'
+                            ? '0 0 36px rgba(253,224,71,0.85)'
+                            : '0 0 24px rgba(192,132,252,0.75)',
+                    }}
+                  />
+                )}
+                <CollectibleCard
+                  kind={res.kind}
+                  id={res.id}
+                  src={res.assetCard}
+                  name={res.name}
+                  subtitle={results.length === 1 ? sub : undefined}
+                  tier={res.tier}
+                  role={role}
+                  isNew={res.isNew}
+                  compact={results.length > 1}
+                  interactive={false}
+                  footerExtra={
+                    !res.isNew ? (
+                      <div
+                        className={`text-[10px] ml:text-[8px] font-mono font-bold leading-tight truncate ${
+                          res.isMaxConstellationSurplus ? 'text-amber-300' : 'text-fuchsia-200'
+                        }`}
+                      >
+                        {res.kind === 'PET' && res.petNewRank ? `R${res.petNewRank} • ` : ''}
+                        {res.isMaxConstellationSurplus
+                          ? `C6 2× • +${res.starDustGained} Dust`
+                          : `${res.shardsGained > 0 ? `+${res.shardsGained}S • ` : ''}+${res.starDustGained} Dust`}
+                      </div>
+                    ) : undefined
+                  }
+                />
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Pinned Bottom Action Bar: Hint + Confirm + Instant Summon Again */}
+      <div className="relative z-10 shrink-0 flex flex-col items-center pt-1.5 ml:pt-1">
+        <div className="ls-hide text-[10px] text-slate-400 tracking-wider uppercase mb-2">
+          Tap any card to view full showcase
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: Math.min(0.65, results.length * 0.06) }}
+          className="flex flex-wrap items-center justify-center gap-3 ml:gap-2"
+        >
+          <button
+            onClick={onConfirm}
+            className="rpg-blade px-8 py-3 ml:px-5 ml:py-1.5 text-white font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.2em]"
+          >
+            Confirm
+          </button>
+          <button
+            disabled={!canAffordRepeat}
+            onClick={() => onSummonAgain(repeatCount)}
+            className={`px-7 py-3 ml:px-4 ml:py-1.5 font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 ml:gap-1.5 ${
+              canAffordRepeat
+                ? 'rpg-battle-cta text-slate-950'
+                : 'rounded-xl bg-slate-900/80 border border-slate-700 text-slate-500 cursor-not-allowed'
+            }`}
+          >
+            <GameIcon name="summon" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
+            <span>
+              Summon {repeatCount}× Again ({repeatCost.toLocaleString()})
+            </span>
+          </button>
+        </motion.div>
+      </div>
     </motion.div>
   );
 };

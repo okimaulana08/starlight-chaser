@@ -97,7 +97,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#030510]/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.93, y: 16 }}
@@ -105,15 +105,15 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden border-cyan-400/60 shadow-[0_24px_76px_rgba(0,0,0,0.92)]"
+            className="relative rpg-panel w-full max-w-lg ml:max-w-2xl max-h-[90dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-cyan-400/60 shadow-[0_24px_76px_rgba(0,0,0,0.92)]"
           >
             <CornerFiligree color="#38e8ff" size={10} opacity={0.85} />
 
             {/* HEADER */}
-            <div className="shrink-0 px-4 py-3 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="shrink-0 px-4 py-3 ml:px-3 ml:py-1.5 border-b border-cyan-400/25 bg-slate-950/85 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 ml:gap-2 min-w-0">
                 <div
-                  className={`relative w-10 h-10 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0 ${
+                  className={`relative w-10 h-10 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg bg-slate-900 border-2 flex items-center justify-center shrink-0 ${
                     item.enhanceLevel >= 15
                       ? 'gear-aura-15'
                       : item.enhanceLevel >= 12
@@ -129,7 +129,7 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
                           : RARITY_COLORS[item.rarity],
                   }}
                 >
-                  <EquipIcon slot={item.slot} rarity={item.rarity} className="w-8 h-8" />
+                  <EquipIcon slot={item.slot} rarity={item.rarity} className="w-8 h-8 ml:w-6 ml:h-6" />
                   <GearAuraShine level={item.enhanceLevel} />
                   <ForgeSparkBurst
                     burstKey={sparkKey}
@@ -137,25 +137,25 @@ export const GearReforgeModal: React.FC<GearReforgeModalProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
+                  <div className="text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.2em] text-cyan-300">
                     ASTRAL ANVIL • SUBSTAT REFORGE
                   </div>
-                  <h2 className="font-display text-base font-black text-white truncate">
+                  <h2 className="font-display text-base ml:text-sm font-black text-white truncate leading-tight">
                     {item.name} +{item.enhanceLevel}
                   </h2>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-300 transition"
+                className="p-1.5 ml:p-1 rounded-xl ml:rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-300 transition shrink-0"
                 aria-label="Close Reforge"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
               </button>
             </div>
 
             {/* BODY */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 ml:p-2.5 space-y-3.5 ml:space-y-2">
               {/* Item Main Stat Bar */}
               <div className="rounded-xl bg-slate-950/80 border border-white/10 px-3 py-2 flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-300">

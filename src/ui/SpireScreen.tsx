@@ -216,12 +216,12 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
       </div>
 
       {/* MAIN TWO-PANE BODY */}
-      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto safe-x py-3 sm:py-4 ml:py-2 no-scrollbar">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-4 ml:gap-2.5 pb-4 ml:pb-2">
+      <div className="relative z-20 flex-1 min-h-0 overflow-y-auto ml:overflow-hidden safe-x py-3 sm:py-4 ml:py-1.5 no-scrollbar">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 ml:grid-cols-12 gap-4 ml:gap-2 pb-4 ml:pb-0 ml:h-full">
           {/* LEFT: 3-STRATUM + 120-FLOOR TOWER LADDER */}
-          <div className="lg:col-span-5 ml:col-span-5 rpg-panel p-3.5 ml:p-2 space-y-3 ml:space-y-2 border-cyan-400/35">
+          <div className="lg:col-span-5 ml:col-span-5 rpg-panel p-3.5 ml:p-2 space-y-3 ml:space-y-1.5 border-cyan-400/35 ml:h-full ml:flex ml:flex-col ml:overflow-hidden">
             {/* 3 Stratum Tabs (Normal F1-40 | Hard F41-80 | Hell F81-120) */}
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="shrink-0 grid grid-cols-3 gap-1.5 ml:gap-1">
               {SPIRE_STRATA.map((st) => {
                 const active = stratumIdx === st.index;
                 return (
@@ -229,7 +229,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                     key={st.id}
                     type="button"
                     onClick={() => handleSelectStratum(st.index)}
-                    className={`px-2 py-1.5 rounded-xl border text-center transition ${
+                    className={`px-2 py-1.5 ml:px-1.5 ml:py-1 rounded-xl ml:rounded-lg border text-center transition ${
                       active
                         ? 'bg-slate-900 shadow-lg'
                         : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:text-white'
@@ -240,12 +240,12 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                     }}
                   >
                     <div
-                      className="text-[10px] font-display font-black uppercase tracking-wider leading-tight"
+                      className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider leading-tight"
                       style={{ color: active ? st.color : undefined }}
                     >
                       {st.shortLabel}
                     </div>
-                    <div className="text-[8px] font-bold uppercase text-slate-400 mt-0.5">
+                    <div className="text-[8px] ml:text-[7px] font-bold uppercase text-slate-400 mt-0.5 ml:mt-0">
                       {st.id} SCALE
                     </div>
                   </button>
@@ -254,9 +254,9 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
             </div>
 
             {/* 10-Floor Sub-Sector Selector */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-cyan-300 flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-amber-300" /> Floors
+            <div className="shrink-0 flex items-center justify-between gap-2">
+              <div className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-[0.2em] text-cyan-300 flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300" /> Floors
               </div>
               <div className="flex items-center gap-1">
                 {subSectors.map((s, idx) => (
@@ -267,7 +267,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                       audioManager.playSfx('button');
                       setSubSectorIdx(idx);
                     }}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-mono font-black border transition ${
+                    className={`px-2 py-1 ml:px-1.5 ml:py-0.5 rounded-lg text-[10px] ml:text-[9px] font-mono font-black border transition ${
                       subSectorIdx === idx
                         ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100'
                         : 'bg-slate-950/80 border-slate-700 text-slate-400 hover:text-white'
@@ -279,7 +279,8 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="ml:flex-1 ml:min-h-0 ml:overflow-y-auto no-scrollbar ml:pr-0.5">
+              <div className="grid grid-cols-2 gap-2 ml:gap-1.5">
               {sectorFloors.map((fl) => {
                 const isSelected = fl.floor === selectedFloor;
                 const isCleared = fl.floor <= highest;
@@ -347,15 +348,16 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                   </motion.button>
                 );
               })}
+              </div>
             </div>
           </div>
 
           {/* RIGHT: SELECTED FLOOR TACTICAL BRIEFING */}
-          <div className="lg:col-span-7 ml:col-span-7 rpg-panel overflow-hidden border-amber-400/40 flex flex-col">
+          <div className="lg:col-span-7 ml:col-span-7 rpg-panel overflow-hidden border-amber-400/40 flex flex-col ml:h-full">
             <CornerFiligree color={floorInfo.themeColor} size={10} opacity={0.75} />
 
             {/* Scenic Biome Header Banner */}
-            <div className="relative h-44 sm:h-52 ml:h-24 overflow-hidden border-b border-white/10">
+            <div className="relative shrink-0 h-44 sm:h-52 ml:h-20 overflow-hidden border-b border-white/10">
               <img
                 src={floorInfo.arenaAsset}
                 alt={floorInfo.title}
@@ -430,21 +432,21 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
             </div>
 
             {/* Floor Details & Rewards */}
-            <div className="p-4 sm:p-5 ml:p-2.5 space-y-4 ml:space-y-2.5 flex-1 flex flex-col justify-between">
-              <div className="space-y-4 ml:space-y-2">
+            <div className="p-4 sm:p-5 ml:p-0 space-y-4 ml:space-y-0 flex-1 min-h-0 flex flex-col justify-between ml:overflow-hidden">
+              <div className="space-y-4 ml:space-y-1.5 ml:flex-1 ml:min-h-0 ml:overflow-y-auto no-scrollbar ml:p-2">
                 {/* Power & Active Faction Resonance Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="rounded-xl bg-slate-950/80 border border-white/10 p-3 flex items-center justify-between">
+                <div className="grid grid-cols-1 sm:grid-cols-2 ml:grid-cols-2 gap-2.5 ml:gap-1.5">
+                  <div className="rounded-xl ml:rounded-lg bg-slate-950/80 border border-white/10 p-3 ml:p-1.5 flex items-center justify-between">
                     <div>
-                      <div className="text-[9px] uppercase font-display font-black tracking-widest text-slate-400">
+                      <div className="text-[9px] ml:text-[7.5px] uppercase font-display font-black tracking-widest text-slate-400">
                         Recommended Power
                       </div>
-                      <div className="font-mono text-base font-black text-amber-300 mt-0.5">
+                      <div className="font-mono text-base ml:text-xs font-black text-amber-300 mt-0.5 ml:mt-0">
                         {floorInfo.recommendedPower.toLocaleString()}
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-display font-black uppercase border ${
+                      className={`px-2 py-0.5 ml:px-1.5 rounded-full text-[10px] ml:text-[8px] font-display font-black uppercase border ${
                         powerReady
                           ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-300'
                           : 'bg-rose-500/15 border-rose-400/60 text-rose-300'
@@ -454,11 +456,11 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                     </span>
                   </div>
 
-                  <div className="rounded-xl bg-slate-950/80 border border-white/10 p-3">
-                    <div className="text-[9px] uppercase font-display font-black tracking-widest text-slate-400">
+                  <div className="rounded-xl ml:rounded-lg bg-slate-950/80 border border-white/10 p-3 ml:p-1.5">
+                    <div className="text-[9px] ml:text-[7.5px] uppercase font-display font-black tracking-widest text-slate-400">
                       Active Squad Resonance
                     </div>
-                    <div className="flex flex-wrap gap-1.5 mt-1">
+                    <div className="flex flex-wrap gap-1.5 ml:gap-1 mt-1 ml:mt-0.5">
                       {synergyPills.length === 0 ? (
                         <span className="text-xs text-slate-400">Bring 2+ same faction or 4 distinct</span>
                       ) : (
@@ -562,9 +564,9 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                 </div>
               </div>
 
-              {/* DEPLOY CTA */}
-              <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-slate-400">
+              {/* DEPLOY CTA (PINNED ON MOBILE LANDSCAPE) */}
+              <div className="shrink-0 pt-3 ml:px-2.5 ml:py-1.5 ml:bg-slate-950/85 border-t border-white/10 flex flex-wrap ml:flex-nowrap items-center justify-between gap-3 ml:gap-2">
+                <div className="text-xs ml:text-[9px] text-slate-400 ml:truncate">
                   Unlimited free attempts • Earn First-Clear Starlight Crystals on every floor + 5F &amp; 10F Boss Milestones up to F120!
                 </div>
                 <RpgButton
@@ -572,7 +574,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
                   size="md"
                   disabled={!floorUnlocked}
                   onClick={handleDeploy}
-                  className="font-display font-black uppercase tracking-[0.16em] px-6 py-3 ml-auto"
+                  className="font-display font-black uppercase tracking-[0.16em] px-6 py-3 ml:px-4 ml:py-1.5 ml:text-xs ml-auto shrink-0"
                 >
                   {floorUnlocked ? (
                     <>

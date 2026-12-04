@@ -290,7 +290,9 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
     <WrapperTag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`group relative aspect-[3/4] w-full text-left transition-all duration-300 ${
+      className={`group relative w-full text-left transition-all duration-300 ${
+        compact ? 'aspect-[3/4] ml:aspect-[4/4.6]' : 'aspect-[3/4]'
+      } ${
         interactive ? 'hover:-translate-y-1.5 hover:scale-[1.02] cursor-pointer' : ''
       } ${shellClass} ${className}`}
     >
@@ -423,27 +425,27 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
           {/* LAYER 5: TOP CHROME — Sculpted Foil Rarity Crest + Illustrated Class Role Medallion */}
           <div
             className={`absolute top-2 inset-x-2 z-30 flex items-start justify-between gap-1 ${
-              compact ? 'top-1.5 inset-x-1.5' : 'sm:top-2.5 sm:inset-x-2.5'
+              compact ? 'top-1.5 inset-x-1.5 ml:top-1 ml:inset-x-1' : 'sm:top-2.5 sm:inset-x-2.5'
             }`}
           >
-            <div className="flex flex-col items-start gap-1.5">
+            <div className={`flex flex-col items-start ${compact ? 'gap-1 ml:gap-0.5' : 'gap-1.5'}`}>
               <RarityCrest
                 tier={tier}
                 size={compact ? 'xs' : 'sm'}
                 showStars={!compact}
               />
               {transcended && !locked && (
-                <span className="mt-0.5 px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-yellow-200 to-fuchsia-300 text-slate-950 font-display font-black text-[8px] sm:text-[9px] uppercase tracking-widest shadow-[0_0_16px_rgba(253,224,71,0.95)] border border-white">
+                <span className="mt-0.5 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-gradient-to-r from-amber-300 via-yellow-200 to-fuchsia-300 text-slate-950 font-display font-black text-[8px] sm:text-[9px] ml:text-[7px] uppercase tracking-widest shadow-[0_0_16px_rgba(253,224,71,0.95)] border border-white">
                   ❖ TRANSCENDED
                 </span>
               )}
               {isNew && (
-                <span className="mt-0.5 px-1.5 py-0.5 bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950 font-display font-black text-[8px] uppercase tracking-wider shadow-[0_0_12px_rgba(52,211,153,0.85)]">
+                <span className="mt-0.5 px-1.5 py-0.5 ml:px-1 ml:py-0 bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950 font-display font-black text-[8px] ml:text-[7px] uppercase tracking-wider shadow-[0_0_12px_rgba(52,211,153,0.85)]">
                   ★ NEW
                 </span>
               )}
               {topBannerLabel && (
-                <span className="mt-0.5 px-1.5 py-0.5 bg-amber-400/95 text-slate-950 font-display font-black text-[8px] uppercase tracking-wider shadow-[0_0_12px_rgba(245,200,76,0.8)]">
+                <span className="mt-0.5 px-1.5 py-0.5 ml:px-1 ml:py-0 bg-amber-400/95 text-slate-950 font-display font-black text-[8px] ml:text-[7px] uppercase tracking-wider shadow-[0_0_12px_rgba(245,200,76,0.8)]">
                   {topBannerLabel}
                 </span>
               )}
@@ -471,11 +473,11 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
           {/* LAYER 6: SCULPTED BOTTOM NAMEPLATE WITH ORNAMENTAL DIVIDER */}
           <div
             className={`absolute inset-x-0 bottom-0 z-30 ${
-              compact ? 'px-2 pb-2 pt-5' : 'px-3 pb-2.5 pt-7'
+              compact ? 'px-2 pb-2 pt-5 ml:px-1.5 ml:pb-1 ml:pt-2.5' : 'px-3 pb-2.5 pt-7'
             }`}
           >
             {/* Ornamental Hairline + Center Diamond */}
-            <div className="flex items-center gap-1.5 mb-1">
+            <div className={`flex items-center gap-1.5 ${compact ? 'mb-1 ml:mb-0.5' : 'mb-1'}`}>
               <div
                 className="flex-1 h-[1px]"
                 style={{
@@ -483,7 +485,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
                 }}
               />
               <span
-                className="w-1.5 h-1.5 rotate-45 shrink-0"
+                className="w-1.5 h-1.5 ml:w-1 ml:h-1 rotate-45 shrink-0"
                 style={{
                   background: pal.accent,
                   boxShadow: `0 0 8px ${pal.accent}`,
@@ -504,7 +506,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
             )}
             <div
               className={`font-display font-black tracking-[0.06em] truncate leading-tight ${
-                compact ? 'text-xs' : 'text-sm sm:text-base'
+                compact ? 'text-xs ml:text-[10px]' : 'text-sm sm:text-base'
               }`}
               style={{
                 color: pal.nameColor,
@@ -522,7 +524,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
             {subtitle && (
               <div
                 className={`font-serif-italic italic font-bold truncate leading-tight mt-0.5 ${
-                  compact ? 'text-[10px]' : 'text-xs sm:text-[13px]'
+                  compact ? 'text-[10px] ml:text-[8.5px]' : 'text-xs sm:text-[13px]'
                 }`}
                 style={{ color: pal.titleColor }}
               >
@@ -530,7 +532,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({
               </div>
             )}
 
-            {footerExtra && <div className="mt-1">{footerExtra}</div>}
+            {footerExtra && <div className={compact ? 'mt-1 ml:mt-0.5' : 'mt-1'}>{footerExtra}</div>}
           </div>
         </div>
       </div>

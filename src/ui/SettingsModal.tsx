@@ -966,7 +966,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   e.stopPropagation();
                   handleCloseResetModal();
                 }}
-                className="fixed inset-0 z-[60] bg-[#02040c]/85 backdrop-blur-md flex items-center justify-center p-4"
+                className="fixed inset-0 z-[60] bg-[#02040c]/85 backdrop-blur-md flex items-center justify-center p-4 ml:p-2"
               >
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9, y: 18 }}
@@ -977,23 +977,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="reset-account-modal-title"
-                  className="relative rpg-panel w-full max-w-md overflow-hidden border-rose-500/70 bg-gradient-to-b from-[#170914] via-[#0c0a18] to-[#080a16] shadow-[0_28px_80px_rgba(0,0,0,0.96),0_0_40px_rgba(244,63,94,0.22)]"
+                  className="relative rpg-panel w-full max-w-md ml:max-w-lg max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-rose-500/70 bg-gradient-to-b from-[#170914] via-[#0c0a18] to-[#080a16] shadow-[0_28px_80px_rgba(0,0,0,0.96),0_0_40px_rgba(244,63,94,0.22)]"
                 >
                   <CornerFiligree color="#fb7185" size={11} opacity={0.9} />
 
                   {/* Modal Header */}
-                  <div className="px-5 pt-4 pb-3.5 border-b border-rose-500/30 bg-rose-950/35 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/70 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(244,63,94,0.35)]">
-                        <AlertTriangle className="w-5 h-5 text-rose-300" />
+                  <div className="shrink-0 px-5 pt-4 pb-3.5 ml:px-3.5 ml:py-2 border-b border-rose-500/30 bg-rose-950/35 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 ml:gap-2 min-w-0">
+                      <div className="w-10 h-10 ml:w-8 ml:h-8 rounded-xl bg-rose-500/20 border border-rose-400/70 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(244,63,94,0.35)]">
+                        <AlertTriangle className="w-5 h-5 ml:w-4 ml:h-4 text-rose-300" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[10px] font-display font-black uppercase tracking-[0.22em] text-rose-300">
+                        <div className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-[0.22em] text-rose-300">
                           PERMANENT ACTION
                         </div>
                         <h3
                           id="reset-account-modal-title"
-                          className="font-display text-lg font-black text-white leading-tight"
+                          className="font-display text-lg ml:text-sm font-black text-white leading-tight"
                         >
                           Reset Account?
                         </h3>
@@ -1002,15 +1002,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCloseResetModal}
-                      className="p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-rose-200 transition"
+                      className="p-1.5 ml:p-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-rose-200 transition"
                       aria-label="Close Reset Confirmation"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                     </button>
                   </div>
 
                   {/* Modal Body */}
-                  <div className="px-5 py-4 space-y-4">
+                  <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-5 py-4 ml:px-3.5 ml:py-2 space-y-4 ml:space-y-2">
                     <div className="rounded-xl bg-rose-950/40 border border-rose-500/40 p-3 text-xs text-rose-100/90 leading-relaxed space-y-1.5">
                       <p className="font-bold text-rose-200">
                         This will permanently erase your account progress and cannot be undone:
@@ -1096,7 +1096,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   {/* Modal Footer */}
-                  <div className="px-5 py-3.5 border-t border-white/10 bg-slate-950/85 flex items-center justify-end gap-2.5">
+                  <div className="shrink-0 px-5 py-3.5 ml:px-3.5 ml:py-2 border-t border-white/10 bg-slate-950/85 flex items-center justify-end gap-2.5">
                     <RpgButton variant="slate" size="md" onClick={handleCloseResetModal}>
                       Cancel
                     </RpgButton>

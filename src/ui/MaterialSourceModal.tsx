@@ -190,7 +190,7 @@ export const MaterialSourceModal: React.FC<MaterialSourceModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[70] bg-[#030510]/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none"
+          className="fixed inset-0 z-[70] bg-[#030510]/82 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ml:p-1.5 select-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 14 }}
@@ -198,34 +198,34 @@ export const MaterialSourceModal: React.FC<MaterialSourceModalProps> = ({
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={{ type: 'spring', stiffness: 380, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-md overflow-hidden border-amber-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
+            className="relative rpg-panel w-full max-w-md ml:max-w-lg max-h-[92dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-amber-400/55 shadow-[0_24px_70px_rgba(0,0,0,0.92)]"
           >
             <CornerFiligree color={cfg.accentColor} size={10} opacity={0.85} />
 
             {/* Header */}
-            <div className="px-4 py-3.5 border-b border-white/10 bg-slate-950/85 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 px-4 py-3.5 ml:px-3 ml:py-2 border-b border-white/10 bg-slate-950/85 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 ml:gap-2 min-w-0">
                 <div
-                  className="w-12 h-12 rounded-xl border-2 flex items-center justify-center shrink-0"
+                  className="w-12 h-12 ml:w-9 ml:h-9 rounded-xl border-2 flex items-center justify-center shrink-0"
                   style={{
                     borderColor: `${cfg.accentColor}aa`,
                     background: `radial-gradient(circle, ${cfg.accentColor}30 0%, rgba(8,12,26,0.96) 78%)`,
                   }}
                 >
                   {resourceKey === 'gold' ? (
-                    <GameIcon name="gold" className="w-9 h-9" />
+                    <GameIcon name="gold" className="w-9 h-9 ml:w-7 ml:h-7" />
                   ) : (
-                    <MaterialIcon material={resourceKey} className="w-9 h-9" />
+                    <MaterialIcon material={resourceKey} className="w-9 h-9 ml:w-7 ml:h-7" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[9px] font-display font-black uppercase tracking-[0.2em] text-amber-300 flex items-center gap-1">
-                    <Compass className="w-3 h-3" /> Acquisition &amp; Go Farm
+                  <div className="text-[9px] ml:text-[8px] font-display font-black uppercase tracking-[0.2em] text-amber-300 flex items-center gap-1">
+                    <Compass className="w-3 h-3 ml:w-2.5 ml:h-2.5" /> Acquisition &amp; Go Farm
                   </div>
-                  <h3 className="font-display text-base sm:text-lg font-black text-white truncate">
+                  <h3 className="font-display text-base sm:text-lg ml:text-sm font-black text-white truncate leading-tight">
                     {cfg.name}
                   </h3>
-                  <div className="text-[11px] font-mono font-bold text-cyan-300">
+                  <div className="text-[11px] ml:text-[10px] font-mono font-bold text-cyan-300">
                     Owned: {ownedAmount.toLocaleString()}
                   </div>
                 </div>
@@ -236,14 +236,14 @@ export const MaterialSourceModal: React.FC<MaterialSourceModalProps> = ({
                   audioManager.playSfx('button');
                   onClose();
                 }}
-                className="p-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition"
+                className="p-1.5 ml:p-1 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 transition shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-4 space-y-3">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 ml:p-2.5 space-y-3 ml:space-y-2">
               <p className="text-xs text-slate-300 leading-relaxed">{cfg.subtitle}</p>
 
               <div className="space-y-2">

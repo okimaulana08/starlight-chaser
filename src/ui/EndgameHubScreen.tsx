@@ -1598,14 +1598,14 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setPendingRestNodeId(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 ml:p-2"
           >
             <motion.div
               initial={{ scale: 0.92, y: 12 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94 }}
               onClick={(e) => e.stopPropagation()}
-              className="rpg-panel max-w-md w-full p-5 border-2 border-emerald-400/75 space-y-4"
+              className="rpg-panel max-w-md w-full max-h-[94dvh] overflow-y-auto no-scrollbar p-5 ml:p-3 border-2 border-emerald-400/75 space-y-4 ml:space-y-2.5"
             >
               <div className="text-center space-y-1">
                 <div className="text-[10px] font-display font-black uppercase tracking-[0.2em] text-emerald-300">
