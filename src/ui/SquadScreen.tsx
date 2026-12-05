@@ -1006,8 +1006,8 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               onChange={setRightTab}
               items={[
                 { key: 'GEAR', label: 'Forge', icon: 'forge' },
-                { key: 'RELIC', label: `Relics (${ownedRelics.length})`, icon: 'relic', accent: 'cyan' },
-                { key: 'PETS', label: `🐾 Pets (${ownedPetCount})`, accent: 'cyan' },
+                { key: 'RELIC', label: 'Relics', icon: 'relic', accent: 'cyan' },
+                { key: 'PETS', label: '🐾 Pets', accent: 'cyan' },
                 { key: 'SKILLS', label: 'Skills', icon: 'heroes' },
                 { key: 'CORES', label: '✦ Cores', accent: 'gold' },
               ]}

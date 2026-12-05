@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpCircle,
@@ -208,8 +208,10 @@ const AimDiagram: React.FC<{ aimType: AimType; color: string }> = ({ aimType, co
 export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) => {
   const [selected, setSelected] = useState<SkillTabKey>('S1');
   const [bondExpanded, setBondExpanded] = useState(false);
+  const [aurasExpanded, setAurasExpanded] = useState(false);
   const [playingUltVideo, setPlayingUltVideo] = useState(false);
   const [skillToast, setSkillToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const detailScrollRef = useRef<HTMLDivElement | null>(null);
 
   const gold = usePlayerStore((s) => s.gold);
   const forgeStones = usePlayerStore((s) => s.forgeStones);
@@ -321,87 +323,9 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
     : hero.sovereignAura;
 
   return (
-    <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto pr-0.5">
-      {skillToast && (
-        <div
-          className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold text-center ${
-            skillToast.ok
-              ? 'bg-emerald-500/18 border-emerald-400/60 text-emerald-200'
-              : 'bg-rose-500/18 border-rose-400/60 text-rose-200'
-          }`}
-        >
-          {skillToast.text}
-        </div>
-      )}
-
-      {/* 0A. PARTY LEADER SKILL PLAQUE (UR & SSR EXCLUSIVE — INCLUDING ELEVATED SSR!) */}
-      {effectiveLeaderSkill && (effectiveTier === 'UR' || effectiveTier === 'SSR') && (
-        <div
-          className={`rounded-xl p-2.5 border ${
-            effectiveTier === 'UR'
-              ? 'bg-gradient-to-r from-fuchsia-500/18 via-amber-500/16 to-cyan-500/16 border-amber-300/75 shadow-[0_0_22px_rgba(245,200,76,0.26)]'
-              : 'bg-gradient-to-r from-amber-500/15 via-slate-900/85 to-slate-950/90 border-amber-400/55 shadow-[0_0_16px_rgba(245,200,76,0.18)]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div
-              className={`text-[10px] font-display font-black uppercase tracking-[0.18em] ${
-                effectiveTier === 'UR' ? 'text-amber-200' : 'text-amber-300'
-              }`}
-            >
-              👑 {effectiveTier} PARTY LEADER (SLOT 1) — {effectiveLeaderSkill.name}
-            </div>
-            <span
-              className={`shrink-0 px-1.5 py-0.5 rounded text-[8px] font-display font-black uppercase border ${
-                effectiveTier === 'UR'
-                  ? 'bg-fuchsia-500/25 border-fuchsia-300/75 text-amber-200'
-                  : 'bg-amber-400/20 border-amber-300/60 text-amber-200'
-              }`}
-            >
-              {effectiveTier === 'UR'
-                ? 'UR SUPERIOR'
-                : owned.elevatedTier === 'SSR'
-                  ? 'ELEVATED SSR'
-                  : 'SSR LEADER'}
-            </span>
-          </div>
-          <p className="text-[11px] text-amber-50/95 leading-relaxed mt-1">
-            {renderHighlightedText(effectiveLeaderSkill.description)}
-          </p>
-        </div>
-      )}
-
-      {/* 0B. UR EXCLUSIVE SOVEREIGN LEADER AURA PLAQUE (UPGRADES ON TRANSCENDENCE) */}
-      {activeAura && (
-        <div
-          className={`rounded-xl p-2.5 border ${
-            isTranscendedAura
-              ? 'bg-gradient-to-r from-amber-500/20 via-fuchsia-500/25 to-cyan-500/20 border-amber-300/80 shadow-[0_0_26px_rgba(251,191,36,0.32)]'
-              : 'bg-gradient-to-r from-amber-500/15 via-fuchsia-500/20 to-cyan-500/15 border-fuchsia-300/65 shadow-[0_0_22px_rgba(232,121,249,0.28)]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[10px] font-display font-black uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-fuchsia-200">
-              <span>
-                {isTranscendedAura
-                  ? `❖ TRANSCENDED SOVEREIGN — ${activeAura.name}`
-                  : `❖ UR SOVEREIGN AUTHORITY — ${activeAura.name}`}
-              </span>
-            </div>
-            {isTranscendedAura && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/70 text-[8px] font-display font-black uppercase tracking-widest text-amber-200">
-                EMPYREAN
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] text-fuchsia-100/90 leading-relaxed mt-1">
-            {renderHighlightedText(activeAura.description)}
-          </p>
-        </div>
-      )}
-
-      {/* 1. INTERACTIVE 5-MEDALLION SKILL SELECTOR BAR (BASIC / PAS / S1 / S2 / ULT) */}
-      <div className="grid grid-cols-5 gap-1.5">
+    <div className="flex-1 flex flex-col gap-2 ml:gap-1.5 min-h-0 overflow-hidden">
+      {/* 1. PINNED 5-MEDALLION SKILL SELECTOR BAR (ALWAYS VISIBLE AT TOP — COMPACT ON MOBILE LANDSCAPE!) */}
+      <div className="shrink-0 grid grid-cols-5 gap-1.5 ml:gap-1">
         {slots.map((slot) => {
           const isSel = selected === slot.key;
           const isUlt = slot.key === 'ULT';
@@ -421,61 +345,62 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 setSelected(slot.key);
                 setPlayingUltVideo(false);
                 audioManager.playSfx('button');
+                detailScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`relative rounded-2xl py-1.5 px-1 flex flex-col items-center gap-0.5 border transition overflow-hidden ${
+              className={`relative rounded-2xl ml:rounded-xl py-1.5 px-1 ml:py-1 ml:px-0.5 flex flex-col items-center gap-0.5 ml:gap-0 border transition overflow-hidden ${
                 isSel
                   ? 'bg-slate-900/95 shadow-[0_8px_22px_rgba(0,0,0,0.65)]'
                   : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-600'
               }`}
               style={{
                 borderColor: isSel ? slot.accent : undefined,
-                boxShadow: isSel ? `0 0 20px ${slot.accent}38, inset 0 0 18px ${slot.accent}1a` : undefined,
+                boxShadow: isSel ? `0 0 18px ${slot.accent}38, inset 0 0 14px ${slot.accent}1a` : undefined,
               }}
             >
               {isSel && (
                 <motion.span
                   layoutId="skill-medallion-active"
                   transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                  className="pointer-events-none absolute inset-0 rounded-2xl border-2"
+                  className="pointer-events-none absolute inset-0 rounded-2xl ml:rounded-xl border-2"
                   style={{ borderColor: slot.accent }}
                 />
               )}
 
               {/* Sculpted Hex/Diamond Medallion */}
               <div
-                className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition ${
+                className={`relative w-9 h-9 sm:w-10 sm:h-10 ml:w-7 ml:h-7 rounded-xl ml:rounded-lg flex items-center justify-center border transition ${
                   isUlt ? 'rotate-3' : ''
                 }`}
                 style={{
                   borderColor: `${slot.accent}${isSel ? 'ee' : '66'}`,
                   background: `radial-gradient(circle at 35% 30%, ${slot.accent}${isSel ? '44' : '22'} 0%, rgba(7,10,24,0.96) 75%)`,
                   color: slot.accent,
-                  boxShadow: isSel ? `0 0 16px ${slot.accent}66` : undefined,
+                  boxShadow: isSel ? `0 0 14px ${slot.accent}66` : undefined,
                 }}
               >
                 {slot.key === 'BASIC' ? (
-                  <Swords className="w-4 h-4" />
+                  <Swords className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                 ) : (
-                  renderSkillCrestIcon(slot.skill, slot.key === 'PASSIVE', 'w-4 h-4')
+                  renderSkillCrestIcon(slot.skill, slot.key === 'PASSIVE', 'w-4 h-4 ml:w-3.5 ml:h-3.5')
                 )}
                 <span
-                  className="absolute -top-1.5 -right-1.5 px-1 rounded text-[7.5px] font-display font-black bg-slate-950 border leading-tight"
+                  className="absolute -top-1.5 -right-1.5 ml:-top-1 ml:-right-1 px-1 rounded text-[7.5px] ml:text-[6.5px] font-display font-black bg-slate-950 border leading-tight"
                   style={{ borderColor: `${slot.accent}99`, color: slot.accent }}
                 >
                   {slot.short}
                 </span>
                 {slotModTag && (
-                  <span className="absolute -bottom-1.5 -left-1.5 px-1 rounded text-[7px] font-mono font-black bg-amber-400 text-slate-950 leading-tight">
+                  <span className="absolute -bottom-1.5 -left-1.5 ml:-bottom-1 ml:-left-1 px-1 rounded text-[7px] ml:text-[6.5px] font-mono font-black bg-amber-400 text-slate-950 leading-tight">
                     {slotModTag}
                   </span>
                 )}
               </div>
 
-              <div className="text-[9.5px] font-bold text-white truncate max-w-full leading-tight mt-0.5">
+              <div className="text-[9.5px] ml:hidden font-bold text-white truncate max-w-full leading-tight mt-0.5">
                 {slot.name.split(' ')[0]}
               </div>
               <span
-                className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.2 rounded-full bg-slate-950/90 border"
+                className="text-[8px] ml:text-[7.5px] ml:mt-0.5 font-mono font-bold uppercase px-1.5 ml:px-1 py-0.2 rounded-full bg-slate-950/90 border leading-tight"
                 style={{ borderColor: `${slot.accent}45`, color: slot.accent }}
               >
                 {slot.costLabel}
@@ -485,6 +410,23 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
         })}
       </div>
 
+      {/* SCROLLABLE SKILL DETAIL & MASTERY AREA (IMMEDIATELY VISIBLE BELOW PINNED BAR!) */}
+      <div
+        ref={detailScrollRef}
+        className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-2.5 ml:space-y-1.5"
+      >
+        {skillToast && (
+          <div
+            className={`px-3 py-1.5 ml:py-1 rounded-xl border text-[11px] ml:text-[10px] font-bold text-center ${
+              skillToast.ok
+                ? 'bg-emerald-500/18 border-emerald-400/60 text-emerald-200'
+                : 'bg-rose-500/18 border-rose-400/60 text-rose-200'
+            }`}
+          >
+            {skillToast.text}
+          </div>
+        )}
+
       {/* 2. ANIMATED SKILL SPOTLIGHT CARD */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -493,7 +435,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="relative rpg-ornate-card p-3.5 sm:p-4 space-y-3 overflow-hidden"
+          className="relative rpg-ornate-card p-3.5 sm:p-4 ml:p-2 space-y-3 ml:space-y-1.5 overflow-hidden"
           style={{
             borderColor: `${activeSlot.accent}88`,
             borderLeft: `4px solid ${activeSlot.accent}`,
@@ -503,10 +445,10 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
           <CornerFiligree color={activeSlot.accent} size={9} opacity={0.75} />
 
           {/* Header: Big Emblem + Skill Title + Aim Diagram */}
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-start justify-between gap-2.5 ml:gap-1.5">
+            <div className="flex items-center gap-3 ml:gap-2 min-w-0">
               <div
-                className="w-12 h-12 rounded-2xl border-2 flex items-center justify-center shrink-0"
+                className="w-12 h-12 ml:w-9 ml:h-9 rounded-2xl ml:rounded-xl border-2 flex items-center justify-center shrink-0"
                 style={{
                   borderColor: activeSlot.accent,
                   color: activeSlot.accent,
@@ -515,14 +457,14 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 }}
               >
                 {selected === 'BASIC' ? (
-                  <Swords className="w-6 h-6" />
+                  <Swords className="w-6 h-6 ml:w-4 ml:h-4" />
                 ) : (
-                  renderSkillCrestIcon(activeSkill, selected === 'PASSIVE', 'w-6 h-6')
+                  renderSkillCrestIcon(activeSkill, selected === 'PASSIVE', 'w-6 h-6 ml:w-4 ml:h-4')
                 )}
               </div>
               <div className="min-w-0">
                 <div
-                  className="text-[9px] font-display font-black uppercase tracking-[0.22em]"
+                  className="text-[9px] ml:text-[8px] font-display font-black uppercase tracking-[0.22em] ml:tracking-[0.14em]"
                   style={{ color: activeSlot.accent }}
                 >
                   {selected === 'BASIC'
@@ -533,46 +475,46 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                         ? `CELESTIAL ULTIMATE • LV.${activeMasteryLv}/${MAX_SKILL_LEVEL}`
                         : `ACTIVE SKILL ${selected === 'S1' ? '1' : '2'} • LV.${activeMasteryLv}/${MAX_SKILL_LEVEL}`}
                 </div>
-                <h3 className="font-display text-base sm:text-lg font-black text-white leading-tight truncate mt-0.5">
+                <h3 className="font-display text-base sm:text-lg ml:text-sm font-black text-white leading-tight truncate mt-0.5 ml:mt-0">
                   {activeSlot.name}
                 </h3>
                 {/* Metric Chips */}
                 {selected === 'BASIC' ? (
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    <span className="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] font-black text-amber-200">
+                  <div className="flex flex-wrap items-center gap-1.5 ml:gap-1 mt-1.5 ml:mt-0.5">
+                    <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] ml:text-[9px] font-black text-amber-200">
                       {Math.round(100 * activeMasteryScale)}% ATK
                     </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] font-bold text-cyan-200">
+                    <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] ml:text-[9px] font-bold text-cyan-200">
                       +0.1 SP / Hit
                     </span>
                   </div>
                 ) : activeSkill ? (
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 ml:gap-1 mt-1.5 ml:mt-0.5">
                     {activeSkill.multiplier > 0 && (
-                      <span className="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] font-black text-amber-200">
+                      <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] ml:text-[9px] font-black text-amber-200">
                         {Math.round(activeSkill.multiplier * activeMasteryScale * 100)}%{' '}
                         {activeSkill.scalesWithDef ? 'DEF' : 'ATK'}
                       </span>
                     )}
                     {activeSkill.hitCount && activeSkill.hitCount > 1 && (
-                      <span className="px-2 py-0.5 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/45 font-mono text-[10px] font-black text-fuchsia-200">
+                      <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/45 font-mono text-[10px] ml:text-[9px] font-black text-fuchsia-200">
                         {activeSkill.hitCount}× HITS
                       </span>
                     )}
-                    <span className="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] font-bold text-cyan-200">
+                    <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] ml:text-[9px] font-bold text-cyan-200">
                       {selected === 'ULT'
                         ? `${activeSkill.gaugeCost ?? 40} Gauge`
                         : `${activeSkill.spCost} SP`}
                     </span>
                     {activeSkill.cooldown > 0 && (
-                      <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700 font-mono text-[10px] font-bold text-slate-300 flex items-center gap-1">
+                      <span className="px-2 py-0.5 ml:px-1.5 rounded-lg bg-slate-900/90 border border-slate-700 font-mono text-[10px] ml:text-[9px] font-bold text-slate-300 flex items-center gap-1">
                         <Clock className="w-2.5 h-2.5 text-slate-400" />
                         {Math.max(1.2, Number((activeSkill.cooldown - activeCdTrim).toFixed(1)))}s
                       </span>
                     )}
                   </div>
                 ) : (
-                  <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/40 text-[10px] font-bold text-amber-200">
+                  <div className="mt-1 ml:mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 ml:px-1.5 rounded-lg bg-amber-400/15 border border-amber-400/40 text-[10px] ml:text-[9px] font-bold text-amber-200">
                     <Sparkles className="w-3 h-3" /> Always Active in Combat
                   </div>
                 )}
@@ -580,27 +522,29 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
             </div>
 
             {activeSkill && (
-              <AimDiagram aimType={activeSkill.aimType} color={activeSlot.accent} />
+              <div className="ml:scale-90 ml:origin-top-right shrink-0">
+                <AimDiagram aimType={activeSkill.aimType} color={activeSlot.accent} />
+              </div>
             )}
           </div>
 
           {/* Tactical Effect Tag Pills */}
           {activeSkill && activeSkill.effects.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5 ml:gap-1">
               {activeSkill.effects.map((tag) => {
                 const meta = EFFECT_META[tag];
                 if (!meta) return null;
                 return (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[9px] font-bold border"
                     style={{
                       borderColor: `${meta.color}66`,
                       backgroundColor: `${meta.color}18`,
                       color: meta.color,
                     }}
                   >
-                    {renderMiniTagIcon(meta.icon, 'w-3 h-3')}
+                    {renderMiniTagIcon(meta.icon, 'w-3 h-3 ml:w-2.5 ml:h-2.5')}
                     {meta.label}
                   </span>
                 );
@@ -609,7 +553,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
           )}
 
           {/* Highlighted Scannable Description */}
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+          <div className="rounded-xl ml:rounded-lg bg-slate-950/75 border border-white/10 p-3 ml:p-2 text-xs sm:text-[13px] ml:text-[11px] text-slate-200 leading-relaxed ml:leading-snug">
             {renderHighlightedText(
               selected === 'BASIC'
                 ? `Auto-attack strikes with ${Math.round(100 * activeMasteryScale)}% ATK scaling (+4% per Mastery Level) and restores +0.1 SP and +0.45 Ultimate Gauge per hit.`
@@ -621,23 +565,23 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
 
           {/* PHASE 1A: SKILL MASTERY LEVEL UPGRADE BAR (Lv.1 -> Lv.10) */}
           {activeMasterySlot && (
-            <div className="rounded-xl bg-slate-950/85 border border-cyan-400/35 p-2.5 space-y-2">
+            <div className="rounded-xl ml:rounded-lg bg-slate-950/85 border border-cyan-400/35 p-2.5 ml:p-2 space-y-2 ml:space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <ArrowUpCircle className="w-3.5 h-3.5 text-cyan-300" />
-                  <span className="text-[10px] font-display font-black uppercase tracking-wider text-cyan-200">
+                  <span className="text-[10px] ml:text-[9.5px] font-display font-black uppercase tracking-wider text-cyan-200">
                     Skill Mastery Lv.{activeMasteryLv} / {MAX_SKILL_LEVEL}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-emerald-300">
+                <span className="text-[10px] ml:text-[9.5px] font-mono font-bold text-emerald-300">
                   +{Math.round((activeMasteryScale - 1) * 100)}% Potency
                   {activeCdTrim > 0 ? ` • -${activeCdTrim.toFixed(1)}s CD` : ''}
                 </span>
               </div>
 
               {upgradeCost ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                <div className="flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1">
+                  <div className="flex flex-wrap items-center gap-2 ml:gap-1.5 font-mono text-[10px] ml:text-[8.5px] min-w-0">
                     <span className={gold >= upgradeCost.gold ? 'text-amber-300' : 'text-rose-400'}>
                       {upgradeCost.gold.toLocaleString()}g
                     </span>
@@ -645,11 +589,11 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                       {ownedEssence}/{upgradeCost.essenceQty} {hero.faction.slice(0, 3)}
                     </span>
                     <span className={forgeStones >= upgradeCost.forgeStones ? 'text-slate-200' : 'text-rose-400'}>
-                      {forgeStones}/{upgradeCost.forgeStones} Stones
+                      {forgeStones}/{upgradeCost.forgeStones} <span className="ml:hidden">Stones</span><span className="hidden ml:inline">Stn</span>
                     </span>
                     {upgradeCost.starCores > 0 && (
                       <span className={starCores >= upgradeCost.starCores ? 'text-fuchsia-300' : 'text-rose-400'}>
-                        {starCores}/{upgradeCost.starCores} Cores
+                        {starCores}/{upgradeCost.starCores} <span className="ml:hidden">Cores</span><span className="hidden ml:inline">Cor</span>
                       </span>
                     )}
                   </div>
@@ -659,7 +603,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                       const res = upgradeHeroSkill(hero.id, activeMasterySlot);
                       pushToast(res.ok, res.message);
                     }}
-                    className={`px-3 py-1 rounded-lg text-[10px] font-display font-black uppercase tracking-wider border transition ${
+                    className={`shrink-0 whitespace-nowrap px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider ml:tracking-normal border transition ${
                       canAffordUpgrade
                         ? 'bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 border-cyan-200 shadow-[0_0_14px_rgba(56,232,255,0.4)] hover:brightness-110'
                         : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
@@ -678,14 +622,14 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
 
           {/* PHASE 1B: BRANCHING SKILL EVOLUTION MODS (MOD A vs MOD B — UNLOCKS AT LV.5, FREE SWITCH!) */}
           {modSlot && modPair && (
-            <div className="rounded-xl bg-slate-950/80 border border-amber-400/35 p-2.5 space-y-2">
+            <div className="rounded-xl ml:rounded-lg bg-slate-950/80 border border-amber-400/35 p-2.5 ml:p-2 space-y-2 ml:space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-display font-black uppercase tracking-wider text-amber-200 flex items-center gap-1">
+                <span className="text-[10px] ml:text-[9.5px] font-display font-black uppercase tracking-wider text-amber-200 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   Skill Evolution Branch
                 </span>
                 <span
-                  className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full border ${
+                  className={`text-[9px] ml:text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded-full border ${
                     modUnlocked
                       ? 'bg-emerald-500/18 border-emerald-400/60 text-emerald-200'
                       : 'bg-slate-900 border-slate-700 text-slate-400'
@@ -695,7 +639,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 ml:grid-cols-2 gap-2 ml:gap-1.5">
                 {modPair.map((mod) => {
                   const isActive = modUnlocked && activeModBranch === mod.branch;
                   return (
@@ -851,18 +795,97 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
         </motion.div>
       </AnimatePresence>
 
-      {/* 3. COMPACT COLLAPSIBLE BOND RESONANCE BAR */}
+      {/* 3. COMPACT COLLAPSIBLE PARTY LEADER & UR SOVEREIGN AUTHORITY BAR */}
+      {(effectiveLeaderSkill || activeAura) && (
+        <div className="rounded-xl bg-gradient-to-r from-amber-500/12 via-fuchsia-500/12 to-cyan-500/12 border border-amber-300/45 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setAurasExpanded((v) => !v);
+              audioManager.playSfx('button');
+            }}
+            className="w-full px-3 py-2 ml:px-2.5 ml:py-1.5 flex items-center justify-between gap-2 hover:bg-amber-400/10 transition text-left"
+          >
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span className="font-display font-black text-[10px] uppercase tracking-wider text-amber-200 truncate">
+                {activeAura
+                  ? `👑 Leader & ❖ ${isTranscendedAura ? 'Empyrean' : 'Sovereign'} Aura`
+                  : `👑 ${effectiveTier} Party Leader — ${effectiveLeaderSkill?.name}`}
+              </span>
+              {activeAura && (
+                <span className="px-1.5 py-0.2 rounded bg-fuchsia-500/25 border border-fuchsia-300/60 text-[8px] font-display font-black uppercase text-amber-200 shrink-0">
+                  {isTranscendedAura ? 'EMPYREAN' : 'UR AUTHORITY'}
+                </span>
+              )}
+            </div>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-amber-300 shrink-0 transition-transform ${
+                aurasExpanded ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {aurasExpanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="px-3 pb-2.5 pt-1.5 ml:px-2.5 ml:pb-2 border-t border-amber-300/25 space-y-2">
+                  {effectiveLeaderSkill && (effectiveTier === 'UR' || effectiveTier === 'SSR') && (
+                    <div className="rounded-lg p-2 bg-slate-950/75 border border-amber-400/40">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-[10px] font-display font-black uppercase tracking-wider text-amber-200">
+                          👑 {effectiveTier} Party Leader (Slot 1) — {effectiveLeaderSkill.name}
+                        </div>
+                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[8px] font-display font-black uppercase border bg-amber-400/20 border-amber-300/60 text-amber-200">
+                          {effectiveTier === 'UR'
+                            ? 'UR SUPERIOR'
+                            : owned.elevatedTier === 'SSR'
+                              ? 'ELEVATED SSR'
+                              : 'SSR LEADER'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] ml:text-[10.5px] text-amber-50/95 leading-snug mt-1">
+                        {renderHighlightedText(effectiveLeaderSkill.description)}
+                      </p>
+                    </div>
+                  )}
+
+                  {activeAura && (
+                    <div className="rounded-lg p-2 bg-slate-950/75 border border-fuchsia-400/45">
+                      <div className="text-[10px] font-display font-black uppercase tracking-wider text-fuchsia-200">
+                        {isTranscendedAura
+                          ? `❖ Transcended Sovereign — ${activeAura.name}`
+                          : `❖ UR Sovereign Authority — ${activeAura.name}`}
+                      </div>
+                      <p className="text-[11px] ml:text-[10.5px] text-fuchsia-100/90 leading-snug mt-1">
+                        {renderHighlightedText(activeAura.description)}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* 4. COMPACT COLLAPSIBLE BOND RESONANCE BAR */}
       <div className="rounded-xl bg-slate-950/75 border border-rose-500/30 overflow-hidden">
         <button
           onClick={() => {
             setBondExpanded((b) => !b);
             audioManager.playSfx('button');
           }}
-          className="w-full px-3 py-2 flex items-center justify-between gap-2 hover:bg-rose-500/10 transition"
+          className="w-full px-3 py-2 ml:px-2.5 ml:py-1.5 flex items-center justify-between gap-2 hover:bg-rose-500/10 transition"
         >
           <div className="flex items-center gap-2 min-w-0">
             <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 shrink-0" />
-            <span className="font-display font-bold text-xs text-rose-200">
+            <span className="font-display font-bold text-xs ml:text-[11px] text-rose-200">
               Bond Lv.{owned.bondLevel}/10
             </span>
             <span className="text-[10px] font-mono text-emerald-300 font-bold">
@@ -902,6 +925,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );
