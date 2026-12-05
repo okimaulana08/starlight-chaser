@@ -73,6 +73,7 @@ export interface HeroUnit {
   starOrbs: number; // Seraphina (0-3)
   starlightBlades: number; // Astraea UR (0-6)
   ascensionTimer: number; // Astraea UR Ascension Form (9s)
+  velarisEdgeHits: number; // Velaris UR Singularity Edge unified basic + active skill hit counter
   heatRounds: number; // Vespera SSR (0-5)
   heatStacks: number; // Draven (0-10)
   emberVowStacks: number; // Malakhia UR (0-5; 0-4 Transcended)
@@ -94,6 +95,8 @@ export interface HeroUnit {
   atkSpdBuffValue: number;
   critBuffTimer: number;
   critBuffValue: number;
+  critDmgBuffTimer: number;
+  critDmgBuffValue: number;
   hotTimer: number;
   hotTickAmount: number;
   // Internal cooldowns
@@ -187,7 +190,8 @@ export interface EnemyUnit {
   provokeTargetHeroId: string | null;
   starfallMarkTimer: number; // Vaelen
   lunarTraceTimer: number; // Elara (+12% dmg taken)
-  verdantBloomTimer: number; // Sylvaris (+10% dmg & +0.15 SP on hit)
+  verdantBloomTimer: number; // Sylvaris (+10%) / Veridion S2 (+12%) dmg & +0.15 SP on hit
+  verdantBloomValue: number;
   verdantBloomSpCd: number;
   defShredTimer: number;
   defShredValue: number;
@@ -197,6 +201,7 @@ export interface EnemyUnit {
   burnTimer: number;
   burnTickTimer: number;
   burnSourceAtk: number;
+  burnSourceHeroId: string | null;
   // Boss-specific states
   phase: 1 | 2;
   enraged: boolean;
@@ -405,4 +410,76 @@ export interface CombatContext {
   addZone: (zone: Omit<GroundZone, 'gfx'>) => void;
   triggerUltimate: (hero: HeroUnit, skill: SkillDef, tx: number, ty: number) => void;
   notifyBanner: (msg: string) => void;
+}
+
+/**
+ * Applies Burn stacks to an enemy while recording the owning hero so Burn DoT ticks
+ * accurately credit that hero's Damage Meter and World Boss Raid Score.
+ */
+export function applyEnemyBurn(
+  enemy: EnemyUnit,
+  source: HeroUnit,
+  addStacks: number,
+  minStacks = 0,
+): void {
+  enemy.burnStacks = Math.min(5, Math.max(enemy.burnStacks + addStacks, minStacks));
+  enemy.burnTimer = 6.0;
+  const sourceOffense =
+    source.def.role === 'TANK' && source.stats.def > source.stats.atk
+      ? source.stats.def
+      : source.stats.atk;
+  if (!enemy.burnSourceHeroId || sourceOffense >= enemy.burnSourceAtk) {
+    enemy.burnSourceAtk = Math.max(enemy.burnSourceAtk, sourceOffense);
+    enemy.burnSourceHeroId = source.heroId;
+  }
+}
+
+/**
+ * Velaris UR Passive (Singularity Edge):
+ * Every 3rd basic attack or active skill hit (every 2nd when Transcended) unleashes a
+ * Rift Fracture True Dimensional Slash (190% / 240% ATK True DMG, heavy Break & 12% Lifesteal).
+ */
+export function advanceVelarisSingularityEdge(
+  ctx: CombatContext,
+  hero: HeroUnit,
+  target: EnemyUnit,
+): void {
+  if (hero.heroId !== 'velaris' || !hero.alive || !target.alive) return;
+  hero.velarisEdgeHits += 1;
+  const triggerEvery = hero.transcended ? 2 : 3;
+  if (hero.velarisEdgeHits < triggerEvery) return;
+  hero.velarisEdgeHits = 0;
+
+  const slashColor = hero.transcended ? 0xfde047 : 0x818cf8;
+  ctx.spawnBeam(
+    hero.x,
+    hero.y - 36,
+    target.x,
+    target.y - 26,
+    slashColor,
+    hero.transcended ? 12 : 9,
+  );
+  ctx.spawnRingWave(
+    target.x,
+    target.y,
+    hero.transcended ? 92 : 76,
+    hero.transcended ? 0xfde047 : 0x38e8ff,
+    0.36,
+  );
+  ctx.spawnDamageText(
+    target.x,
+    target.y - 54,
+    hero.transcended ? '❖ EMPYREAN FRACTURE!' : '✦ RIFT FRACTURE!',
+    slashColor,
+    true,
+  );
+  const riftRes = ctx.damageEnemy(hero, target, {
+    multiplier: hero.transcended ? 2.4 : 1.9,
+    isSkill: true,
+    isTrueDamage: true,
+    breakDamage: hero.transcended ? 26 : 18,
+  });
+  if (riftRes.damage > 0) {
+    ctx.healHero(hero, hero, Math.round(riftRes.damage * 0.12), false);
+  }
 }

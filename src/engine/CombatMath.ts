@@ -251,7 +251,7 @@ export function computeHeroStats(
 
   let hpPct = codexBonus + c6AccountBonus;
   let atkPct = codexBonus + c6AccountBonus;
-  let defPct = 0;
+  let defPct = codexBonus + c6AccountBonus;
   let critRate =
     heroDef.baseStats.critRate +
     constBonuses.critRateBonus +
@@ -266,7 +266,7 @@ export function computeHeroStats(
   // Awakening Milestone Bonuses: ★3 (+10% Skill DMG), ★6 (+15% Ult DMG) + Constellation Perks
   let skillDmgBonus = (owned.awakening >= 3 ? 0.1 : 0) + constBonuses.skillDmgBonus;
   let ultDmgBonus = (owned.awakening >= 6 ? 0.15 : 0) + constBonuses.ultDmgBonus;
-  const finalDmgBonus = constBonuses.finalDmgBonus;
+  let finalDmgBonus = constBonuses.finalDmgBonus;
   let shieldPower = 1.0 + constBonuses.healShieldBonus;
   let defIgnore = 0;
   let spRegenBonus = 0;
@@ -427,6 +427,7 @@ export function computeHeroStats(
   }
 
   // 4B. UR Celestial Sovereign Leader Aura (max 1 active Sovereign Aura per squad; upgrades on Transcendence!)
+  let sovereignFinalDmgBonus = 0;
   const sovereign = getActiveSovereignHero(squadIds);
   if (sovereign?.sovereignAura) {
     const sovereignOwned =
@@ -437,8 +438,9 @@ export function computeHeroStats(
         sovereignOwned?.transcended,
     );
     const up = sovereign.transcendence?.upgradedSovereignAura;
-    atkPct +=
+    sovereignFinalDmgBonus =
       sovTranscended && up ? up.squadFinalDmgBonus : sovereign.sovereignAura.squadFinalDmgBonus;
+    finalDmgBonus += sovereignFinalDmgBonus;
     critDmg +=
       sovTranscended && up ? up.squadCritDmgBonus : sovereign.sovereignAura.squadCritDmgBonus;
     breakDmgBonus +=
@@ -504,6 +506,7 @@ export function computeHeroStats(
     maxHp * 0.24 +
       atk * 3.4 +
       def * 2.4 +
+      (atk * 3.4 + def * 1.2) * sovereignFinalDmgBonus +
       clampedCrit * 950 +
       critDmg * 280 +
       owned.awakening * 480 +

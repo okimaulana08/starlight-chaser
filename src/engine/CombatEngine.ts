@@ -61,7 +61,14 @@ import {
   getActiveFactionBonuses,
   isFourFactionHarmony,
 } from './CombatMath';
-import type { CombatContext, EnemyUnit, GroundZone, HeroUnit, PetUnit } from './CombatTypes';
+import {
+  applyEnemyBurn,
+  type CombatContext,
+  type EnemyUnit,
+  type GroundZone,
+  type HeroUnit,
+  type PetUnit,
+} from './CombatTypes';
 import { EnemyAI, destroyTelegraphVisuals } from './EnemyAI';
 import { getHeroHitStyle } from './HeroVfxChoreographer';
 import { LiveMeshActor } from './LiveMeshActor';
@@ -627,6 +634,7 @@ export class CombatEngine {
         starOrbs: heroId === 'seraphina' ? 1 : 0,
         starlightBlades: 0,
         ascensionTimer: 0,
+        velarisEdgeHits: 0,
         heatRounds: 0,
         heatStacks: 0,
         emberVowStacks: 0,
@@ -648,6 +656,8 @@ export class CombatEngine {
         atkSpdBuffValue: 0,
         critBuffTimer: 0,
         critBuffValue: 0,
+        critDmgBuffTimer: 0,
+        critDmgBuffValue: 0,
         hotTimer: 0,
         hotTickAmount: 0,
         veridionRebirthCharges:
@@ -914,9 +924,7 @@ export class CombatEngine {
                 if (!target.alive) return;
                 this.pool.spawnBurst(hx, hy, 0xfb923c, 12, 34);
                 this.pool.spawnRingWave(target.x, target.y, 82, 0xf97316, 0.34);
-                target.burnStacks = Math.min(5, target.burnStacks + (i === 0 ? 2 : 1));
-                target.burnTimer = 6.0;
-                target.burnSourceAtk = Math.max(target.burnSourceAtk, lead.stats.atk);
+                applyEnemyBurn(target, lead, i === 0 ? 2 : 1);
                 target.defShredTimer = Math.max(target.defShredTimer, 5.0);
                 target.defShredValue = Math.max(target.defShredValue, 0.12);
                 this.handleDamageEnemy(lead, target, {
@@ -999,9 +1007,7 @@ export class CombatEngine {
                   if (s === 0) {
                     e.defShredTimer = Math.max(e.defShredTimer, 6.0);
                     e.defShredValue = Math.max(e.defShredValue, 0.2);
-                    e.burnStacks = Math.min(5, e.burnStacks + 3);
-                    e.burnTimer = 6.0;
-                    e.burnSourceAtk = Math.max(e.burnSourceAtk, lead.stats.atk);
+                    applyEnemyBurn(e, lead, 3);
                   }
                   this.handleDamageEnemy(lead, e, {
                     multiplier: 0.64 * pet.skillPowerMult,
@@ -1262,6 +1268,7 @@ export class CombatEngine {
           starfallMarkTimer: 0,
           lunarTraceTimer: 0,
           verdantBloomTimer: 0,
+          verdantBloomValue: 0,
           verdantBloomSpCd: 0,
           defShredTimer: 0,
           defShredValue: 0,
@@ -1271,6 +1278,7 @@ export class CombatEngine {
           burnTimer: 0,
           burnTickTimer: 0.8,
           burnSourceAtk: 150,
+          burnSourceHeroId: null,
           phase: 1,
           enraged: false,
           isCasting: false,
@@ -1414,10 +1422,11 @@ export class CombatEngine {
   ): { damage: number; isCrit: boolean } {
     if (!enemy.alive) return { damage: 0, isCrit: false };
 
-    // Calculate effective ATK (or DEF-scaling for Draven/Titus)
+    // Calculate effective ATK (or DEF-scaling for Malakhia/Draven/Arcturus/Bram/Garrick/Titus)
     let atkBuffMult = 1 + (attacker.atkBuffTimer > 0 ? attacker.atkBuffValue : 0);
     const baseOffense = opts.scalesWithDef
-      ? attacker.stats.def * opts.multiplier + attacker.stats.atk * (opts.extraAtkMultiplier ?? 0)
+      ? attacker.stats.def * opts.multiplier +
+        attacker.stats.atk * atkBuffMult * (opts.extraAtkMultiplier ?? 0)
       : attacker.stats.atk * atkBuffMult * opts.multiplier;
 
     // Crit rate & Crit DMG with buffs + zones (Orion Beacon / Draven Caldera / Blade of First Eclipse / Iron Vanguard Spire)
@@ -1428,6 +1437,7 @@ export class CombatEngine {
       attacker.eclipseCritStacks * 0.08 +
       (activeStage.spireModifier?.id === 'IRON_VANGUARD' ? 0.25 : 0);
     if (attacker.critBuffTimer > 0) critRate += attacker.critBuffValue;
+    if (attacker.critDmgBuffTimer > 0) critDmg += attacker.critDmgBuffValue;
 
     for (const z of this.ctx.zones) {
       if (z.kind === 'ASTRAL_BEACON' && Math.hypot(attacker.x - z.x, attacker.y - z.y) <= z.radius) {
@@ -1444,7 +1454,7 @@ export class CombatEngine {
     if (opts.isUlt) dmgBonus += attacker.stats.ultDmgBonus;
     if (enemy.lunarTraceTimer > 0) dmgBonus += 0.12;
     if (enemy.verdantBloomTimer > 0) {
-      dmgBonus += 0.1;
+      dmgBonus += enemy.verdantBloomValue || 0.1;
       if (enemy.verdantBloomSpCd <= 0) {
         enemy.verdantBloomSpCd = 1.0;
         this.ctx.addSp(0.15);
@@ -1527,9 +1537,7 @@ export class CombatEngine {
         this.handleHealHero(attacker, attacker, leach, false);
       }
       if (opts.isSkill && this.labyrinthMods.skillBurnStacks > 0 && enemy.alive) {
-        enemy.burnStacks = Math.min(5, enemy.burnStacks + this.labyrinthMods.skillBurnStacks);
-        enemy.burnTimer = 6.0;
-        enemy.burnSourceAtk = Math.max(enemy.burnSourceAtk, attacker.stats.atk);
+        applyEnemyBurn(enemy, attacker, this.labyrinthMods.skillBurnStacks);
       }
       if (
         roll.isCrit &&
@@ -1722,9 +1730,7 @@ export class CombatEngine {
         }
         for (const e of this.ctx.enemies) {
           if (e.alive && Math.hypot(e.x - hero.x, e.y - hero.y) <= 195) {
-            e.burnStacks = Math.min(5, e.burnStacks + 2);
-            e.burnTimer = 6.0;
-            e.burnSourceAtk = Math.max(e.burnSourceAtk, hero.stats.atk);
+            applyEnemyBurn(e, hero, 2);
           }
         }
       }
@@ -1753,9 +1759,7 @@ export class CombatEngine {
         this.ctx.triggerShake(8);
         for (const e of this.ctx.enemies) {
           if (e.alive && Math.hypot(e.x - hero.x, e.y - hero.y) <= 230) {
-            e.burnStacks = Math.min(5, e.burnStacks + 2);
-            e.burnTimer = 6.0;
-            e.burnSourceAtk = Math.max(e.burnSourceAtk, hero.stats.atk);
+            applyEnemyBurn(e, hero, 2);
             e.atkDownTimer = Math.max(e.atkDownTimer, 5.0);
             e.atkDownValue = Math.max(e.atkDownValue, 0.15);
             this.handleDamageEnemy(hero, e, {
@@ -1773,8 +1777,7 @@ export class CombatEngine {
     let shieldBroke = false;
     if (hero.shield > 0) {
       if (hero.shieldCounterBurn && attacker && attacker.alive) {
-        attacker.burnStacks = Math.min(5, attacker.burnStacks + 1);
-        attacker.burnTimer = 6.0;
+        applyEnemyBurn(attacker, hero, 1);
         attacker.defShredTimer = 5.0;
         attacker.defShredValue = Math.max(attacker.defShredValue, 0.15);
       }
@@ -2042,9 +2045,7 @@ export class CombatEngine {
             if (e.alive && Math.hypot(e.x - z.x, e.y - z.y) <= z.radius + e.def.radius) {
               e.provokeTimer = 1.5;
               e.provokeTargetHeroId = owner.heroId;
-              e.burnStacks = Math.min(5, e.burnStacks + 1);
-              e.burnTimer = 6.0;
-              e.burnSourceAtk = Math.max(e.burnSourceAtk, owner.stats.atk);
+              applyEnemyBurn(e, owner, 1);
             }
           }
         } else if (z.kind === 'SANCTUARY_BLOOM') {
@@ -2130,9 +2131,7 @@ export class CombatEngine {
             }
             this.pool.spawnBurst(e.x, e.y - 26, col, 10, 36);
             if (isMalakhiaEclipse) {
-              e.burnStacks = Math.min(5, e.burnStacks + 1);
-              e.burnTimer = 6.0;
-              e.burnSourceAtk = Math.max(e.burnSourceAtk, owner.stats.atk);
+              applyEnemyBurn(e, owner, 1);
             }
             this.handleDamageEnemy(owner, e, {
               multiplier: isMalakhiaEclipse
@@ -2356,10 +2355,17 @@ export class CombatEngine {
     const isTranscendedLink = sovereignBonus >= 0.7;
     this.ctx.addSp(1.5);
     let bonusTotal = 0;
+    const partnerUsesDef = Boolean(
+      partner.def.ultimate.scalesWithDef && partner.stats.def > partner.stats.atk,
+    );
+    const finisherUsesDef = Boolean(
+      finisher.def.ultimate.scalesWithDef && finisher.stats.def > finisher.stats.atk,
+    );
     for (const e of aliveEnemies) {
       if (!e.alive) continue;
       const resA = this.handleDamageEnemy(partner, e, {
         multiplier: 1.15,
+        scalesWithDef: partnerUsesDef,
         isUlt: true,
         bonusDmgMult: linkBonusDmg,
         breakDamage: breakDamage * (isSovereignLink ? 0.65 : 0.5),
@@ -2369,6 +2375,7 @@ export class CombatEngine {
       if (e.alive) {
         const resB = this.handleDamageEnemy(finisher, e, {
           multiplier: 1.35,
+          scalesWithDef: finisherUsesDef,
           isUlt: true,
           bonusDmgMult: linkBonusDmg,
           breakDamage: breakDamage * (isSovereignLink ? 0.65 : 0.5),
@@ -4234,6 +4241,16 @@ export class CombatEngine {
           color: '#fb7185',
         });
       }
+      if (h.critDmgBuffTimer > 0) {
+        activeStatuses.push({
+          id: 'crit_dmg_buff',
+          label: `CDMG +${Math.round(h.critDmgBuffValue * 100)}%`,
+          desc: 'Raises Critical Strike damage multiplier on every hit.',
+          remainingSec: Number(h.critDmgBuffTimer.toFixed(1)),
+          kind: 'BUFF',
+          color: '#fde047',
+        });
+      }
       if (h.atkSpdBuffTimer > 0) {
         activeStatuses.push({
           id: 'spd_buff',
@@ -4385,10 +4402,11 @@ export class CombatEngine {
         });
       }
       if (bossUnit.verdantBloomTimer > 0) {
+        const bloomPct = Math.round((bossUnit.verdantBloomValue || 0.1) * 100);
         bossStatuses.push({
           id: 'boss_verdant',
-          label: 'Verdant Bloom',
-          desc: 'Marked by Sylvaris — takes +10% DMG and refunds squad SP on hit.',
+          label: `Bloom +${bloomPct}%`,
+          desc: `Marked by Verdant Bloom — takes +${bloomPct}% DMG and refunds squad SP on hit.`,
           remainingSec: Number(bossUnit.verdantBloomTimer.toFixed(1)),
           kind: 'DEBUFF',
           color: '#34d399',

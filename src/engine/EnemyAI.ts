@@ -184,27 +184,14 @@ export class EnemyAI {
       enemy.starfallMarkTimer = Math.max(0, enemy.starfallMarkTimer - dt);
       enemy.lunarTraceTimer = Math.max(0, enemy.lunarTraceTimer - dt);
       enemy.verdantBloomTimer = Math.max(0, enemy.verdantBloomTimer - dt);
+      if (enemy.verdantBloomTimer <= 0) enemy.verdantBloomValue = 0;
       enemy.verdantBloomSpCd = Math.max(0, enemy.verdantBloomSpCd - dt);
       enemy.defShredTimer = Math.max(0, enemy.defShredTimer - dt);
       if (enemy.defShredTimer <= 0) enemy.defShredValue = 0;
       enemy.atkDownTimer = Math.max(0, enemy.atkDownTimer - dt);
       if (enemy.atkDownTimer <= 0) enemy.atkDownValue = 0;
 
-      // Broken timer (from Break Gauge depletion or Cancel Cast)
-      if (enemy.isBroken) {
-        enemy.brokenTimer -= dt;
-        const brake = Math.exp(-10 * dt);
-        enemy.vx *= brake;
-        enemy.vy *= brake;
-        if (enemy.brokenTimer <= 0) {
-          enemy.isBroken = false;
-          enemy.brokenTimer = 0;
-          enemy.breakGauge = enemy.maxBreakGauge;
-        }
-        continue; // Staggered during Broken
-      }
-
-      // Burn DoT ticks (GDD: 1.2% Max HP/s per stack, capped at 40% source ATK per stack vs Boss)
+      // Burn DoT ticks (GDD: 1.2% Max HP/s per stack, capped at 40% source offense per stack vs Boss; credits owner hero & Raid Score!)
       if (enemy.burnStacks > 0) {
         enemy.burnTimer -= dt;
         enemy.burnTickTimer -= dt;
@@ -218,6 +205,13 @@ export class EnemyAI {
           const isInfiniteBoss =
             enemy.def.id.startsWith('raid_') || enemy.def.id === 'training_monolith';
           enemy.hp = Math.max(isInfiniteBoss ? 1 : 0, enemy.hp - burnDmg);
+          const burnOwner =
+            (enemy.burnSourceHeroId
+              ? ctx.heroes.find((h) => h.heroId === enemy.burnSourceHeroId)
+              : null) ?? ctx.heroes.find((h) => h.alive);
+          if (burnOwner) {
+            burnOwner.totalDamage += burnDmg;
+          }
           ctx.spawnDamageText(enemy.x, enemy.y - 34, `${burnDmg}`, 0xfb923c, false);
           ctx.spawnBurst(enemy.x, enemy.y - 20, 0xf97316, 4, 14);
           if (enemy.hp <= 0 && !isInfiniteBoss) {
@@ -227,7 +221,23 @@ export class EnemyAI {
         }
         if (enemy.burnTimer <= 0) {
           enemy.burnStacks = 0;
+          enemy.burnSourceAtk = 150;
+          enemy.burnSourceHeroId = null;
         }
+      }
+
+      // Broken timer (from Break Gauge depletion or Cancel Cast)
+      if (enemy.isBroken) {
+        enemy.brokenTimer -= dt;
+        const brake = Math.exp(-10 * dt);
+        enemy.vx *= brake;
+        enemy.vy *= brake;
+        if (enemy.brokenTimer <= 0) {
+          enemy.isBroken = false;
+          enemy.brokenTimer = 0;
+          enemy.breakGauge = enemy.maxBreakGauge;
+        }
+        continue; // Staggered during Broken
       }
 
       // Skip action if Stunned or Frozen

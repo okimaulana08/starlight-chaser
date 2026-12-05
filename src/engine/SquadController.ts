@@ -1,5 +1,10 @@
 import { audioManager } from './AudioManager';
-import type { CombatContext, EnemyUnit, HeroUnit } from './CombatTypes';
+import {
+  advanceVelarisSingularityEdge,
+  type CombatContext,
+  type EnemyUnit,
+  type HeroUnit,
+} from './CombatTypes';
 
 /**
  * Diamond squad formation offsets relative to squadAnchor (Tank front, Assault/DPS flank, Healer/Ranged rear).
@@ -173,6 +178,7 @@ export class SquadController {
       hero.atkBuffTimer = Math.max(0, hero.atkBuffTimer - dt);
       hero.atkSpdBuffTimer = Math.max(0, hero.atkSpdBuffTimer - dt);
       hero.critBuffTimer = Math.max(0, hero.critBuffTimer - dt);
+      hero.critDmgBuffTimer = Math.max(0, hero.critDmgBuffTimer - dt);
       hero.eclipseCritTimer = Math.max(0, hero.eclipseCritTimer - dt);
       if (hero.eclipseCritTimer <= 0) hero.eclipseCritStacks = 0;
       hero.fallingStarTimer = Math.max(0, hero.fallingStarTimer - dt);
@@ -485,30 +491,9 @@ export class SquadController {
         }
       }
 
-      // Velaris UR Passive (Singularity Edge): Every 3rd basic attack (2nd when Transcended) unleashes a True Dimensional Slash + Boss Break + 12% Lifesteal!
+      // Velaris UR Passive (Singularity Edge): Every 3rd basic attack or active skill hit (2nd when Transcended) unleashes Rift Fracture!
       if (hero.heroId === 'velaris') {
-        const triggerEvery = hero.transcended ? 2 : 3;
-        if (hero.basicCount % triggerEvery === 0) {
-          const slashColor = hero.transcended ? 0xfde047 : 0x818cf8;
-          ctx.spawnBeam(hero.x, hero.y - 36, hitEnemy.x, hitEnemy.y - 26, slashColor, hero.transcended ? 12 : 9);
-          ctx.spawnRingWave(hitEnemy.x, hitEnemy.y, hero.transcended ? 92 : 76, hero.transcended ? 0xfde047 : 0x38e8ff, 0.36);
-          ctx.spawnDamageText(
-            hitEnemy.x,
-            hitEnemy.y - 54,
-            hero.transcended ? '❖ EMPYREAN FRACTURE!' : '✦ RIFT FRACTURE!',
-            slashColor,
-            true,
-          );
-          const riftRes = ctx.damageEnemy(hero, hitEnemy, {
-            multiplier: hero.transcended ? 2.4 : 1.9,
-            isSkill: true,
-            isTrueDamage: true,
-            breakDamage: hero.transcended ? 26 : 18,
-          });
-          if (riftRes.damage > 0) {
-            ctx.healHero(hero, hero, Math.round(riftRes.damage * 0.12), false);
-          }
-        }
+        advanceVelarisSingularityEdge(ctx, hero, hitEnemy);
       }
 
       // Vaelen Passive: Every 3rd basic attack implants Starfall Mark (6s)
@@ -517,9 +502,10 @@ export class SquadController {
         ctx.spawnRingWave(hitEnemy.x, hitEnemy.y, 48, 0xf5c84c, 0.3);
       }
 
-      // Vaelen Overdrive Lifesteal (+15%)
+      // Overdrive Lifesteal (Velaris Eclipse Overdrive +20%, Vaelen Overdrive +15%)
       if (hero.overdriveTimer > 0 && res.damage > 0) {
-        ctx.healHero(hero, hero, Math.round(res.damage * 0.15), false);
+        const lifeStealPct = hero.heroId === 'velaris' ? 0.2 : 0.15;
+        ctx.healHero(hero, hero, Math.round(res.damage * lifeStealPct), false);
       }
 
       // Seraphina Passive: Astral Orbit fires extra laser per Star Orb (25% ATK each)

@@ -1,7 +1,13 @@
 import { Graphics } from 'pixi.js';
 import { audioManager } from './AudioManager';
 import { calculateHealAmount, calculateShieldAmount } from './CombatMath';
-import type { CombatContext, EnemyUnit, HeroUnit } from './CombatTypes';
+import {
+  advanceVelarisSingularityEdge,
+  applyEnemyBurn,
+  type CombatContext,
+  type EnemyUnit,
+  type HeroUnit,
+} from './CombatTypes';
 import { playHeroSkillVfx } from './HeroVfxChoreographer';
 import type { SkillDef } from '../types/game';
 
@@ -706,6 +712,8 @@ export class SkillExecutor {
         );
         ally.critBuffTimer = Math.max(ally.critBuffTimer, domeDur);
         ally.critBuffValue = Math.max(ally.critBuffValue, hero.transcended ? 0.32 : 0.25);
+        ally.critDmgBuffTimer = Math.max(ally.critDmgBuffTimer, domeDur);
+        ally.critDmgBuffValue = Math.max(ally.critDmgBuffValue, hero.transcended ? 0.32 : 0.25);
         ally.atkBuffTimer = Math.max(ally.atkBuffTimer, domeDur);
         ally.atkBuffValue = Math.max(ally.atkBuffValue, hero.transcended ? 0.25 : 0.2);
       }
@@ -1011,17 +1019,23 @@ export class SkillExecutor {
             enemy.defShredValue,
             skill.id === 'malakhia_ult' || skill.id === 'khorvus_ult'
               ? 0.25
-              : skill.id === 'seraphina_s1'
-                ? 0.2
-                : skill.id === 'ignis_s1' || skill.id === 'ignis_ult'
-                  ? 0.18
-                  : skill.id === 'khorvus_s1'
-                    ? 0.15
-                    : 0.12,
+              : skill.id === 'velaris_s1'
+                ? 0.22
+                : skill.id === 'astraea_s1' || skill.id === 'seraphina_s1'
+                  ? 0.2
+                  : skill.id === 'ignis_s1' || skill.id === 'ignis_ult'
+                    ? 0.18
+                    : skill.id === 'khorvus_s1'
+                      ? 0.15
+                      : 0.12,
           );
         }
         if (hero.heroId === 'sylvaris' || skill.id === 'veridion_s2') {
           enemy.verdantBloomTimer = 6.0;
+          enemy.verdantBloomValue = Math.max(
+            enemy.verdantBloomValue,
+            skill.id === 'veridion_s2' ? 0.12 : 0.1,
+          );
         }
         if (skill.id === 'arcturus_s2') {
           enemy.atkDownTimer = Math.max(enemy.atkDownTimer, 5.0);
@@ -1052,9 +1066,7 @@ export class SkillExecutor {
                       skill.id === 'khorvus_s1'
                     ? 2
                     : 1;
-          enemy.burnStacks = Math.min(5, Math.max(enemy.burnStacks + addStacks, maxBurnToSpread));
-          enemy.burnTimer = 6.0;
-          enemy.burnSourceAtk = Math.max(enemy.burnSourceAtk, hero.stats.atk);
+          applyEnemyBurn(enemy, hero, addStacks, maxBurnToSpread);
         }
       }
 
@@ -1063,6 +1075,15 @@ export class SkillExecutor {
       }
 
       this.applySkillHitToEnemy(ctx, hero, skill, enemy, isUlt, scaleFactor, applyCrowdControl);
+    }
+
+    // Velaris UR Passive (Singularity Edge): active skill hits also advance the 3-hit (2-hit Transcended) Rift Fracture counter (once per hit-wave)!
+    if (!isUlt && hero.heroId === 'velaris') {
+      const primaryVelarisTarget =
+        targets.find((e) => e.alive && e.def.isBoss) ?? targets.find((e) => e.alive);
+      if (primaryVelarisTarget) {
+        advanceVelarisSingularityEdge(ctx, hero, primaryVelarisTarget);
+      }
     }
 
     if (vaelenMarkTriggered) {
@@ -1107,7 +1128,14 @@ export class SkillExecutor {
     }
 
     let bonusDmg = 0;
-    if (skill.effects.includes('EXECUTE') && enemy.hp / enemy.maxHp < (skill.id === 'khorvus_ult' ? 0.4 : 0.35)) {
+    if (skill.id === 'velaris_ult') {
+      if (enemy.hp / enemy.maxHp < 0.4 || enemy.isBroken) {
+        bonusDmg += 0.5;
+      }
+    } else if (
+      skill.effects.includes('EXECUTE') &&
+      enemy.hp / enemy.maxHp < (skill.id === 'khorvus_ult' ? 0.4 : 0.35)
+    ) {
       bonusDmg += skill.id === 'khorvus_ult' ? 0.35 : 0.4;
     }
     if (skill.id === 'khorvus_s2' && enemy.burnStacks > 0) {
@@ -1125,15 +1153,19 @@ export class SkillExecutor {
     }
 
     const extraAtkMult =
-      skill.id === 'draven_s1'
-        ? 0.8
-        : skill.id === 'draven_ult'
-          ? 1.8
-          : skill.id === 'bram_s1'
-            ? 0.7
-            : skill.id === 'bram_ult'
-              ? 1.4
-              : 0;
+      skill.id === 'malakhia_s1'
+        ? 0.65
+        : skill.id === 'malakhia_ult'
+          ? 1.4
+          : skill.id === 'draven_s1'
+            ? 0.8
+            : skill.id === 'draven_ult'
+              ? 1.8
+              : skill.id === 'bram_s1'
+                ? 0.7
+                : skill.id === 'bram_ult'
+                  ? 1.4
+                  : 0;
 
     const hasHeavyBreakCC =
       skill.effects.includes('STUN_CANCEL') ||
@@ -1165,6 +1197,10 @@ export class SkillExecutor {
       breakDamage,
       canTriggerMark: applyCC,
     });
+    // Velaris S1 (Phase Rend): restores 15% of damage dealt as Lifesteal
+    if (skill.id === 'velaris_s1' && res.damage > 0 && hero.alive) {
+      ctx.healHero(hero, hero, Math.max(1, Math.round(res.damage * 0.15)), false);
+    }
     // Vespera S2 (Ember Cluster Barrage): Thermal Mini-Detonation on targets with 3+ Burn stacks WITHOUT consuming Burn!
     if (applyCC && skill.id === 'vespera_s2' && enemy.alive && enemy.burnStacks >= 3) {
       ctx.damageEnemy(hero, enemy, {
@@ -1288,13 +1324,22 @@ export class SkillExecutor {
 
     // 4. Gather / Shield / Buff / Burst rotation (keep >= 1 SP reserve if boss might cast soon)
     const reserveSp = boss && !boss.isBroken ? 1.0 : 0;
+    const squadNeedsShield = aliveHeroes.some((a) => a.hp / a.maxHp < 0.82 || a.shield <= 0);
+    const isPureSelfShield = (sk: SkillDef) =>
+      sk.aimType === 'SELF' &&
+      sk.effects.includes('SHIELD') &&
+      !sk.effects.includes('BURN_DETONATE') &&
+      sk.id !== 'raze_s2';
+
     for (const h of aliveHeroes) {
-      // Gather first if 2+ mobs spread out
+      // Gather first if 2+ mobs spread out; only prioritize pure Shield when squad actually needs protection
       if (aliveEnemies.length >= 2) {
         for (const slot of [1, 2] as const) {
           const sk = h.def.skills[slot - 1];
+          const wantGather = sk.effects.includes('GATHER');
+          const wantShield = sk.effects.includes('SHIELD') && (!isPureSelfShield(sk) || squadNeedsShield);
           if (
-            (sk.effects.includes('GATHER') || sk.effects.includes('SHIELD')) &&
+            (wantGather || wantShield) &&
             ctx.sp >= sk.spCost + reserveSp &&
             this.canCast(ctx, h, slot, sk)
           ) {
@@ -1305,11 +1350,39 @@ export class SkillExecutor {
       }
     }
 
-    // General DPS skills
+    // 5. General DPS, Offensive Healer (Veridion S2), & Smart Tank Shield rotation
     for (const h of aliveHeroes) {
-      if (h.def.role === 'HEALER') continue;
-      for (const slot of [2, 1] as const) {
+      if (h.def.role === 'HEALER') {
+        // Cast Veridion's offensive/debuff Antler Judgement (S2) on cooldown, and keep Sanctuary Chime ATK Buff active when SP is plentiful!
+        const s2 = h.def.skills[1];
+        if (
+          s2.id === 'veridion_s2' &&
+          ctx.sp >= s2.spCost + reserveSp &&
+          this.canCast(ctx, h, 2, s2)
+        ) {
+          this.castSkill(ctx, h, 2, primaryTarget.x, primaryTarget.y);
+          return;
+        }
+        const s1 = h.def.skills[0];
+        if (
+          s1.id === 'veridion_s1' &&
+          ctx.sp >= 3.5 + reserveSp &&
+          aliveHeroes.some((a) => a.atkBuffTimer <= 0.5) &&
+          this.canCast(ctx, h, 1, s1)
+        ) {
+          this.castSkill(ctx, h, 1, h.x, h.y);
+          return;
+        }
+        continue;
+      }
+
+      // Tanks with a pure-shield S2 (Malakhia, Draven, Bram, Garrick, Titus) cast offensive S1 BEFORE S2,
+      // and only spend SP on pure-shield S2 when the squad actually needs shielding!
+      const s2IsPureShield = isPureSelfShield(h.def.skills[1]);
+      const slotOrder: ReadonlyArray<1 | 2> = s2IsPureShield ? [1, 2] : [2, 1];
+      for (const slot of slotOrder) {
         const sk = h.def.skills[slot - 1];
+        if (isPureSelfShield(sk) && !squadNeedsShield) continue;
         if (ctx.sp >= sk.spCost + reserveSp && this.canCast(ctx, h, slot, sk)) {
           this.castSkill(ctx, h, slot, primaryTarget.x, primaryTarget.y);
           return;
