@@ -635,6 +635,8 @@ export class CombatEngine {
         starlightBlades: 0,
         ascensionTimer: 0,
         velarisEdgeHits: 0,
+        jadeFeathers: 0,
+        galeDomainTimer: 0,
         heatRounds: 0,
         heatStacks: 0,
         emberVowStacks: 0,
@@ -662,6 +664,10 @@ export class CombatEngine {
         hotTickAmount: 0,
         veridionRebirthCharges:
           heroId === 'veridion' ? (def.transcendence?.enabled && owned.transcended ? 2 : 1) : 0,
+        cinderEchoCd: 0,
+        temporalEchoCd: 0,
+        thornmailCd: 0,
+        cauterizeTimer: 0,
         lyraPassiveCd: 0,
         claraPassiveCd: 0,
         obsidianForgeCd: 0,
@@ -1439,6 +1445,18 @@ export class CombatEngine {
     if (attacker.critBuffTimer > 0) critRate += attacker.critBuffValue;
     if (attacker.critDmgBuffTimer > 0) critDmg += attacker.critDmgBuffValue;
 
+    // Ignara UR Passive (Eternal Embers): Burning enemies take +20% Crit DMG from all allies!
+    if (enemy.burnStacks > 0 && this.ctx.heroes.some((h) => h.alive && h.heroId === 'ignara')) {
+      critDmg += 0.2;
+    }
+    // Pyra SR Passive (Cauterize): While any enemy is Burning & Pyra is alive, all allies gain +8% Crit Rate!
+    if (
+      this.ctx.heroes.some((h) => h.alive && h.heroId === 'pyra') &&
+      this.ctx.enemies.some((e) => e.alive && e.burnStacks > 0)
+    ) {
+      critRate += 0.08;
+    }
+
     for (const z of this.ctx.zones) {
       if (z.kind === 'ASTRAL_BEACON' && Math.hypot(attacker.x - z.x, attacker.y - z.y) <= z.radius) {
         critRate += 0.18;
@@ -1773,6 +1791,20 @@ export class CombatEngine {
       }
     }
 
+    // Briarok SSR Passive: Thornmail Carapace (retaliates 75% DEF True DMG + 3% Max HP self-heal, 1.5s CD)
+    if (hero.heroId === 'briarok' && hero.thornmailCd <= 0 && attacker && attacker.alive) {
+      hero.thornmailCd = 1.5;
+      this.pool.spawnRingWave(hero.x, hero.y, 130, 0x10b981, 0.34);
+      this.pool.spawnBeam(hero.x, hero.y - 26, attacker.x, attacker.y - 24, 0x34d399, 8);
+      this.handleDamageEnemy(hero, attacker, {
+        multiplier: 0.75,
+        scalesWithDef: true,
+        isTrueDamage: true,
+        isSkill: false,
+      });
+      this.handleHealHero(hero, hero, Math.round(hero.maxHp * 0.03 * (1 + hero.stats.healBonus)), false);
+    }
+
     // Absorb with Shield first
     let shieldBroke = false;
     if (hero.shield > 0) {
@@ -1932,6 +1964,14 @@ export class CombatEngine {
     if (healer.relicId === 'relic_world_tree_tear' && overheal > 0) {
       const cap = Math.round(target.maxHp * 0.1);
       target.shield = Math.min(target.shield + overheal, Math.max(target.shield, cap));
+    }
+
+    // Noctis SSR Passive: Temporal Echo (skill healing trims target S1 & S2 cooldowns by 0.8s, 4s CD per ally)
+    if (isActiveSkill && healer.heroId === 'noctis' && target.temporalEchoCd <= 0) {
+      target.temporalEchoCd = 4.0;
+      target.cd1 = Math.max(0, target.cd1 - 0.8);
+      target.cd2 = Math.max(0, target.cd2 - 0.8);
+      this.pool.spawnFloatingText(target.x, target.y - 54, '-0.8s CD', 0x38bdf8);
     }
 
     // Lyra Passive: Dewdrop Rhythm (+0.5 SP on active heal, 4s CD)
@@ -2099,38 +2139,72 @@ export class CombatEngine {
             tint: isEmpyreanVeridion ? 0xfde047 : 0x34d399,
             life: 0.65,
           });
+        } else if (z.kind === 'STASIS_FIELD') {
+          // Noctis S2 (Stasis Field): heals allies inside (45% ATK/s), +20% AtkSpd & -15% DMG Taken, Slows enemies!
+          for (const h of this.ctx.heroes) {
+            if (h.alive && Math.hypot(h.x - z.x, h.y - z.y) <= z.radius + 50) {
+              const amt = Math.round(owner.stats.atk * 0.45 * (1 + owner.stats.healBonus));
+              this.handleHealHero(owner, h, amt, false);
+              h.atkSpdBuffTimer = Math.max(h.atkSpdBuffTimer, 1.5);
+              h.atkSpdBuffValue = Math.max(h.atkSpdBuffValue, 0.2);
+              h.dmgReduceTimer = Math.max(h.dmgReduceTimer, 1.5);
+              h.dmgReduceValue = Math.max(h.dmgReduceValue, 0.15);
+            }
+          }
+          for (const e of this.ctx.enemies) {
+            if (e.alive && Math.hypot(e.x - z.x, e.y - z.y) <= z.radius + e.def.radius) {
+              e.slowTimer = Math.max(e.slowTimer, 1.4);
+            }
+          }
         } else if (z.kind === 'CELESTIAL_DOMAIN') {
-          // Every 1.2s (0.9s when Transcended!): Astraea rains prismatic orbital star-lances; Velaris unleashes True DMG Meridian Blade Echoes; Malakhia erupts Chained Hellfire Pillars!
+          // Every 1.2s (0.9s when Transcended!): Astraea rains prismatic star-lances; Velaris True Meridian Echoes; Malakhia Hellfire Pillars; Sylphael Jade Gale Arrows; Ignara Crimson Phoenix Flames!
           z.tickTimer = owner.transcended ? 0.9 : 1.2;
           const isVelarisRift = owner.heroId === 'velaris';
           const isMalakhiaEclipse = owner.heroId === 'malakhia';
+          const isSylphaelGale = owner.heroId === 'sylphael';
+          const isIgnaraPyre = owner.heroId === 'ignara';
           const aliveFoes = this.ctx.enemies.filter((e) => e.alive);
           const targets =
-            isVelarisRift || isMalakhiaEclipse
+            isVelarisRift || isMalakhiaEclipse || isSylphaelGale
               ? [...aliveFoes].sort((a, b) => (b.def.isBoss ? 1 : 0) - (a.def.isBoss ? 1 : 0)).slice(0, owner.transcended ? 3 : 2)
               : aliveFoes.slice(0, owner.transcended ? 4 : 3);
           const cols = isMalakhiaEclipse
             ? owner.transcended
               ? [0xfbbf24, 0xff3355, 0xf97316]
               : [0xff3355, 0xf97316, 0xfbbf24]
-            : isVelarisRift
+            : isIgnaraPyre
               ? owner.transcended
-                ? [0xfde047, 0xa855f7, 0x38e8ff]
-                : [0x818cf8, 0x38e8ff, 0xf43f5e]
-              : [0xfde047, 0x38e8ff, 0xe879f9];
+                ? [0xfde047, 0xc084fc, 0xf43f5e]
+                : [0xf43f5e, 0xfb923c, 0xfde047]
+              : isSylphaelGale
+                ? owner.transcended
+                  ? [0xfde047, 0x34d399, 0xa7f3d0]
+                  : [0x34d399, 0x6ee7b7, 0xfde047]
+                : isVelarisRift
+                  ? owner.transcended
+                    ? [0xfde047, 0xa855f7, 0x38e8ff]
+                    : [0x818cf8, 0x38e8ff, 0xf43f5e]
+                  : [0xfde047, 0x38e8ff, 0xe879f9];
           if (isMalakhiaEclipse && owner.alive) {
             this.handleHealHero(owner, owner, Math.round(owner.maxHp * 0.04), false);
           }
+          if (isSylphaelGale) {
+            for (const ally of this.ctx.heroes) {
+              if (!ally.alive) continue;
+              ally.atkSpdBuffTimer = Math.max(ally.atkSpdBuffTimer, 1.6);
+              ally.atkSpdBuffValue = Math.max(ally.atkSpdBuffValue, owner.transcended ? 0.32 : 0.25);
+            }
+          }
           targets.forEach((e, idx) => {
             const col = cols[idx % cols.length];
-            if (isVelarisRift) {
+            if (isVelarisRift || isSylphaelGale) {
               this.pool.spawnBeam(e.x - 56, e.y - 68, e.x + 56, e.y + 12, col, owner.transcended ? 11 : 9);
               this.pool.spawnRingWave(e.x, e.y, owner.transcended ? 84 : 68, col, 0.34);
             } else {
               this.pool.spawnSkyPillar(e.x, e.y, owner.transcended ? 82 : 70, col, false);
             }
             this.pool.spawnBurst(e.x, e.y - 26, col, 10, 36);
-            if (isMalakhiaEclipse) {
+            if (isMalakhiaEclipse || isIgnaraPyre) {
               applyEnemyBurn(e, owner, 1);
             }
             this.handleDamageEnemy(owner, e, {
@@ -2138,22 +2212,30 @@ export class CombatEngine {
                 ? owner.transcended
                   ? 1.25
                   : 1.0
-                : isVelarisRift
+                : isIgnaraPyre
                   ? owner.transcended
-                    ? 1.05
-                    : 0.85
-                  : owner.transcended
-                    ? 0.92
-                    : 0.75,
+                    ? 1.25
+                    : 0.95
+                  : isSylphaelGale
+                    ? owner.transcended
+                      ? 1.1
+                      : 0.85
+                    : isVelarisRift
+                      ? owner.transcended
+                        ? 1.05
+                        : 0.85
+                      : owner.transcended
+                        ? 0.92
+                        : 0.75,
               scalesWithDef: isMalakhiaEclipse,
               isSkill: true,
               isTrueDamage: isVelarisRift,
-              hitShieldHits: isVelarisRift || isMalakhiaEclipse ? 2 : 1,
+              hitShieldHits: isVelarisRift || isMalakhiaEclipse || isSylphaelGale ? 2 : 1,
               breakDamage: isMalakhiaEclipse
                 ? owner.transcended
                   ? 18
                   : 14
-                : isVelarisRift
+                : isVelarisRift || isIgnaraPyre || isSylphaelGale
                   ? owner.transcended
                     ? 14
                     : 10
@@ -4124,16 +4206,18 @@ export class CombatEngine {
     const heroesSnap: HeroCombatSnapshot[] = this.ctx.heroes.map((h) => {
       let stacksLabel: string | undefined;
       let stacksCount: number | undefined;
-      if (h.heroId === 'veridion') {
+      if (h.heroId === 'sylphael') {
+        stacksLabel = h.galeDomainTimer > 0 ? 'GALE' : 'FEATHER';
+        stacksCount = h.galeDomainTimer > 0 ? Math.ceil(h.galeDomainTimer) : h.jadeFeathers;
+      } else if (h.heroId === 'veridion') {
         stacksLabel = h.transcended ? 'REBIRTH' : 'SEED';
         stacksCount = h.veridionRebirthCharges;
       } else if (h.heroId === 'astraea') {
         stacksLabel = h.ascensionTimer > 0 ? 'ASCEND' : 'BLADES';
         stacksCount = h.ascensionTimer > 0 ? Math.ceil(h.ascensionTimer) : h.starlightBlades;
       } else if (h.heroId === 'velaris') {
-        const triggerEvery = h.transcended ? 2 : 3;
         stacksLabel = h.overdriveTimer > 0 ? 'ECLIPSE' : 'RIFT';
-        stacksCount = h.overdriveTimer > 0 ? Math.ceil(h.overdriveTimer) : h.basicCount % triggerEvery;
+        stacksCount = h.overdriveTimer > 0 ? Math.ceil(h.overdriveTimer) : h.velarisEdgeHits;
       } else if (h.heroId === 'malakhia') {
         stacksLabel = h.overdriveTimer > 0 ? 'SERAPH' : 'VOW';
         stacksCount = h.overdriveTimer > 0 ? Math.ceil(h.overdriveTimer) : h.emberVowStacks;

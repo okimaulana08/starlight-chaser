@@ -443,6 +443,22 @@ export function computeHeroStats(
     finalDmgBonus += sovereignFinalDmgBonus;
     critDmg +=
       sovTranscended && up ? up.squadCritDmgBonus : sovereign.sovereignAura.squadCritDmgBonus;
+    critRate +=
+      sovTranscended && up
+        ? (up.squadCritRateBonus ?? sovereign.sovereignAura.squadCritRateBonus ?? 0)
+        : (sovereign.sovereignAura.squadCritRateBonus ?? 0);
+    atkSpeedBonus +=
+      sovTranscended && up
+        ? (up.squadAtkSpeedBonus ?? sovereign.sovereignAura.squadAtkSpeedBonus ?? 0)
+        : (sovereign.sovereignAura.squadAtkSpeedBonus ?? 0);
+    skillDmgBonus +=
+      sovTranscended && up
+        ? (up.squadSkillDmgBonus ?? sovereign.sovereignAura.squadSkillDmgBonus ?? 0)
+        : (sovereign.sovereignAura.squadSkillDmgBonus ?? 0);
+    dmgBonusVsDebuffed +=
+      sovTranscended && up
+        ? (up.squadDmgVsDebuffedBonus ?? sovereign.sovereignAura.squadDmgVsDebuffedBonus ?? 0)
+        : (sovereign.sovereignAura.squadDmgVsDebuffedBonus ?? 0);
     breakDmgBonus +=
       sovTranscended && up
         ? (up.squadBreakDmgBonus ?? 0)
@@ -493,6 +509,7 @@ export function computeHeroStats(
     if (lb.healBonus) healBonus += lb.healBonus;
     if (lb.shieldPower) shieldPower += lb.shieldPower;
     if (lb.startShieldRatio) startShieldRatio = Math.max(startShieldRatio, lb.startShieldRatio);
+    if (lb.defIgnore) defIgnore += lb.defIgnore;
   }
 
   const maxHp = Math.round(flatHp * (1 + hpPct));

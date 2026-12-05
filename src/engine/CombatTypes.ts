@@ -74,6 +74,8 @@ export interface HeroUnit {
   starlightBlades: number; // Astraea UR (0-6)
   ascensionTimer: number; // Astraea UR Ascension Form (9s)
   velarisEdgeHits: number; // Velaris UR Singularity Edge unified basic + active skill hit counter
+  jadeFeathers: number; // Sylphael UR Galewind Quiver (0-6; 0-4 Transcended)
+  galeDomainTimer: number; // Sylphael UR Gale Domain active ricochet arrows (9s; 12s Transcended)
   heatRounds: number; // Vespera SSR (0-5)
   heatStacks: number; // Draven (0-10)
   emberVowStacks: number; // Malakhia UR (0-5; 0-4 Transcended)
@@ -101,6 +103,10 @@ export interface HeroUnit {
   hotTickAmount: number;
   // Internal cooldowns
   veridionRebirthCharges: number; // Veridion UR Seed of Rebirth charges (1 classic, 2 Transcended)
+  cinderEchoCd: number; // Ignara UR Eternal Embers 2.5s internal CD
+  temporalEchoCd: number; // Noctis SSR Temporal Echo 4s CD per ally
+  thornmailCd: number; // Briarok SSR Thornmail Carapace 1.5s CD
+  cauterizeTimer: number; // Pyra SR Cauterize 3s periodic heal timer
   lyraPassiveCd: number;
   claraPassiveCd: number;
   obsidianForgeCd: number;
@@ -279,6 +285,7 @@ export interface GroundZone {
     | 'SANCTUARY_BLOOM'
     | 'VERDANT_SANCTUARY'
     | 'ASTRAL_BEACON'
+    | 'STASIS_FIELD'
     | 'CELESTIAL_DOMAIN';
   ownerHeroId: string;
   x: number;
@@ -482,4 +489,44 @@ export function advanceVelarisSingularityEdge(
   if (riftRes.damage > 0) {
     ctx.healHero(hero, hero, Math.round(riftRes.damage * 0.12), false);
   }
+}
+
+/**
+ * Sylphael UR Passive (Galewind Quiver):
+ * Basic attacks & skill crits build 1 Jade Feather (max 6; 4 Transcended, +4% AtkSpd/stack).
+ * At max stacks, unleashes Tempest Volley (210% / 260% ATK, 6 homing hits, Verdant Bloom +12%, +0.5 SP).
+ */
+export function advanceSylphaelGalewind(
+  ctx: CombatContext,
+  hero: HeroUnit,
+  target: EnemyUnit,
+): void {
+  if (hero.heroId !== 'sylphael' || !hero.alive || !target.alive) return;
+  const maxFeathers = hero.transcended ? 4 : 6;
+  hero.jadeFeathers = Math.min(maxFeathers, hero.jadeFeathers + 1);
+  if (hero.jadeFeathers < maxFeathers) return;
+  hero.jadeFeathers = 0;
+
+  const col = hero.transcended ? 0xfde047 : 0x34d399;
+  ctx.addSp(0.5);
+  ctx.spawnDamageText(
+    hero.x,
+    hero.y - 64,
+    hero.transcended ? '❖ EMPYREAN VOLLEY! +0.5 SP' : '✦ TEMPEST VOLLEY! +0.5 SP',
+    col,
+    true,
+  );
+  for (let i = 0; i < 6; i++) {
+    const spreadY = (i - 2.5) * 14;
+    ctx.spawnBeam(hero.x, hero.y - 34 + spreadY * 0.4, target.x, target.y - 26 + spreadY * 0.3, i % 2 === 0 ? col : 0xa7f3d0, hero.transcended ? 9 : 7);
+  }
+  ctx.spawnRingWave(target.x, target.y, hero.transcended ? 125 : 105, col, 0.4);
+  target.verdantBloomTimer = Math.max(target.verdantBloomTimer, 6.0);
+  target.verdantBloomValue = Math.max(target.verdantBloomValue, 0.12);
+  ctx.damageEnemy(hero, target, {
+    multiplier: hero.transcended ? 2.6 : 2.1,
+    isSkill: true,
+    hitShieldHits: 6,
+    breakDamage: hero.transcended ? 22 : 16,
+  });
 }

@@ -208,6 +208,10 @@ export interface HeroTranscendenceDef {
     description: string;
     squadFinalDmgBonus: number;
     squadCritDmgBonus: number;
+    squadCritRateBonus?: number;
+    squadAtkSpeedBonus?: number;
+    squadSkillDmgBonus?: number;
+    squadDmgVsDebuffedBonus?: number;
     squadBreakDmgBonus?: number;
     squadHealBonus?: number;
     linkBurstBonus: number;
@@ -292,6 +296,7 @@ export interface HeroLeaderSkillDef {
     healBonus?: number;
     shieldPower?: number;
     startShieldRatio?: number;
+    defIgnore?: number;
   };
 }
 
@@ -313,6 +318,10 @@ export interface HeroDef {
     description: string;
     squadFinalDmgBonus: number;
     squadCritDmgBonus: number;
+    squadCritRateBonus?: number;
+    squadAtkSpeedBonus?: number;
+    squadSkillDmgBonus?: number;
+    squadDmgVsDebuffedBonus?: number;
     squadBreakDmgBonus?: number;
     squadHealBonus?: number;
     linkBurstBonus: number;

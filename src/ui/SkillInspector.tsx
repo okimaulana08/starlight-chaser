@@ -517,7 +517,15 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 ❖ Empyrean Empowered
               </span>
               <span className="text-right font-bold text-amber-100 leading-snug">
-                {hero.id === 'veridion'
+                {hero.id === 'sylphael'
+                  ? selected === 'PASSIVE'
+                    ? '4-Stack Tempest Volley (260% ATK + Verdant Bloom + 0.5 SP)'
+                    : '12s Empyrean Gale Domain (+32% Squad AtkSpd + Twin Ricochet Arrows)'
+                  : hero.id === 'ignara'
+                    ? selected === 'PASSIVE'
+                      ? 'Eternal Embers (+20% Squad Crit DMG vs Burn + 155% Cinder Echo True DMG)'
+                      : '13s Empyrean Pyre Avatar (0.9s Rapid Crimson Phoenix Flames + Burn Refresh)'
+                    : hero.id === 'veridion'
                   ? selected === 'PASSIVE'
                     ? '2-Charge Empyrean Rebirth (50% HP + 30% Barrier + 1.5s Invincible)'
                     : '11s Empyrean World-Tree Dome (520% ATK + 2.0s Invincible + 2.0 SP + Star-Petal Strikes)'

@@ -6,6 +6,36 @@ import { HERO_MAP } from './heroes';
  * tactical remarks, and Bond reflections.
  */
 const HERO_EXTRA_LINES: Record<string, string[]> = {
+  sylphael: [
+    'When the Jade Gale draws its bowstring, even constellations part before the arrow.',
+    'Six feathers in orbit, Commander—point out the tyrant and my Tempest Volley will pierce its guard.',
+    'From the highest sky-spires of Sylva, I watched your vanguard defy the Void. Now the wind fights beside you.',
+    'Step into my Gale Domain and feel every heartbeat quicken to the rhythm of a storm.',
+  ],
+  ignara: [
+    'Let the pyre burn eternal—ashes do not vanish; they rise again with sharper wings.',
+    'Do not extinguish their flames, Commander. Feed the Burn to five stacks and watch my Cinder Echoes consume them whole.',
+    'Malakhia holds the line in obsidian chains; I turn every spark behind her shield into a crimson supernova.',
+    'Two twin phoenixes keep watch over your banner tonight. None who threaten Aetheria shall leave unburned.',
+  ],
+  noctis: [
+    'Time is merely starlight measured in glass—allow me to turn back the sand for our vanguard.',
+    'Whenever my hourglass mends your wounds, your skills return ahead of fate itself.',
+    'Step inside the Stasis Field, Commander. Our enemies slow to a crawl while our blades strike faster.',
+    'I have charted ten thousand futures in the Astral Spire; the brightest one begins with your command.',
+  ],
+  briarok: [
+    'Roots run deeper than steel—let the monsters break themselves upon my living thorns!',
+    'Every strike against my bark shield returns twice as sharp. Stand behind me, comrades!',
+    'Moss and emerald crystal have guarded this canopy for five centuries; no Void-born claw shall uproot it.',
+    'When the World-Tree Colosseum rises, the whole squad fights on unyielding ground.',
+  ],
+  pyra: [
+    'Goggles down, flasks corked—one splash of Phoenix Elixir and everyone’s fighting at full blaze!',
+    'Hehe, who says a healer can’t toss a Sulfur Grenade? Warm up the targets and watch those crits pop!',
+    'Fresh batch of Ember Tonic straight from the forge! Careful, Commander, the bottle’s still cozy!',
+    'Keep the enemy burning and my Cauterize mist will keep the whole team patched up non-stop!',
+  ],
   veridion: [
     'Beneath these crystal boughs, even a fallen star blooms anew.',
     'Do not fear the abyss, Commander. My Seed of Rebirth keeps silent vigil over every heartbeat in your squad.',

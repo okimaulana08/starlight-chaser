@@ -5,17 +5,63 @@ import { HEROES } from './heroes';
  * Active Event Banners displayed under the Summon > EVENT tab (with sub-tabs).
  * Any hero featured here (UR or SSR rate-up) is automatically excluded from the permanent Hero Summon pool!
  */
+export const HERO_BANNER_UR_SYLPHAEL: BannerDef = {
+  id: 'banner_hero_jade_gale_ur',
+  type: 'HERO',
+  name: 'Sovereign of the Jade Gale',
+  eventSubTabLabel: '❖ UR • Jade Gale',
+  subtitle:
+    'NEW LIMITED UR EVENT — Featured: Sylphael (UR Verdant Sky-Archer Ranger • Gale Domain & Empyrean Transcendence) + New SSR Briarok & Noctis + SR Pyra!',
+  featuredIds: ['sylphael'],
+  poolUR: ['sylphael'],
+  poolSSR: ['noctis', 'briarok', 'arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
+  poolSR: ['pyra', 'sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
+  poolR: ['bram', 'kael', 'nyx', 'titus', 'clara'],
+  isLimitedEvent: true,
+  urBaseRate: 0.006,
+  softPity: 70,
+  hardPity: 100,
+  singleCost: 160,
+  tenCost: 1600,
+  sparkCost: 160,
+  accentColor: '#34d399',
+  backgroundAsset: '/assets/banners/bg_summon_sylphael_ur.webp',
+};
+
+export const HERO_BANNER_UR_IGNARA: BannerDef = {
+  id: 'banner_hero_obsidian_pyre_ur',
+  type: 'HERO',
+  name: 'Sovereign of the Obsidian Pyre',
+  eventSubTabLabel: '❖ UR • Obsidian Pyre',
+  subtitle:
+    'NEW LIMITED UR EVENT — Featured: Ignara (UR Ashen Eclipse-Flame Mage • Eternal Embers, Pyre Avatar & Empyrean Transcendence) + New SSR Noctis & Briarok + SR Pyra!',
+  featuredIds: ['ignara'],
+  poolUR: ['ignara'],
+  poolSSR: ['noctis', 'briarok', 'arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
+  poolSR: ['pyra', 'sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
+  poolR: ['bram', 'kael', 'nyx', 'titus', 'clara'],
+  isLimitedEvent: true,
+  urBaseRate: 0.006,
+  softPity: 70,
+  hardPity: 100,
+  singleCost: 160,
+  tenCost: 1600,
+  sparkCost: 160,
+  accentColor: '#f43f5e',
+  backgroundAsset: '/assets/banners/bg_summon_ignara_ur.webp',
+};
+
 export const HERO_BANNER_UR_VERIDION: BannerDef = {
   id: 'banner_hero_primordial_canopy_ur',
   type: 'HERO',
   name: 'Sovereign of the Primordial Canopy',
   eventSubTabLabel: '❖ UR • Primordial Canopy',
   subtitle:
-    'NEW LIMITED UR EVENT — Featured: Veridion (UR Verdant Masked Stag-Spirit Healer • Seed of Rebirth, World-Tree Dome & Empyrean Transcendence)',
+    'LIMITED UR EVENT — Featured: Veridion (UR Verdant Masked Stag-Spirit Healer • Seed of Rebirth, World-Tree Dome & Empyrean Transcendence)',
   featuredIds: ['veridion'],
   poolUR: ['veridion'],
-  poolSSR: ['arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
-  poolSR: ['sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
+  poolSSR: ['noctis', 'briarok', 'arcturus', 'khorvus', 'vespera', 'aurelia', 'zephyrion', 'vaelen', 'seraphina', 'draven', 'elara'],
+  poolSR: ['pyra', 'sylvaris', 'ignis', 'garrick', 'lyra', 'raze', 'orion'],
   poolR: ['bram', 'kael', 'nyx', 'titus', 'clara'],
   isLimitedEvent: true,
   urBaseRate: 0.006,
@@ -146,6 +192,8 @@ export const HERO_BANNER_EVENT_SSR: BannerDef = {
 export const HERO_BANNER_NEW = HERO_BANNER_EVENT_SUN_AND_ASH;
 
 export const EVENT_HERO_BANNERS: BannerDef[] = [
+  HERO_BANNER_UR_SYLPHAEL,
+  HERO_BANNER_UR_IGNARA,
   HERO_BANNER_UR_VERIDION,
   HERO_BANNER_EVENT_SUN_AND_ASH,
   HERO_BANNER_UR_MALAKHIA,
@@ -175,7 +223,7 @@ export const HERO_BANNER_STANDARD: BannerDef = {
   type: 'HERO',
   name: 'Starlight Hero Summon',
   subtitle:
-    'Permanent Chaser Roster — All Standard Heroes (Aurelia, Zephyrion, Vaelen, Seraphina, Draven, Elara + all SR & R; excludes active Event Heroes)',
+    'Permanent Chaser Roster — All Standard Heroes (Noctis, Briarok, Pyra, Aurelia, Zephyrion, Vaelen, Seraphina, Draven, Elara + all SR & R; excludes active Event Heroes)',
   featuredIds: ['vaelen', 'seraphina'],
   poolSSR: standardPoolSSR,
   poolSR: standardPoolSR,

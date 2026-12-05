@@ -2,6 +2,7 @@ import { Graphics } from 'pixi.js';
 import { audioManager } from './AudioManager';
 import { calculateHealAmount, calculateShieldAmount } from './CombatMath';
 import {
+  advanceSylphaelGalewind,
   advanceVelarisSingularityEdge,
   applyEnemyBurn,
   type CombatContext,
@@ -412,12 +413,13 @@ export class SkillExecutor {
       return;
     }
 
-    // HEALER & SUPPORT SKILLS (Lyra, Clara, Veridion S1, Garrick S2/Ult, Draven S2, Titus S2/Ult)
+    // HEALER & SUPPORT SKILLS (Lyra, Clara, Noctis, Pyra S1, Veridion S1, Garrick S2/Ult, Draven S2, Briarok S2, Titus S2/Ult)
     if (
       (skill.effects.includes('HEAL') &&
         skill.id !== 'veridion_s2' &&
         skill.id !== 'veridion_ult' &&
-        skill.id !== 'arcturus_s2') ||
+        skill.id !== 'arcturus_s2' &&
+        skill.id !== 'pyra_ult') ||
       (skill.aimType === 'SELF' &&
         skill.effects.includes('SHIELD') &&
         !skill.effects.includes('BURN_DETONATE') &&
@@ -448,6 +450,25 @@ export class SkillExecutor {
         return;
       }
 
+      if (skill.id === 'noctis_s2') {
+        // Stasis Field 5s astral clockwork zone (+20% AtkSpd, -15% DMG Taken, 45% ATK/s heal, Slow foes)
+        playHeroSkillVfx(ctx, hero, skill, slot, centerX, centerY, radius, angle);
+        ctx.addZone({
+          id: `stasis_${Date.now()}`,
+          kind: 'STASIS_FIELD',
+          ownerHeroId: hero.heroId,
+          x: centerX,
+          y: centerY,
+          radius,
+          remaining: 5.0,
+          maxDuration: 5.0,
+          tickTimer: 0.1,
+          color: 0x38bdf8,
+        });
+        audioManager.playSfx('heal');
+        return;
+      }
+
       if (!isUlt) {
         playHeroSkillVfx(ctx, hero, skill, slot, centerX, centerY, radius, angle);
       } else {
@@ -457,7 +478,10 @@ export class SkillExecutor {
       for (const ally of allies) {
         if (skill.effects.includes('HEAL')) {
           const healAmt =
-            skill.id === 'lyra_ult' || skill.id === 'clara_ult' || skill.id === 'aurelia_ult'
+            skill.id === 'lyra_ult' ||
+            skill.id === 'clara_ult' ||
+            skill.id === 'aurelia_ult' ||
+            skill.id === 'noctis_ult'
               ? Math.round(ally.maxHp * skill.multiplier * (1 + hero.stats.healBonus))
               : calculateHealAmount(hero.stats.atk, skill.multiplier, hero.stats.healBonus);
           const overflow = Math.max(0, ally.hp + healAmt - ally.maxHp);
@@ -481,6 +505,11 @@ export class SkillExecutor {
             ally.hotTimer = 4.5;
             ally.hotTickAmount = calculateHealAmount(hero.stats.atk, 0.38, hero.stats.healBonus);
           }
+          // Noctis Ult (Rewind of the Astral Clock): slashes all allies' S1 & S2 cooldowns by 3.5s!
+          if (skill.id === 'noctis_ult') {
+            ally.cd1 = Math.max(0, ally.cd1 - 3.5);
+            ally.cd2 = Math.max(0, ally.cd2 - 3.5);
+          }
           // Relic: Lantern of Dawnlight (+10% ATK buff on S1 heal)
           if (hero.relicId === 'relic_dawnlight_lantern' && slot === 1) {
             ally.atkBuffTimer = Math.max(ally.atkBuffTimer, 5.0);
@@ -501,19 +530,28 @@ export class SkillExecutor {
               shieldAmt,
               skill.id === 'draven_s2' || skill.id === 'bram_s2' || skill.id === 'malakhia_s2',
             );
+            if (skill.id === 'briarok_s2') {
+              ally.hotTimer = Math.max(ally.hotTimer, 4.0);
+              ally.hotTickAmount = Math.max(
+                ally.hotTickAmount,
+                Math.round(ally.maxHp * 0.03 * (1 + hero.stats.healBonus)),
+              );
+            }
           }
         }
 
         if (skill.effects.includes('ATK_BUFF')) {
-          ally.atkBuffTimer = isUlt ? (skill.id === 'aurelia_ult' ? 9.0 : 8.0) : 6.0;
+          ally.atkBuffTimer = isUlt ? (skill.id === 'aurelia_ult' ? 9.0 : 8.0) : skill.id === 'pyra_s1' ? 5.0 : 6.0;
           ally.atkBuffValue =
             skill.id === 'aurelia_ult'
               ? 0.25
-              : skill.id === 'veridion_s1'
+              : skill.id === 'veridion_s1' || skill.id === 'pyra_s1'
                 ? 0.15
-                : isUlt
-                  ? 0.2
-                  : 0.18;
+                : skill.id === 'noctis_ult'
+                  ? 0.18
+                  : isUlt
+                    ? 0.2
+                    : 0.18;
         }
         if (skill.effects.includes('INVINCIBLE')) {
           ally.invincibleTimer = skill.id === 'aurelia_ult' ? 2.0 : 1.5;
@@ -536,10 +574,20 @@ export class SkillExecutor {
         }
       }
 
-      if (skill.id === 'lyra_ult' || skill.id === 'aurelia_ult') {
-        const spGain = skill.id === 'aurelia_ult' ? 1.5 : 2.0;
+      if (
+        skill.id === 'lyra_ult' ||
+        skill.id === 'aurelia_ult' ||
+        skill.id === 'noctis_ult' ||
+        skill.id === 'noctis_s1'
+      ) {
+        const spGain =
+          skill.id === 'noctis_s1' ? 0.4 : skill.id === 'aurelia_ult' || skill.id === 'noctis_ult' ? 1.5 : 2.0;
         ctx.addSp(spGain);
         ctx.spawnDamageText(hero.x, hero.y - 58, `+${spGain.toFixed(1)} SP`, 0x38e8ff, true);
+      }
+
+      if (skill.id === 'noctis_ult') {
+        ctx.notifyBanner('⏳ REWIND OF THE ASTRAL CLOCK — SQUAD COOLDOWNS -3.5s & +1.5 SP! ⏳');
       }
 
       audioManager.playSfx(skill.effects.includes('HEAL') ? 'heal' : 'shield');
@@ -652,6 +700,115 @@ export class SkillExecutor {
       hero.critBuffValue = Math.max(hero.critBuffValue, 0.25);
       const shAmt = Math.round(hero.maxHp * 0.18 * hero.stats.shieldPower);
       ctx.grantShield(hero, hero, shAmt, false);
+    } else if (skill.id === 'sylphael_s1') {
+      // Zephyr Piercer accelerates Sylphael's Attack Speed by +20% (4s)
+      hero.atkSpdBuffTimer = Math.max(hero.atkSpdBuffTimer, 4.0);
+      hero.atkSpdBuffValue = Math.max(hero.atkSpdBuffValue, 0.2);
+    } else if (skill.id === 'sylphael_s2') {
+      // Emerald Star-Barrage vaults Sylphael gracefully backward while raining 6 starlight arrows!
+      const backX = Math.max(
+        ctx.bounds.minX + 45,
+        Math.min(ctx.bounds.maxX - 45, hero.x - Math.cos(angle) * 58),
+      );
+      const backY = Math.max(
+        ctx.bounds.minY + 45,
+        Math.min(ctx.bounds.maxY - 45, hero.y - Math.sin(angle) * 40),
+      );
+      hero.dashState = {
+        startX: hero.x,
+        startY: hero.y,
+        endX: backX,
+        endY: backY,
+        elapsed: 0,
+        duration: 0.22,
+        color,
+        ghostTimer: 0,
+        arcHeight: 28,
+      };
+    } else if (skill.id === 'sylphael_ult') {
+      // UR GALE DOMAIN (9s, or 12s Transcended!) + Squad AtkSpd Surge + Twin Ricochet Arrows!
+      const domDur = hero.transcended ? 12.0 : 9.0;
+      hero.galeDomainTimer = Math.max(hero.galeDomainTimer, domDur);
+      for (const ally of ctx.heroes) {
+        if (!ally.alive) continue;
+        ally.atkSpdBuffTimer = Math.max(ally.atkSpdBuffTimer, domDur);
+        ally.atkSpdBuffValue = Math.max(ally.atkSpdBuffValue, hero.transcended ? 0.32 : 0.25);
+      }
+      ctx.addZone({
+        id: `sylphael_gale_${Date.now()}`,
+        kind: 'CELESTIAL_DOMAIN',
+        ownerHeroId: hero.heroId,
+        x: tx,
+        y: ty,
+        radius: hero.transcended ? 450 : 400,
+        remaining: domDur,
+        maxDuration: domDur,
+        tickTimer: hero.transcended ? 0.9 : 1.2,
+        color: hero.transcended ? 0xfde047 : 0x34d399,
+      });
+      ctx.notifyBanner(
+        hero.transcended
+          ? '❖ EMPYREAN MONARCH OF THE ETERNAL GALE — SQUAD ATKSPD +32%! ❖'
+          : '❖ HEAVEN-SPLITTING MONSOON — GALE DOMAIN (+25% SQUAD ATKSPD)! ❖',
+      );
+    } else if (skill.id === 'ignara_ult') {
+      // UR PYRE AVATAR (10s, or 13s Transcended!): erupts crimson phoenix flames & refreshes Burn!
+      const domDur = hero.transcended ? 13.0 : 10.0;
+      ctx.addZone({
+        id: `ignara_pyre_${Date.now()}`,
+        kind: 'CELESTIAL_DOMAIN',
+        ownerHeroId: hero.heroId,
+        x: tx,
+        y: ty,
+        radius: hero.transcended ? 450 : 405,
+        remaining: domDur,
+        maxDuration: domDur,
+        tickTimer: hero.transcended ? 0.9 : 1.2,
+        color: hero.transcended ? 0xfde047 : 0xf43f5e,
+      });
+      ctx.notifyBanner(
+        hero.transcended
+          ? '❖ EMPYREAN EMPRESS OF THE SOLAR PYRE — TWIN PHOENIXES AWAKENED! ❖'
+          : '❖ CATACLYSM OF THE CRIMSON PHOENIX — PYRE AVATAR SUMMONED! ❖',
+      );
+    } else if (skill.id === 'briarok_s1') {
+      // Bramble Slam raises a 20% Max HP Thorn Shield on Briarok
+      const shAmt = calculateShieldAmount(hero.maxHp, 0.2, hero.stats.shieldPower);
+      ctx.grantShield(hero, hero, shAmt, false);
+    } else if (skill.id === 'briarok_ult') {
+      // World-Tree Colosseum grants squad -30% DMG Taken (6s) & blooms a 6s Verdant Sanctuary healing zone!
+      for (const ally of ctx.heroes) {
+        if (!ally.alive) continue;
+        ally.dmgReduceTimer = Math.max(ally.dmgReduceTimer, 6.0);
+        ally.dmgReduceValue = Math.max(ally.dmgReduceValue, 0.3);
+      }
+      ctx.addZone({
+        id: `briarok_colosseum_${Date.now()}`,
+        kind: 'VERDANT_SANCTUARY',
+        ownerHeroId: hero.heroId,
+        x: tx,
+        y: ty,
+        radius: effectiveRadius + 40,
+        remaining: 6.0,
+        maxDuration: 6.0,
+        tickTimer: 0.4,
+        color: 0x10b981,
+      });
+      ctx.notifyBanner('🌿 WORLD-TREE COLOSSEUM — SQUAD -30% DMG TAKEN & SANCTUARY! 🌿');
+      audioManager.playSfx('shield');
+    } else if (skill.id === 'pyra_ult') {
+      // Phoenix Elixir heals squad 35% Max HP, grants +12% Crit Rate & +20% Crit DMG (7s) before scorching foes!
+      for (const ally of ctx.heroes) {
+        if (!ally.alive) continue;
+        const healAmt = Math.round(ally.maxHp * 0.35 * (1 + hero.stats.healBonus));
+        ctx.healHero(hero, ally, healAmt, true);
+        ally.critBuffTimer = Math.max(ally.critBuffTimer, 7.0);
+        ally.critBuffValue = Math.max(ally.critBuffValue, 0.12);
+        ally.critDmgBuffTimer = Math.max(ally.critDmgBuffTimer, 7.0);
+        ally.critDmgBuffValue = Math.max(ally.critDmgBuffValue, 0.2);
+        ctx.spawnRingWave(ally.x, ally.y, 78, 0xfb923c, 0.38);
+      }
+      audioManager.playSfx('heal');
     } else if (skill.id === 'malakhia_s1') {
       // Shattered Halo Cleave wraps Malakhia in a 16% Max HP Cinder Shield
       const shAmt = Math.round(hero.maxHp * 0.16 * hero.stats.shieldPower);
@@ -1021,25 +1178,28 @@ export class SkillExecutor {
               ? 0.25
               : skill.id === 'velaris_s1'
                 ? 0.22
-                : skill.id === 'astraea_s1' || skill.id === 'seraphina_s1'
+                : skill.id === 'astraea_s1' || skill.id === 'seraphina_s1' || skill.id === 'ignara_s2'
                   ? 0.2
-                  : skill.id === 'ignis_s1' || skill.id === 'ignis_ult'
+                  : skill.id === 'ignis_s1' || skill.id === 'ignis_ult' || skill.id === 'sylphael_s1'
                     ? 0.18
                     : skill.id === 'khorvus_s1'
                       ? 0.15
                       : 0.12,
           );
         }
-        if (hero.heroId === 'sylvaris' || skill.id === 'veridion_s2') {
+        if (skill.id === 'sylphael_s1') {
+          enemy.slowTimer = Math.max(enemy.slowTimer, 4.0);
+        }
+        if (hero.heroId === 'sylvaris' || skill.id === 'veridion_s2' || skill.id === 'briarok_s1') {
           enemy.verdantBloomTimer = 6.0;
           enemy.verdantBloomValue = Math.max(
             enemy.verdantBloomValue,
             skill.id === 'veridion_s2' ? 0.12 : 0.1,
           );
         }
-        if (skill.id === 'arcturus_s2') {
+        if (skill.id === 'arcturus_s2' || skill.id === 'pyra_s2') {
           enemy.atkDownTimer = Math.max(enemy.atkDownTimer, 5.0);
-          enemy.atkDownValue = Math.max(enemy.atkDownValue, 0.18);
+          enemy.atkDownValue = Math.max(enemy.atkDownValue, skill.id === 'arcturus_s2' ? 0.18 : 0.12);
         }
         if (skill.effects.includes('FREEZE') && !enemy.def.isBoss) {
           enemy.freezeTimer = Math.max(enemy.freezeTimer, 2.5);
@@ -1054,16 +1214,18 @@ export class SkillExecutor {
           hero.heroId === 'khorvus'
         ) {
           const addStacks =
-            skill.id === 'nyx_ult'
+            skill.id === 'nyx_ult' || skill.id === 'ignara_ult'
               ? 5
               : skill.id === 'ignis_ult'
                 ? 4
-                : skill.id === 'bram_ult' || skill.id === 'khorvus_ult'
+                : skill.id === 'bram_ult' || skill.id === 'khorvus_ult' || skill.id === 'ignara_s1'
                   ? 3
                   : skill.id === 'nyx_s1' ||
                       skill.id === 'draven_s1' ||
                       skill.id === 'ignis_s1' ||
-                      skill.id === 'khorvus_s1'
+                      skill.id === 'khorvus_s1' ||
+                      skill.id === 'pyra_s2' ||
+                      skill.id === 'pyra_ult'
                     ? 2
                     : 1;
           applyEnemyBurn(enemy, hero, addStacks, maxBurnToSpread);
@@ -1157,15 +1319,19 @@ export class SkillExecutor {
         ? 0.65
         : skill.id === 'malakhia_ult'
           ? 1.4
-          : skill.id === 'draven_s1'
-            ? 0.8
-            : skill.id === 'draven_ult'
-              ? 1.8
-              : skill.id === 'bram_s1'
-                ? 0.7
-                : skill.id === 'bram_ult'
-                  ? 1.4
-                  : 0;
+          : skill.id === 'briarok_s1'
+            ? 0.6
+            : skill.id === 'briarok_ult'
+              ? 1.2
+              : skill.id === 'draven_s1'
+                ? 0.8
+                : skill.id === 'draven_ult'
+                  ? 1.8
+                  : skill.id === 'bram_s1'
+                    ? 0.7
+                    : skill.id === 'bram_ult'
+                      ? 1.4
+                      : 0;
 
     const hasHeavyBreakCC =
       skill.effects.includes('STUN_CANCEL') ||
@@ -1187,16 +1353,59 @@ export class SkillExecutor {
       bonusCritRate:
         skill.id === 'astraea_s2' && hero.ascensionTimer > 0
           ? 1.0
-          : skill.id === 'kael_s1'
+          : skill.id === 'sylphael_s2' && (enemy.verdantBloomTimer > 0 || enemy.isBroken)
             ? 0.25
-            : skill.id === 'zephyrion_s2'
-              ? 0.2
-              : 0,
+            : skill.id === 'kael_s1'
+              ? 0.25
+              : skill.id === 'zephyrion_s2'
+                ? 0.2
+                : 0,
       bonusDmgMult: bonusDmg,
       hitShieldHits: 1,
       breakDamage,
       canTriggerMark: applyCC,
     });
+    // Sylphael UR Passive (Galewind Quiver): Skill Crits also charge Jade Feathers!
+    if (hero.heroId === 'sylphael' && res.isCrit && enemy.alive) {
+      advanceSylphaelGalewind(ctx, hero, enemy);
+    }
+    // Ignara S2 (Supernova Detonation): +55% ATK per Burn stack WITHOUT consuming Burn!
+    if (applyCC && skill.id === 'ignara_s2' && enemy.alive && enemy.burnStacks > 0) {
+      ctx.damageEnemy(hero, enemy, {
+        multiplier: 0.55 * enemy.burnStacks,
+        isSkill: true,
+        canTriggerMark: false,
+      });
+      ctx.spawnRingWave(enemy.x, enemy.y, 130, 0xf43f5e, 0.36);
+      ctx.spawnDamageText(enemy.x, enemy.y - 54, 'SUPERNOVA PYRE!', 0xfda4af, true);
+    }
+    // Ignara UR Passive (Eternal Embers): Active skill striking a 5-stack Burning target triggers Cinder Echo True DMG AoE (2.5s CD) without consuming Burn!
+    if (applyCC && enemy.alive && enemy.burnStacks >= 5) {
+      const ignara = ctx.heroes.find((h) => h.alive && h.heroId === 'ignara' && h.cinderEchoCd <= 0);
+      if (ignara) {
+        ignara.cinderEchoCd = 2.5;
+        const echoCol = ignara.transcended ? 0xfde047 : 0xf43f5e;
+        ctx.spawnRingWave(enemy.x, enemy.y, 175, echoCol, 0.42);
+        ctx.spawnDamageText(
+          enemy.x,
+          enemy.y - 62,
+          ignara.transcended ? '❖ SOLAR CINDER ECHO!' : '✦ CINDER ECHO!',
+          echoCol,
+          true,
+        );
+        for (const foe of ctx.enemies) {
+          if (foe.alive && Math.hypot(foe.x - enemy.x, foe.y - enemy.y) <= 180 + foe.def.radius) {
+            ctx.damageEnemy(ignara, foe, {
+              multiplier: ignara.transcended ? 1.55 : 1.2,
+              isSkill: true,
+              isTrueDamage: true,
+              breakDamage: 12,
+              canTriggerMark: false,
+            });
+          }
+        }
+      }
+    }
     // Velaris S1 (Phase Rend): restores 15% of damage dealt as Lifesteal
     if (skill.id === 'velaris_s1' && res.damage > 0 && hero.alive) {
       ctx.healHero(hero, hero, Math.max(1, Math.round(res.damage * 0.15)), false);
@@ -1353,10 +1562,11 @@ export class SkillExecutor {
     // 5. General DPS, Offensive Healer (Veridion S2), & Smart Tank Shield rotation
     for (const h of aliveHeroes) {
       if (h.def.role === 'HEALER') {
-        // Cast Veridion's offensive/debuff Antler Judgement (S2) on cooldown, and keep Sanctuary Chime ATK Buff active when SP is plentiful!
+        // Cast offensive/tactical Healer S2 skills (Veridion S2, Pyra S2, Noctis S2 Stasis Field) on cooldown,
+        // and maintain team buff/CDR S1 skills when SP is plentiful!
         const s2 = h.def.skills[1];
         if (
-          s2.id === 'veridion_s2' &&
+          (s2.id === 'veridion_s2' || s2.id === 'pyra_s2' || s2.id === 'noctis_s2') &&
           ctx.sp >= s2.spCost + reserveSp &&
           this.canCast(ctx, h, 2, s2)
         ) {
@@ -1365,10 +1575,14 @@ export class SkillExecutor {
         }
         const s1 = h.def.skills[0];
         if (
-          s1.id === 'veridion_s1' &&
-          ctx.sp >= 3.5 + reserveSp &&
-          aliveHeroes.some((a) => a.atkBuffTimer <= 0.5) &&
-          this.canCast(ctx, h, 1, s1)
+          ((s1.id === 'veridion_s1' || s1.id === 'pyra_s1') &&
+            ctx.sp >= 3.5 + reserveSp &&
+            aliveHeroes.some((a) => a.atkBuffTimer <= 0.5) &&
+            this.canCast(ctx, h, 1, s1)) ||
+          (s1.id === 'noctis_s1' &&
+            ctx.sp >= 3.5 + reserveSp &&
+            aliveHeroes.some((a) => a.cd1 > 1.0 || a.cd2 > 1.0) &&
+            this.canCast(ctx, h, 1, s1))
         ) {
           this.castSkill(ctx, h, 1, h.x, h.y);
           return;

@@ -11,7 +11,27 @@ export interface AttackSpriteConfig {
  * CombatEngine ONLY fetches URLs listed here — guaranteeing 0 failed 404 network requests!
  */
 export const HERO_ATTACK_SPRITES: Partial<Record<string, AttackSpriteConfig>> = {
-  // UR Sovereigns & New SSR
+  // UR Sovereigns & New SSR / SR
+  sylphael: {
+    url: '/assets/sprites/battle_sylphael_atk.webp',
+    scaleBoost: 1.16,
+  },
+  ignara: {
+    url: '/assets/sprites/battle_ignara_atk.webp',
+    scaleBoost: 1.15,
+  },
+  noctis: {
+    url: '/assets/sprites/battle_noctis_atk.webp',
+    scaleBoost: 1.12,
+  },
+  briarok: {
+    url: '/assets/sprites/battle_briarok_atk.webp',
+    scaleBoost: 1.16,
+  },
+  pyra: {
+    url: '/assets/sprites/battle_pyra_atk.webp',
+    scaleBoost: 1.1,
+  },
   veridion: {
     url: '/assets/sprites/battle_veridion_atk.webp',
     scaleBoost: 1.15,

@@ -1,5 +1,6 @@
 import { audioManager } from './AudioManager';
 import {
+  advanceSylphaelGalewind,
   advanceVelarisSingularityEdge,
   type CombatContext,
   type EnemyUnit,
@@ -165,6 +166,7 @@ export class SquadController {
       hero.cd2 = Math.max(0, hero.cd2 - dt);
       hero.ultCd = Math.max(0, hero.ultCd - dt);
       hero.ascensionTimer = Math.max(0, hero.ascensionTimer - dt);
+      hero.galeDomainTimer = Math.max(0, hero.galeDomainTimer - dt);
       hero.basicTimer = Math.max(0, hero.basicTimer - dt);
       hero.hitFlashTimer = Math.max(0, hero.hitFlashTimer - dt);
       hero.attackSwingTimer = Math.max(0, hero.attackSwingTimer - dt);
@@ -184,7 +186,24 @@ export class SquadController {
       hero.fallingStarTimer = Math.max(0, hero.fallingStarTimer - dt);
       if (hero.fallingStarTimer <= 0) hero.fallingStarStacks = 0;
 
+      hero.cinderEchoCd = Math.max(0, hero.cinderEchoCd - dt);
+      hero.temporalEchoCd = Math.max(0, hero.temporalEchoCd - dt);
+      hero.thornmailCd = Math.max(0, hero.thornmailCd - dt);
       hero.lyraPassiveCd = Math.max(0, hero.lyraPassiveCd - dt);
+
+      // Pyra SR Passive (Cauterize): While any enemy is Burning, regenerate 2% Max HP to all allies every 3s
+      if (hero.heroId === 'pyra') {
+        const anyBurning = ctx.enemies.some((e) => e.alive && e.burnStacks > 0);
+        if (anyBurning) {
+          hero.cauterizeTimer += dt;
+          if (hero.cauterizeTimer >= 3.0) {
+            hero.cauterizeTimer = 0;
+            for (const ally of aliveHeroes) {
+              ctx.healHero(hero, ally, Math.round(ally.maxHp * 0.02 * (1 + hero.stats.healBonus)), false);
+            }
+          }
+        }
+      }
       hero.claraPassiveCd = Math.max(0, hero.claraPassiveCd - dt);
       hero.obsidianForgeCd = Math.max(0, hero.obsidianForgeCd - dt);
       hero.primordialChaliceCd = Math.max(0, hero.primordialChaliceCd - dt);
@@ -414,6 +433,7 @@ export class SquadController {
     if (hero.overdriveTimer > 0) atkSpdMult += 0.3;
     if (hero.atkSpdBuffTimer > 0) atkSpdMult += hero.atkSpdBuffValue;
     if (hero.heroId === 'kael') atkSpdMult += hero.tailwindStacks * 0.1;
+    if (hero.heroId === 'sylphael') atkSpdMult += hero.jadeFeathers * 0.04;
     if (hero.relicId === 'relic_falling_star_bow') atkSpdMult += hero.fallingStarStacks * 0.05;
 
     const effectiveAtkSpd = Math.min(3.5, hero.stats.atkSpeed * atkSpdMult);
@@ -494,6 +514,26 @@ export class SquadController {
       // Velaris UR Passive (Singularity Edge): Every 3rd basic attack or active skill hit (2nd when Transcended) unleashes Rift Fracture!
       if (hero.heroId === 'velaris') {
         advanceVelarisSingularityEdge(ctx, hero, hitEnemy);
+      }
+
+      // Sylphael UR Passive (Galewind Quiver) + Gale Domain Twin Ricochet Arrows (55% ATK each)!
+      if (hero.heroId === 'sylphael') {
+        advanceSylphaelGalewind(ctx, hero, hitEnemy);
+        if (hero.galeDomainTimer > 0) {
+          const ricochetCol = hero.transcended ? 0xfde047 : 0x34d399;
+          const others = ctx.enemies.filter((e) => e.alive && e.uid !== hitEnemy.uid).slice(0, 2);
+          const ricochetTargets =
+            others.length >= 2
+              ? others
+              : others.length === 1
+                ? [others[0], hitEnemy]
+                : [hitEnemy, hitEnemy];
+          for (const rt of ricochetTargets) {
+            if (!rt.alive) continue;
+            ctx.spawnBeam(hitEnemy.x, hitEnemy.y - 28, rt.x + (Math.random() - 0.5) * 20, rt.y - 24, ricochetCol, 7);
+            ctx.damageEnemy(hero, rt, { multiplier: 0.55, isSkill: false });
+          }
+        }
       }
 
       // Vaelen Passive: Every 3rd basic attack implants Starfall Mark (6s)
