@@ -80,7 +80,7 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
           player.squadIds,
           player.unlockedCodexIds.length,
           player.relicRanks,
-          { roster: player.roster },
+          { roster: player.roster, sanctumSyncedHeroIds: player.sanctumSyncedHeroIds },
         ).powerRating
       );
     }, 0);
@@ -91,6 +91,7 @@ export const CommanderProfileModal: React.FC<CommanderProfileModalProps> = ({
     player.squadIds,
     player.unlockedCodexIds.length,
     player.relicRanks,
+    player.sanctumSyncedHeroIds,
   ]);
 
   const totalCodexPool = HEROES.length + PETS.length + RELICS.length;

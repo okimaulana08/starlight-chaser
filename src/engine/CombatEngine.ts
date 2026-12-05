@@ -1,8 +1,10 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
 import { ENEMY_ATTACK_SPRITES, HERO_ATTACK_SPRITES } from '../data/attackSprites';
+import { getHeroArmamentDef } from '../data/astralArmaments';
 import { buildBossBanter } from '../data/bossBanter';
 import { COLOSSEUM_BASE_RATING, resolveArenaHeroEnemyDef } from '../data/colosseum';
 import { resolveAnyStageDef } from '../data/dungeons';
+import { findFatedDuoForPair } from '../data/elevationAndLinks';
 import { ENEMY_MAP } from '../data/enemies';
 import { generateEquipment } from '../data/equipment';
 import { FACTIONS } from '../data/factions';
@@ -481,7 +483,11 @@ export class CombatEngine {
         squadIds,
         trialBundle ? 20 : player.unlockedCodexIds.length,
         activeRelicRanks,
-        { roster: activeRoster, activePet: activeOwnedPet },
+        {
+          roster: activeRoster,
+          activePet: activeOwnedPet,
+          sanctumSyncedHeroIds: trialBundle ? undefined : player.sanctumSyncedHeroIds,
+        },
       );
       const lm = this.labyrinthMods;
       const stats = lm
@@ -535,24 +541,27 @@ export class CombatEngine {
       const auraPivot = new Container();
       auraPivot.position.set(0, 3);
       auraPivot.scale.set(1, 0.36);
+      const armDef = getHeroArmamentDef(def);
+      const armAuraTier = stats.armamentAuraTier ?? 0;
       const auraSprite = new Sprite(atlas.magicCircle);
       auraSprite.anchor.set(0.5);
-      auraSprite.tint = FACTIONS[def.faction].accentHex;
-      auraSprite.blendMode = 'normal';
-      auraSprite.alpha = 0.28;
-      auraSprite.scale.set(0.34);
+      auraSprite.tint =
+        armAuraTier >= 1 ? hexToNum(armDef.accentColor) : FACTIONS[def.faction].accentHex;
+      auraSprite.blendMode = armAuraTier >= 1 ? 'add' : 'normal';
+      auraSprite.alpha = armAuraTier >= 2 ? 0.54 : armAuraTier === 1 ? 0.42 : 0.28;
+      auraSprite.scale.set(armAuraTier >= 2 ? 0.5 : armAuraTier === 1 ? 0.42 : 0.34);
       auraPivot.addChild(auraSprite);
 
-      // UR Sovereign Exclusive: Floating Rotating Celestial Back-Rune Halo behind hero!
+      // UR Sovereign Exclusive (OR Rank V Empyrean Astral Armament!): Floating Rotating Celestial Back-Rune Halo behind hero!
       let backRuneSprite: Sprite | null = null;
-      if (def.tier === 'UR') {
+      if (def.tier === 'UR' || armAuraTier >= 2) {
         backRuneSprite = new Sprite(atlas.magicCircle);
         backRuneSprite.anchor.set(0.5);
         backRuneSprite.position.set(0, -84);
-        backRuneSprite.tint = 0xfde047;
+        backRuneSprite.tint = def.tier === 'UR' ? 0xfde047 : hexToNum(armDef.accentColor);
         backRuneSprite.blendMode = 'add';
-        backRuneSprite.alpha = 0.42;
-        backRuneSprite.scale.set(0.46);
+        backRuneSprite.alpha = def.tier === 'UR' ? (armAuraTier >= 2 ? 0.56 : 0.42) : 0.36;
+        backRuneSprite.scale.set(def.tier === 'UR' ? (armAuraTier >= 2 ? 0.52 : 0.46) : 0.4);
       }
 
       // Holographic Hex-Dome Shield Sprite wrapping shielded heroes (crisp on both bright & dark floors!)
@@ -608,6 +617,7 @@ export class CombatEngine {
       const heroUnit: HeroUnit = {
         heroId,
         def,
+        ownedState: owned,
         stats,
         relicId: owned.equippedRelicId,
         transcended: Boolean(def.transcendence?.enabled && owned.transcended),
@@ -1440,6 +1450,7 @@ export class CombatEngine {
     let critRate = attacker.stats.critRate + (opts.bonusCritRate ?? 0);
     let critDmg =
       attacker.stats.critDmg +
+      (opts.bonusCritDmg ?? 0) +
       attacker.eclipseCritStacks * 0.08 +
       (activeStage.spireModifier?.id === 'IRON_VANGUARD' ? 0.25 : 0);
     if (attacker.critBuffTimer > 0) critRate += attacker.critBuffValue;
@@ -1646,8 +1657,12 @@ export class CombatEngine {
         attacker.eclipseCritTimer = 6.0;
       }
       this.pool.spawnRingWave(enemy.x, enemy.y, 92, 0xf5c84c, 0.32);
+      const vaelenArmBonus =
+        (attacker.stats.armamentRank ?? 0) > 0
+          ? 0.25 + ((attacker.stats.armamentRank ?? 1) - 1) * 0.07
+          : 0;
       this.handleDamageEnemy(attacker, enemy, {
-        multiplier: 0.85,
+        multiplier: 0.85 + vaelenArmBonus,
         isTrueDamage: true,
         isSkill: false,
         canTriggerMark: false,
@@ -1711,6 +1726,7 @@ export class CombatEngine {
 
     let dmg = rawDamage * (1000 / (1000 + hero.stats.def));
     if (hero.dmgReduceTimer > 0) dmg *= 1 - hero.dmgReduceValue;
+    if (hero.stats.dmgTakenMod > 0) dmg *= 1 + hero.stats.dmgTakenMod;
     if (hero.heroId === 'titus' && isRanged) dmg *= 0.75; // Refracting Guard
     dmg = Math.max(1, Math.round(dmg));
     hero.totalDamageTaken += dmg;
@@ -1791,13 +1807,17 @@ export class CombatEngine {
       }
     }
 
-    // Briarok SSR Passive: Thornmail Carapace (retaliates 75% DEF True DMG + 3% Max HP self-heal, 1.5s CD)
+    // Briarok SSR Passive: Thornmail Carapace (retaliates 75% DEF True DMG + Armament bonus + 3% Max HP self-heal, 1.5s CD)
     if (hero.heroId === 'briarok' && hero.thornmailCd <= 0 && attacker && attacker.alive) {
       hero.thornmailCd = 1.5;
       this.pool.spawnRingWave(hero.x, hero.y, 130, 0x10b981, 0.34);
       this.pool.spawnBeam(hero.x, hero.y - 26, attacker.x, attacker.y - 24, 0x34d399, 8);
+      const briarArmBonus =
+        (hero.stats.armamentRank ?? 0) > 0
+          ? 0.3 + ((hero.stats.armamentRank ?? 1) - 1) * 0.08
+          : 0;
       this.handleDamageEnemy(hero, attacker, {
-        multiplier: 0.75,
+        multiplier: 0.75 + briarArmBonus,
         scalesWithDef: true,
         isTrueDamage: true,
         isSkill: false,
@@ -1966,12 +1986,17 @@ export class CombatEngine {
       target.shield = Math.min(target.shield + overheal, Math.max(target.shield, cap));
     }
 
-    // Noctis SSR Passive: Temporal Echo (skill healing trims target S1 & S2 cooldowns by 0.8s, 4s CD per ally)
+    // Noctis SSR Passive: Temporal Echo (skill healing trims target S1 & S2 cooldowns by 0.8s + Armament bonus, 4s CD per ally)
     if (isActiveSkill && healer.heroId === 'noctis' && target.temporalEchoCd <= 0) {
       target.temporalEchoCd = 4.0;
-      target.cd1 = Math.max(0, target.cd1 - 0.8);
-      target.cd2 = Math.max(0, target.cd2 - 0.8);
-      this.pool.spawnFloatingText(target.x, target.y - 54, '-0.8s CD', 0x38bdf8);
+      const noctisArmCut =
+        (healer.stats.armamentRank ?? 0) > 0
+          ? 0.3 + ((healer.stats.armamentRank ?? 1) - 1) * 0.1
+          : 0;
+      const totalCut = Number((0.8 + noctisArmCut).toFixed(1));
+      target.cd1 = Math.max(0, target.cd1 - totalCut);
+      target.cd2 = Math.max(0, target.cd2 - totalCut);
+      this.pool.spawnFloatingText(target.x, target.y - 54, `-${totalCut}s CD`, 0x38bdf8);
     }
 
     // Lyra Passive: Dewdrop Rhythm (+0.5 SP on active heal, 4s CD)
@@ -2426,13 +2451,18 @@ export class CombatEngine {
     audioManager.playSfx('ult_impact', 0.04);
     audioManager.playSynthSfx('link_burst');
 
-    // Refund +1.5 Squad SP & blast ALL alive enemies with Link Resonance (+50% UR Sovereign, +70% Transcended UR!)
+    // Refund +1.5 Squad SP & blast ALL alive enemies with Link Resonance (+50% UR Sovereign, +70% Transcended UR, +25% Fated Duo & Link Catalyst!)
     const getLinkBonus = (u: HeroUnit) =>
       u.transcended && u.def.transcendence?.upgradedSovereignAura
         ? u.def.transcendence.upgradedSovereignAura.linkBurstBonus
         : (u.def.sovereignAura?.linkBurstBonus ?? 0);
     const sovereignBonus = Math.max(getLinkBonus(partner), getLinkBonus(finisher));
-    const linkBonusDmg = sovereignBonus > 0 ? sovereignBonus : 0.35;
+    const keystoneLinkBonus = (partner.stats.linkBurstBonus ?? 0) + (finisher.stats.linkBurstBonus ?? 0);
+    const fatedDuo = findFatedDuoForPair(partner.heroId, finisher.heroId);
+    const linkBonusDmg =
+      (sovereignBonus > 0 ? sovereignBonus : 0.35) +
+      keystoneLinkBonus +
+      (fatedDuo ? fatedDuo.bonusLinkDmg : 0);
     const isSovereignLink = sovereignBonus > 0;
     const isTranscendedLink = sovereignBonus >= 0.7;
     this.ctx.addSp(1.5);
@@ -2467,15 +2497,104 @@ export class CombatEngine {
       }
     }
 
+    // Phase 3: Fated Duo Link Signature Bonus Combat Effect!
+    if (fatedDuo) {
+      const aliveAllies = this.ctx.heroes.filter((h) => h.alive);
+      if (fatedDuo.effectKind === 'BURN_SHRED') {
+        for (const e of aliveEnemies) {
+          if (!e.alive) continue;
+          applyEnemyBurn(e, finisher, 3);
+          e.defShredTimer = Math.max(e.defShredTimer, 6.0);
+          e.defShredValue = Math.max(e.defShredValue, 0.25);
+        }
+      } else if (fatedDuo.effectKind === 'HEAL_ATKSPD') {
+        for (const ally of aliveAllies) {
+          this.handleHealHero(finisher, ally, Math.round(ally.maxHp * 0.18), false);
+          ally.atkSpdBuffTimer = Math.max(ally.atkSpdBuffTimer, 6.0);
+          ally.atkSpdBuffValue = Math.max(ally.atkSpdBuffValue, 0.25);
+        }
+      } else if (fatedDuo.effectKind === 'TRUE_BREAK') {
+        for (const e of aliveEnemies) {
+          if (!e.alive) continue;
+          const resT = this.handleDamageEnemy(finisher, e, {
+            multiplier: 1.25,
+            isUlt: true,
+            isTrueDamage: true,
+            breakDamage: 35,
+          });
+          bonusTotal += resT.damage;
+        }
+      } else if (fatedDuo.effectKind === 'SP_SKILL_SURGE') {
+        this.ctx.addSp(1.5);
+        for (const ally of aliveAllies) {
+          ally.atkBuffTimer = Math.max(ally.atkBuffTimer, 6.0);
+          ally.atkBuffValue = Math.max(ally.atkBuffValue, 0.25);
+        }
+      } else if (fatedDuo.effectKind === 'CHRONO_CD_CUT') {
+        this.ctx.addUltGauge(10, 1);
+        for (const ally of aliveAllies) {
+          ally.cd1 = Math.max(0, ally.cd1 - 2.5);
+          ally.cd2 = Math.max(0, ally.cd2 - 2.5);
+        }
+      } else if (fatedDuo.effectKind === 'SHIELD_BLOOM') {
+        for (const ally of aliveAllies) {
+          this.handleGrantShield(finisher, ally, Math.round(ally.maxHp * 0.2), false);
+          this.handleHealHero(finisher, ally, Math.round(ally.maxHp * 0.15), false);
+        }
+      } else if (fatedDuo.effectKind === 'PYRE_CRIT_RAGE') {
+        for (const ally of aliveAllies) {
+          ally.critDmgBuffTimer = Math.max(ally.critDmgBuffTimer, 6.0);
+          ally.critDmgBuffValue = Math.max(ally.critDmgBuffValue, 0.2);
+          this.handleHealHero(finisher, ally, Math.round(ally.maxHp * 0.12), false);
+        }
+      } else if (fatedDuo.effectKind === 'BASTION_FORTRESS') {
+        for (const ally of aliveAllies) {
+          this.handleGrantShield(finisher, ally, Math.round(ally.maxHp * 0.24), true);
+        }
+        for (const e of aliveEnemies) {
+          if (e.alive) applyEnemyBurn(e, finisher, 2);
+        }
+      } else if (fatedDuo.effectKind === 'SOLAR_VOW') {
+        for (const ally of aliveAllies) {
+          this.handleGrantShield(finisher, ally, Math.round(ally.maxHp * 0.22), false);
+        }
+        for (const e of aliveEnemies) {
+          if (e.alive) {
+            const resS = this.handleDamageEnemy(finisher, e, {
+              multiplier: 0.9,
+              scalesWithDef: true,
+              isUlt: true,
+              breakDamage: 30,
+            });
+            bonusTotal += resS.damage;
+          }
+        }
+      } else if (fatedDuo.effectKind === 'PLAGUE_SALVO') {
+        for (const e of aliveEnemies) {
+          if (!e.alive) continue;
+          applyEnemyBurn(e, finisher, 2);
+          e.defShredTimer = Math.max(e.defShredTimer, 6.0);
+          e.defShredValue = Math.max(e.defShredValue, 0.25);
+        }
+        for (const ally of aliveAllies) {
+          ally.atkSpdBuffTimer = Math.max(ally.atkSpdBuffTimer, 6.0);
+          ally.atkSpdBuffValue = Math.max(ally.atkSpdBuffValue, 0.2);
+        }
+      }
+      this.ctx.notifyBanner(`💞 FATED DUO: ${fatedDuo.title.toUpperCase()} — ${fatedDuo.shortBonus}`);
+    }
+
     this.pool.spawnFloatingText(
       cx,
       cy - 112,
-      isTranscendedLink
-        ? '❖ EMPYREAN LINK BURST +70%! ❖'
-        : isSovereignLink
-          ? '❖ SOVEREIGN LINK BURST +50%! ❖'
-          : '✦ STARLIGHT LINK BURST! ✦',
-      isTranscendedLink ? 0xfde047 : isSovereignLink ? 0xf0abfc : 0xfde047,
+      fatedDuo
+        ? `💞 ${fatedDuo.title.toUpperCase()}! 💞`
+        : isTranscendedLink
+          ? '❖ EMPYREAN LINK BURST +70%! ❖'
+          : isSovereignLink
+            ? '❖ SOVEREIGN LINK BURST +50%! ❖'
+            : '✦ STARLIGHT LINK BURST! ✦',
+      fatedDuo ? hexToNum(fatedDuo.color) : isTranscendedLink ? 0xfde047 : isSovereignLink ? 0xf0abfc : 0xfde047,
       true,
     );
     useCombatStore.getState().setActiveLinkBurst({
@@ -2490,6 +2609,8 @@ export class CombatEngine {
       heroBColor: finisher.def.themeColor,
       bonusDamageTotal: bonusTotal,
       breakDamage,
+      duoTitle: fatedDuo?.title,
+      duoBonusLabel: fatedDuo?.shortBonus,
     });
     if (this.linkBurstClearHandle) window.clearTimeout(this.linkBurstClearHandle);
     this.linkBurstClearHandle = window.setTimeout(() => {

@@ -158,6 +158,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
     relicRanks,
     ownedPets,
     activePetId,
+    sanctumSyncedHeroIds,
     favoriteHeroId,
     sweepTickets: _sweepTicketsSub,
     campaignSweepsUsedToday: _sweepsUsedSub,
@@ -204,7 +205,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
             squadIds,
             unlockedCodexIds.length,
             relicRanks,
-            { roster, activePet: activeOwnedPet },
+            { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
           ).powerRating
         );
       }, 0) + getActivePetPower(activePetId, petsMap);
@@ -219,6 +220,7 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
     activePetId,
     petsMap,
     initialSquadPower,
+    sanctumSyncedHeroIds,
   ]);
 
   const safeInitialStage = useMemo(() => {

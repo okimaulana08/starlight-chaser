@@ -3,7 +3,7 @@ import type { ActorVisualFilter } from './ActorVisualFilter';
 import type { ComputedHeroStats } from './CombatMath';
 import type { LiveMeshActor } from './LiveMeshActor';
 import type { HitImpactStyle, SpriteFxOptions } from './ObjectPool';
-import type { EnemyDef, HeroDef, PetDef, SkillDef } from '../types/game';
+import type { EnemyDef, HeroDef, OwnedHeroState, PetDef, SkillDef } from '../types/game';
 
 export interface PetUnit {
   petId: string;
@@ -46,6 +46,7 @@ export interface TimedBuff {
 export interface HeroUnit {
   heroId: string;
   def: HeroDef;
+  ownedState?: OwnedHeroState;
   stats: ComputedHeroStats;
   relicId: string | null;
   transcended?: boolean;
@@ -395,6 +396,7 @@ export interface CombatContext {
       isUlt?: boolean;
       isTrueDamage?: boolean;
       bonusCritRate?: number;
+      bonusCritDmg?: number;
       bonusDmgMult?: number;
       hitShieldHits?: number;
       breakDamage?: number;
@@ -480,8 +482,10 @@ export function advanceVelarisSingularityEdge(
     slashColor,
     true,
   );
+  const armRank = hero.stats.armamentRank ?? 0;
+  const armMult = armRank > 0 ? 1 + (0.15 + (armRank - 1) * 0.05) : 1;
   const riftRes = ctx.damageEnemy(hero, target, {
-    multiplier: hero.transcended ? 2.4 : 1.9,
+    multiplier: (hero.transcended ? 2.4 : 1.9) * armMult,
     isSkill: true,
     isTrueDamage: true,
     breakDamage: hero.transcended ? 26 : 18,
@@ -523,6 +527,12 @@ export function advanceSylphaelGalewind(
   ctx.spawnRingWave(target.x, target.y, hero.transcended ? 125 : 105, col, 0.4);
   target.verdantBloomTimer = Math.max(target.verdantBloomTimer, 6.0);
   target.verdantBloomValue = Math.max(target.verdantBloomValue, 0.12);
+  const sylArmRank = hero.stats.armamentRank ?? 0;
+  if (sylArmRank > 0) {
+    const shred = 0.06 + (sylArmRank - 1) * 0.02;
+    target.defShredTimer = Math.max(target.defShredTimer, 5.0);
+    target.defShredValue = Math.max(target.defShredValue, shred);
+  }
   ctx.damageEnemy(hero, target, {
     multiplier: hero.transcended ? 2.6 : 2.1,
     isSkill: true,

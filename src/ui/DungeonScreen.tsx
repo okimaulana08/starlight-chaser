@@ -101,6 +101,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
     activePetId,
     equipmentInventory,
     unlockedCodexIds,
+    sanctumSyncedHeroIds,
     clearedStages,
     dungeonTickets,
     dungeonBestStars,
@@ -144,7 +145,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
             squadIds,
             unlockedCodexIds.length,
             relicRanks,
-            { roster, activePet: activeOwnedPet },
+            { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
           ).powerRating
         );
       }, 0) + getActivePetPower(activePetId, petsMap),
@@ -157,6 +158,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
       activeOwnedPet,
       activePetId,
       petsMap,
+      sanctumSyncedHeroIds,
     ],
   );
 

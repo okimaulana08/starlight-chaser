@@ -23,6 +23,13 @@ import {
   MAX_CONSTELLATION_LEVEL,
   getConstellationNodeCost,
 } from '../data/constellations';
+import { ARMAMENT_ROMAN, getHeroArmamentDef } from '../data/astralArmaments';
+import { getEffectiveHeroTier, getEffectiveLeaderSkill } from '../data/elevationAndLinks';
+import {
+  SANCTUM_BASE_SLOTS,
+  computeResonanceSanctum,
+  resolveEffectiveHeroLevel,
+} from '../data/resonanceSanctum';
 import {
   EQUIPMENT_SETS,
   EQUIPMENT_SLOTS,
@@ -55,9 +62,11 @@ import { ArtImage } from './ArtImage';
 import { ConstellationModal } from './ConstellationModal';
 import { EquipIcon, GameIcon, MaterialIcon } from './GameIcon';
 import { GearReforgeModal } from './GearReforgeModal';
+import { HeroEmpowerPanel } from './HeroEmpowerPanel';
 import { AwakenModal, LevelUpModal, TranscendModal } from './HeroGrowthModals';
 import { MaterialSourceModal, type FarmableResourceKey } from './MaterialSourceModal';
 import { PartyManagerModal } from './PartyManagerModal';
+import { ResonanceSanctumModal } from './ResonanceSanctumModal';
 import {
   AnimatedNumber,
   CornerFiligree,
@@ -105,6 +114,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
     equipmentInventory,
     gearLoadouts,
     unlockedCodexIds,
+    clearedStages,
+    sanctumSyncedHeroIds,
+    sanctumUnlockedSlots,
     giveBondGift,
     equipRelic,
     equipGear,
@@ -122,7 +134,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   } = usePlayerStore();
 
   const [selectedHeroId, setSelectedHeroId] = useState<string>(squadIds[0]);
-  const [rightTab, setRightTab] = useState<'GEAR' | 'RELIC' | 'PETS' | 'SKILLS'>('GEAR');
+  const [rightTab, setRightTab] = useState<'GEAR' | 'RELIC' | 'PETS' | 'SKILLS' | 'CORES'>('GEAR');
   const [activeSlot, setActiveSlot] = useState<EquipmentSlot>('WEAPON');
   const [showBatchSalvage, setShowBatchSalvage] = useState(false);
   const [showLoadouts, setShowLoadouts] = useState(false);
@@ -135,6 +147,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   const [statusMessage, setStatusMessage] = useState<{ text: string; tone: 'ok' | 'warn' } | null>(null);
   const [upgradePulse, setUpgradePulse] = useState<{ id: number; label: string; color: string } | null>(null);
   const [showPartyModal, setShowPartyModal] = useState(false);
+  const [showSanctumModal, setShowSanctumModal] = useState(false);
   const [showAwakenModal, setShowAwakenModal] = useState(false);
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [showTranscendModal, setShowTranscendModal] = useState(false);
@@ -165,6 +178,18 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
   const ownedPetCount = Object.keys(petsMap).length;
   const activeOwnedPet = activePetId && petsMap[activePetId] ? petsMap[activePetId] : null;
 
+  const sanctumSnap = useMemo(
+    () =>
+      computeResonanceSanctum(
+        roster,
+        sanctumSyncedHeroIds ?? [],
+        sanctumUnlockedSlots ?? SANCTUM_BASE_SLOTS,
+        clearedStages,
+      ),
+    [roster, sanctumSyncedHeroIds, sanctumUnlockedSlots, clearedStages],
+  );
+  const heroArmamentDef = getHeroArmamentDef(heroDef);
+
   const computed = useMemo(
     () =>
       computeHeroStats(
@@ -174,7 +199,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         squadIds,
         unlockedCodexIds.length,
         relicRanks,
-        { roster, activePet: activeOwnedPet },
+        { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
       ),
     [
       heroDef,
@@ -185,6 +210,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
       relicRanks,
       roster,
       activeOwnedPet,
+      sanctumSyncedHeroIds,
     ],
   );
 
@@ -391,6 +417,24 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
             </span>
           </RpgButton>
 
+          {/* Phase 1: Resonance Sanctum (Level-Sync Chamber) Button */}
+          <RpgButton
+            variant="cyan"
+            size="sm"
+            onClick={() => {
+              setShowSanctumModal(true);
+              audioManager.playSfx('button');
+            }}
+            className="shrink-0 font-display font-black uppercase tracking-wider ml:px-2 ml:py-1 ml:text-[10px]"
+            title="Open Resonance Sanctum (Level-Sync Chamber)"
+          >
+            <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
+            <span>Sanctum</span>
+            <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-slate-950/35 font-mono text-[9px]">
+              Lv.{sanctumSnap.sanctumLevel}
+            </span>
+          </RpgButton>
+
           {/* Compact Active Preset Formation Ribbon */}
           <div className="flex items-center gap-1 sm:gap-1.5 ml:gap-1 shrink-0">
             {squadIds.map((hid, idx) => {
@@ -424,8 +468,17 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   <div className="text-left hidden md:block ml:hidden">
                     <div className="text-[10px] font-bold text-white leading-none">{h.name}</div>
                     <div className="text-[9px] text-amber-300 font-mono font-bold mt-0.5 flex items-center gap-0.5">
-                      {idx === 0 && h.leaderSkill && (h.tier === 'UR' || h.tier === 'SSR') ? (
-                        <span className={h.tier === 'UR' ? 'text-fuchsia-300' : 'text-amber-300'}>
+                      {idx === 0 &&
+                      getEffectiveLeaderSkill(h, roster[hid]) &&
+                      (getEffectiveHeroTier(h, roster[hid]) === 'UR' ||
+                        getEffectiveHeroTier(h, roster[hid]) === 'SSR') ? (
+                        <span
+                          className={
+                            getEffectiveHeroTier(h, roster[hid]) === 'UR'
+                              ? 'text-fuchsia-300'
+                              : 'text-amber-300'
+                          }
+                        >
                           👑 LEAD
                         </span>
                       ) : (
@@ -520,6 +573,8 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
             const own = roster[h.id];
             const inSquadIdx = squadIds.indexOf(h.id);
             const active = h.id === heroDef.id;
+            const effTier = getEffectiveHeroTier(h, own);
+            const effLvInfo = resolveEffectiveHeroLevel(own, roster, sanctumSyncedHeroIds);
             return (
               <div
                 key={h.id}
@@ -543,9 +598,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   />
                   <span
                     className="absolute bottom-0 inset-x-0 text-[8px] ml:text-[7px] font-black text-center bg-black/85 leading-tight"
-                    style={{ color: h.themeColor }}
+                    style={{ color: effTier !== h.tier ? '#fde047' : h.themeColor }}
                   >
-                    {h.tier}
+                    {effTier}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
@@ -557,8 +612,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] ml:text-[9px] font-mono text-amber-300 leading-tight">
-                    Lv.{own.level} • ★{own.awakening}
+                  <div
+                    className={`text-[10px] ml:text-[9px] font-mono leading-tight ${
+                      effLvInfo.isSynced ? 'text-cyan-300 font-bold' : 'text-amber-300'
+                    }`}
+                  >
+                    Lv.{effLvInfo.effectiveLevel}
+                    {effLvInfo.isSynced ? ' SYNC' : ''} • ★{own.awakening}
                   </div>
                   {inSquadIdx !== -1 ? (
                     <span className="inline-block mt-0.5 ml:mt-0 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-emerald-500/20 border border-emerald-400/40 text-[8px] ml:text-[7px] font-black text-emerald-300">
@@ -577,9 +637,23 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         <section className="sm:col-span-4 lg:col-span-5 relative flex flex-col justify-between gap-2 ml:gap-1 min-h-0 overflow-y-auto sm:overflow-hidden ml:overflow-y-auto no-scrollbar">
           <div className="relative flex-1 flex flex-col items-center justify-end min-h-[200px] sm:min-h-0 ml:min-h-[168px] pb-2 ml:pb-0.5">
             <div
-              className="absolute bottom-[18%] w-48 sm:w-60 md:w-72 ml:w-40 h-48 sm:h-60 md:h-72 ml:h-40 rounded-full blur-3xl opacity-35"
-              style={{ background: heroDef.themeColor }}
+              className="absolute bottom-[18%] w-48 sm:w-60 md:w-72 ml:w-40 h-48 sm:h-60 md:h-72 ml:h-40 rounded-full blur-3xl transition-opacity"
+              style={{
+                background: computed.armamentAuraTier >= 1 ? heroArmamentDef.accentColor : heroDef.themeColor,
+                opacity: computed.armamentAuraTier >= 2 ? 0.56 : computed.armamentAuraTier >= 1 ? 0.46 : 0.35,
+              }}
             />
+            {computed.armamentAuraTier >= 1 && (
+              <div
+                className="pointer-events-none absolute bottom-[12%] w-44 sm:w-56 ml:w-36 h-44 sm:h-56 ml:h-36 rounded-full border-2 animate-spin"
+                style={{
+                  borderColor: `${heroArmamentDef.accentColor}${computed.armamentAuraTier >= 2 ? 'cc' : '77'}`,
+                  borderStyle: computed.armamentAuraTier >= 2 ? 'double' : 'dashed',
+                  boxShadow: `0 0 ${computed.armamentAuraTier >= 2 ? 36 : 20}px ${heroArmamentDef.accentColor}66`,
+                  animationDuration: computed.armamentAuraTier >= 2 ? '14s' : '22s',
+                }}
+              />
+            )}
             <div className="pointer-events-none absolute bottom-1 ml:bottom-0 w-44 sm:w-56 md:w-64 ml:w-36 h-12 ml:h-8 flex items-center justify-center">
               <div
                 className="w-full h-9 ml:h-6 rounded-full border-2 opacity-60 animate-pulse"
@@ -654,11 +728,28 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 opacity={0.75}
               />
               <div className="flex items-center flex-wrap gap-1.5 ml:gap-1">
-                <RarityCrest tier={heroDef.tier} size="sm" />
+                <RarityCrest tier={computed.effectiveTier} size="sm" />
                 <RoleBadge role={heroDef.role} variant="pill" size="sm" />
+                {computed.effectiveTier !== heroDef.tier && (
+                  <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-gradient-to-r from-amber-300 to-cyan-300 text-slate-950 font-display font-black text-[8px] ml:text-[7px] uppercase tracking-wider">
+                    ✦ ELEVATED
+                  </span>
+                )}
                 {ownedHero.transcended && (
                   <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-gradient-to-r from-amber-300 to-fuchsia-300 text-slate-950 font-display font-black text-[8px] ml:text-[7px] uppercase tracking-widest">
                     ❖ TRANSCENDED
+                  </span>
+                )}
+                {computed.armamentRank > 0 && (
+                  <span
+                    className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-slate-950/90 border font-mono font-black text-[8px] ml:text-[7px]"
+                    style={{
+                      borderColor: `${heroArmamentDef.accentColor}aa`,
+                      color: heroArmamentDef.accentColor,
+                    }}
+                    title={`${heroArmamentDef.name} (Rank ${ARMAMENT_ROMAN[computed.armamentRank]})`}
+                  >
+                    ⚔ R{ARMAMENT_ROMAN[computed.armamentRank]}
                   </span>
                 )}
               </div>
@@ -683,8 +774,17 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     }`}
                   />
                 ))}
-                <span className="ml-2 ml:ml-1 text-xs ml:text-[10px] font-mono font-bold text-cyan-300">
-                  Lv.{ownedHero.level}/{levelCap}
+                <span className="ml-2 ml:ml-1 text-xs ml:text-[10px] font-mono font-bold text-cyan-300 flex items-center gap-1">
+                  {computed.isSanctumSynced ? (
+                    <>
+                      <span className="text-cyan-200">Lv.{computed.effectiveLevel}</span>
+                      <span className="px-1 py-0.2 rounded bg-cyan-400/20 border border-cyan-300/70 text-[8px] font-display font-black text-cyan-200">
+                        SYNC
+                      </span>
+                    </>
+                  ) : (
+                    <span>Lv.{ownedHero.level}/{levelCap}</span>
+                  )}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 ml:gap-1 mt-0.5">
@@ -909,6 +1009,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 { key: 'RELIC', label: `Relics (${ownedRelics.length})`, icon: 'relic', accent: 'cyan' },
                 { key: 'PETS', label: `🐾 Pets (${ownedPetCount})`, accent: 'cyan' },
                 { key: 'SKILLS', label: 'Skills', icon: 'heroes' },
+                { key: 'CORES', label: '✦ Cores', accent: 'gold' },
               ]}
             />
           </div>
@@ -2056,10 +2157,22 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
           )}
 
           {rightTab === 'SKILLS' && <SkillInspector hero={heroDef} owned={ownedHero} />}
+          {rightTab === 'CORES' && (
+            <HeroEmpowerPanel
+              hero={heroDef}
+              owned={ownedHero}
+              effectiveLevel={computed.effectiveLevel}
+              onFeedback={(ok, msg) => {
+                showNotice(msg, ok ? 'ok' : 'warn');
+                if (ok) triggerUpgradeFx('✦ POWER SURGE! ✦', '#38e8ff');
+              }}
+            />
+          )}
         </section>
       </main>
 
       <PartyManagerModal open={showPartyModal} onClose={() => setShowPartyModal(false)} />
+      {showSanctumModal && <ResonanceSanctumModal onClose={() => setShowSanctumModal(false)} />}
 
       <AwakenModal
         open={showAwakenModal}

@@ -39,6 +39,37 @@ import {
   getConstellationNodeCost,
 } from '../data/constellations';
 import {
+  ARMAMENT_ROMAN,
+  MAX_ARMAMENT_RANK,
+  getArmamentUpgradeCost,
+  getHeroArmamentDef,
+} from '../data/astralArmaments';
+import {
+  getElevationRequirement,
+} from '../data/elevationAndLinks';
+import {
+  SANCTUM_BASE_SLOTS,
+  SANCTUM_MAX_SLOTS,
+  computeResonanceSanctum,
+  getSanctumUnlockSlotCost,
+  resolveEffectiveHeroLevel,
+} from '../data/resonanceSanctum';
+import {
+  MAX_SKILL_LEVEL,
+  SKILL_MOD_UNLOCK_LEVEL,
+  getHeroSkillLevels,
+  getHeroSkillMods,
+  getSkillEvolutionMods,
+  getSkillUpgradeCost,
+} from '../data/skillMastery';
+import {
+  STAR_KEYSTONE_MAP,
+  STAR_STAT_CORE_MAP,
+  getStarCoreImprintCost,
+  getStarCoreSocketUnlockStatus,
+  type StarCoreSocketKey,
+} from '../data/starCores';
+import {
   DAILY_DUNGEON_FREE_ENTRIES,
   buildDungeonStageDef,
   getDungeonTierStarKey,
@@ -98,6 +129,10 @@ import type {
   OwnedHeroState,
   PartyPreset,
   PlayerSaveState,
+  SkillModBranch,
+  SkillSlotKey,
+  StarKeystoneId,
+  StarStatCoreId,
 } from '../types/game';
 
 export interface CodexMilestone {
@@ -286,6 +321,8 @@ export function buildDefaultSaveState(): PlayerSaveState {
     commanderAvatarHeroId: 'vaelen',
     commanderFrameId: 'frame_dawnlight',
     commanderTitleId: 'title_chaser',
+    sanctumSyncedHeroIds: [],
+    sanctumUnlockedSlots: SANCTUM_BASE_SLOTS,
     lifetimeLinkBursts: 0,
     lastManualSaveAt: 0,
   };
@@ -346,6 +383,24 @@ interface PlayerStore extends PlayerSaveState {
   ) => { ok: boolean; newLevel?: number; message: string };
   transcendHero: (heroId: string) => { ok: boolean; message: string };
   toggleHeroTranscendedVisual: (heroId: string) => void;
+  upgradeHeroSkill: (
+    heroId: string,
+    slot: SkillSlotKey,
+  ) => { ok: boolean; newLevel?: number; message: string };
+  setHeroSkillMod: (
+    heroId: string,
+    slot: 's1' | 's2' | 'ult',
+    branch: SkillModBranch,
+  ) => { ok: boolean; message: string };
+  toggleSanctumHero: (heroId: string) => { ok: boolean; synced?: boolean; message: string };
+  unlockSanctumSlot: () => { ok: boolean; totalSlots?: number; message: string };
+  imprintStarCore: (
+    heroId: string,
+    socket: StarCoreSocketKey,
+    coreId: StarStatCoreId | StarKeystoneId | null,
+  ) => { ok: boolean; message: string };
+  upgradeHeroArmament: (heroId: string) => { ok: boolean; newRank?: number; message: string };
+  elevateHeroRarity: (heroId: string) => { ok: boolean; newTier?: 'SR' | 'SSR'; message: string };
   equipPet: (petId: string | null) => void;
   levelUpPet: (petId: string, levels?: number) => { ok: boolean; message: string };
   giveBondGift: (heroId: string) => boolean;
@@ -1233,6 +1288,10 @@ export const usePlayerStore = create<PlayerStore>()(
               state.squadIds,
               state.unlockedCodexIds.length,
               state.relicRanks,
+              {
+                roster: state.roster,
+                sanctumSyncedHeroIds: state.sanctumSyncedHeroIds,
+              },
             );
             return { id, role: def.role, pwr: stats.powerRating };
           })
@@ -1500,6 +1559,431 @@ export const usePlayerStore = create<PlayerStore>()(
         });
       },
 
+      upgradeHeroSkill: (heroId, slot) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not found.' };
+        const levels = getHeroSkillLevels(hero);
+        const curLv = levels[slot];
+        if (curLv >= MAX_SKILL_LEVEL) {
+          return { ok: false, message: `Skill is already Max Lv.${MAX_SKILL_LEVEL}!` };
+        }
+        const cost = getSkillUpgradeCost(curLv, slot);
+        if (!cost) return { ok: false, message: 'Skill at maximum level.' };
+        const ownedEssence = state.factionEssences[def.faction] ?? 0;
+        if (state.gold < cost.gold) {
+          return { ok: false, message: `Need ${cost.gold.toLocaleString()} Gold.` };
+        }
+        if (ownedEssence < cost.essenceQty) {
+          return {
+            ok: false,
+            message: `Need ${cost.essenceQty} ${def.faction} Essences (Have ${ownedEssence}).`,
+          };
+        }
+        if (state.forgeStones < cost.forgeStones) {
+          return {
+            ok: false,
+            message: `Need ${cost.forgeStones} Forge Stones (Have ${state.forgeStones}).`,
+          };
+        }
+        if (state.starCores < cost.starCores) {
+          return {
+            ok: false,
+            message: `Need ${cost.starCores} Starlight Cores (Have ${state.starCores}).`,
+          };
+        }
+
+        const nextLevels = { ...levels, [slot]: cost.nextLevel };
+        const curMods = getHeroSkillMods(hero);
+        const nextMods = { ...curMods };
+        let unlockedModNote = '';
+        if (slot !== 'basic' && cost.nextLevel >= SKILL_MOD_UNLOCK_LEVEL && !nextMods[slot]) {
+          nextMods[slot] = 'A';
+          const [modA] = getSkillEvolutionMods(def, slot);
+          unlockedModNote = ` Evolution Mod unlocked (${modA.name})!`;
+        }
+
+        const slotLabel =
+          slot === 'basic'
+            ? 'Basic Attack'
+            : slot === 's1'
+              ? def.skills[0].name
+              : slot === 's2'
+                ? def.skills[1].name
+                : def.ultimate.name;
+
+        set({
+          gold: state.gold - cost.gold,
+          forgeStones: state.forgeStones - cost.forgeStones,
+          starCores: state.starCores - cost.starCores,
+          factionEssences: {
+            ...state.factionEssences,
+            [def.faction]: ownedEssence - cost.essenceQty,
+          },
+          roster: {
+            ...state.roster,
+            [heroId]: {
+              ...hero,
+              skillLevels: nextLevels,
+              skillMods: nextMods,
+            },
+          },
+        });
+        return {
+          ok: true,
+          newLevel: cost.nextLevel,
+          message: `${slotLabel} upgraded to Lv.${cost.nextLevel}!${unlockedModNote}`,
+        };
+      },
+
+      setHeroSkillMod: (heroId, slot, branch) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not found.' };
+        const levels = getHeroSkillLevels(hero);
+        if (levels[slot] < SKILL_MOD_UNLOCK_LEVEL) {
+          return {
+            ok: false,
+            message: `Upgrade this skill to Lv.${SKILL_MOD_UNLOCK_LEVEL} first to unlock Evolution Mods.`,
+          };
+        }
+        const [modA, modB] = getSkillEvolutionMods(def, slot);
+        const chosen = branch === 'B' ? modB : modA;
+        set({
+          roster: {
+            ...state.roster,
+            [heroId]: {
+              ...hero,
+              skillMods: {
+                ...getHeroSkillMods(hero),
+                [slot]: branch,
+              },
+            },
+          },
+        });
+        return {
+          ok: true,
+          message: `Switched to Mod ${branch}: ${chosen.name}!`,
+        };
+      },
+
+      toggleSanctumHero: (heroId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not owned.' };
+
+        const currentSynced = state.sanctumSyncedHeroIds ?? [];
+        const purchasedSlots = state.sanctumUnlockedSlots ?? SANCTUM_BASE_SLOTS;
+        const snap = computeResonanceSanctum(
+          state.roster,
+          currentSynced,
+          purchasedSlots,
+          state.clearedStages,
+        );
+
+        if (snap.pillarHeroIds.includes(heroId)) {
+          return {
+            ok: false,
+            message: `${def.name} is one of your Top 4 Sanctum Pillars and drives the Sanctum Level.`,
+          };
+        }
+
+        if (snap.syncedHeroIds.includes(heroId)) {
+          const next = snap.syncedHeroIds.filter((id) => id !== heroId);
+          set({ sanctumSyncedHeroIds: next });
+          return {
+            ok: true,
+            synced: false,
+            message: `${def.name} removed from Resonance Sanctum.`,
+          };
+        }
+
+        if (snap.syncedHeroIds.length >= snap.totalSlots) {
+          return {
+            ok: false,
+            message: `All ${snap.totalSlots} Sanctum Slots are occupied! Remove a hero or expand slots.`,
+          };
+        }
+
+        const next = [...snap.syncedHeroIds, heroId];
+        set({ sanctumSyncedHeroIds: next });
+        return {
+          ok: true,
+          synced: true,
+          message: `${def.name} harmonized to Sanctum Lv.${snap.sanctumLevel}!`,
+        };
+      },
+
+      unlockSanctumSlot: () => {
+        const state = get();
+        const purchasedSlots = state.sanctumUnlockedSlots ?? SANCTUM_BASE_SLOTS;
+        const snap = computeResonanceSanctum(
+          state.roster,
+          state.sanctumSyncedHeroIds ?? [],
+          purchasedSlots,
+          state.clearedStages,
+        );
+        if (snap.totalSlots >= SANCTUM_MAX_SLOTS) {
+          return { ok: false, message: `Resonance Sanctum is already at max ${SANCTUM_MAX_SLOTS} slots!` };
+        }
+        const cost = getSanctumUnlockSlotCost(purchasedSlots);
+        if (!cost) {
+          return { ok: false, message: 'No more Sanctum slots available.' };
+        }
+        if (state.gold < cost.gold) {
+          return { ok: false, message: `Need ${cost.gold.toLocaleString()} Gold.` };
+        }
+        if (state.starCores < cost.starCores) {
+          return {
+            ok: false,
+            message: `Need ${cost.starCores} Starlight Cores (Have ${state.starCores}).`,
+          };
+        }
+        const nextPurchased = purchasedSlots + 1;
+        const nextSnap = computeResonanceSanctum(
+          state.roster,
+          state.sanctumSyncedHeroIds ?? [],
+          nextPurchased,
+          state.clearedStages,
+        );
+        set({
+          gold: state.gold - cost.gold,
+          starCores: state.starCores - cost.starCores,
+          sanctumUnlockedSlots: nextPurchased,
+        });
+        return {
+          ok: true,
+          totalSlots: nextSnap.totalSlots,
+          message: `Unlocked Resonance Sanctum Slot #${nextSnap.totalSlots}!`,
+        };
+      },
+
+      imprintStarCore: (heroId, socket, coreId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not found.' };
+
+        const { effectiveLevel } = resolveEffectiveHeroLevel(
+          hero,
+          state.roster,
+          state.sanctumSyncedHeroIds,
+        );
+        const unlock = getStarCoreSocketUnlockStatus(socket, effectiveLevel, hero.awakening);
+        if (!unlock.unlocked) {
+          return { ok: false, message: `${unlock.requirementLabel}.` };
+        }
+
+        const currentCores = hero.starCores ?? {};
+        // Clearing / unequipping is always free
+        if (coreId === null) {
+          set({
+            roster: {
+              ...state.roster,
+              [heroId]: {
+                ...hero,
+                starCores: { ...currentCores, [socket]: null },
+              },
+            },
+          });
+          return { ok: true, message: `Removed core from ${def.name}.` };
+        }
+
+        if (currentCores[socket] === coreId) {
+          return { ok: false, message: 'This Star-Core is already imprinted in this socket.' };
+        }
+
+        if (socket === 'keystone') {
+          const ks = STAR_KEYSTONE_MAP[coreId as StarKeystoneId];
+          if (!ks) return { ok: false, message: 'Invalid Keystone.' };
+        } else {
+          const sc = STAR_STAT_CORE_MAP[coreId as StarStatCoreId];
+          if (!sc) return { ok: false, message: 'Invalid Star-Core.' };
+        }
+
+        const cost = getStarCoreImprintCost(socket);
+        const ownedEssence = state.factionEssences[def.faction] ?? 0;
+        if (state.gold < cost.gold) {
+          return { ok: false, message: `Need ${cost.gold.toLocaleString()} Gold.` };
+        }
+        if (ownedEssence < cost.essenceQty) {
+          return {
+            ok: false,
+            message: `Need ${cost.essenceQty} ${def.faction} Essences (Have ${ownedEssence}).`,
+          };
+        }
+        if (state.forgeStones < cost.forgeStones) {
+          return {
+            ok: false,
+            message: `Need ${cost.forgeStones} Forge Stones (Have ${state.forgeStones}).`,
+          };
+        }
+        if (state.starCores < cost.starCores) {
+          return {
+            ok: false,
+            message: `Need ${cost.starCores} Starlight Cores (Have ${state.starCores}).`,
+          };
+        }
+
+        const coreName =
+          socket === 'keystone'
+            ? STAR_KEYSTONE_MAP[coreId as StarKeystoneId].name
+            : STAR_STAT_CORE_MAP[coreId as StarStatCoreId].name;
+
+        set({
+          gold: state.gold - cost.gold,
+          forgeStones: state.forgeStones - cost.forgeStones,
+          starCores: state.starCores - cost.starCores,
+          factionEssences: {
+            ...state.factionEssences,
+            [def.faction]: ownedEssence - cost.essenceQty,
+          },
+          roster: {
+            ...state.roster,
+            [heroId]: {
+              ...hero,
+              starCores: {
+                ...currentCores,
+                [socket]: coreId,
+              },
+            },
+          },
+        });
+        return {
+          ok: true,
+          message: `Imprinted ${coreName} on ${def.name}!`,
+        };
+      },
+
+      upgradeHeroArmament: (heroId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not found.' };
+        const curRank = hero.armamentRank ?? 0;
+        if (curRank >= MAX_ARMAMENT_RANK) {
+          return { ok: false, message: `Astral Armament is already Max Rank V!` };
+        }
+        const cost = getArmamentUpgradeCost(curRank);
+        if (!cost) return { ok: false, message: 'Armament at max rank.' };
+
+        if (state.gold < cost.gold) {
+          return { ok: false, message: `Need ${cost.gold.toLocaleString()} Gold.` };
+        }
+        if (state.starIronIngots < cost.starIronIngots) {
+          return {
+            ok: false,
+            message: `Need ${cost.starIronIngots} Star-Iron Ingots (Have ${state.starIronIngots}).`,
+          };
+        }
+        if (state.astralAnvilCores < cost.astralAnvilCores) {
+          return {
+            ok: false,
+            message: `Need ${cost.astralAnvilCores} Astral Anvil Cores (Have ${state.astralAnvilCores}).`,
+          };
+        }
+        if (state.relicFragments < cost.relicFragments) {
+          return {
+            ok: false,
+            message: `Need ${cost.relicFragments} Relic Fragments (Have ${state.relicFragments}).`,
+          };
+        }
+
+        const armDef = getHeroArmamentDef(def);
+        set({
+          gold: state.gold - cost.gold,
+          starIronIngots: state.starIronIngots - cost.starIronIngots,
+          astralAnvilCores: state.astralAnvilCores - cost.astralAnvilCores,
+          relicFragments: state.relicFragments - cost.relicFragments,
+          roster: {
+            ...state.roster,
+            [heroId]: {
+              ...hero,
+              armamentRank: cost.nextRank,
+            },
+          },
+        });
+        const verb = curRank === 0 ? 'Forged' : 'Refined';
+        const auraUnlock =
+          cost.nextRank === 3
+            ? ' Golden Aura unlocked!'
+            : cost.nextRank === 5
+              ? ' Empyrean Weapon Aura unlocked!'
+              : '';
+        return {
+          ok: true,
+          newRank: cost.nextRank,
+          message: `${verb} ${armDef.name} to Rank ${ARMAMENT_ROMAN[cost.nextRank]}!${auraUnlock}`,
+        };
+      },
+
+      elevateHeroRarity: (heroId) => {
+        const state = get();
+        const hero = state.roster[heroId];
+        const def = HERO_MAP[heroId];
+        if (!hero || !def) return { ok: false, message: 'Hero not found.' };
+        const req = getElevationRequirement(def, hero);
+        if (!req) {
+          return { ok: false, message: `${def.name} cannot be elevated any further.` };
+        }
+        if (hero.awakening < req.requiredAwakening) {
+          return {
+            ok: false,
+            message: `Reach Awakening ★${req.requiredAwakening} first (Currently ★${hero.awakening}).`,
+          };
+        }
+        if ((hero.constellation ?? 0) < req.requiredConstellation) {
+          return {
+            ok: false,
+            message: `Reach Constellation C${req.requiredConstellation} first (Currently C${hero.constellation ?? 0}).`,
+          };
+        }
+        const ownedEssence = state.factionEssences[def.faction] ?? 0;
+        if (state.gold < req.gold) {
+          return { ok: false, message: `Need ${req.gold.toLocaleString()} Gold.` };
+        }
+        if (state.starCores < req.starCores) {
+          return {
+            ok: false,
+            message: `Need ${req.starCores} Starlight Cores (Have ${state.starCores}).`,
+          };
+        }
+        if (ownedEssence < req.essenceQty) {
+          return {
+            ok: false,
+            message: `Need ${req.essenceQty} ${def.faction} Essences (Have ${ownedEssence}).`,
+          };
+        }
+
+        set({
+          gold: state.gold - req.gold,
+          starCores: state.starCores - req.starCores,
+          factionEssences: {
+            ...state.factionEssences,
+            [def.faction]: ownedEssence - req.essenceQty,
+          },
+          roster: {
+            ...state.roster,
+            [heroId]: {
+              ...hero,
+              elevatedTier: req.nextTier,
+            },
+          },
+        });
+        const leaderMsg =
+          req.nextTier === 'SSR' && req.unlocksLeaderSkill
+            ? ` Unlocked SSR Leader Skill: ${req.unlocksLeaderSkill.name}!`
+            : '';
+        return {
+          ok: true,
+          newTier: req.nextTier,
+          message: `✨ ${def.name} elevated to ${req.nextTier} Rarity!${leaderMsg}`,
+        };
+      },
+
       equipPet: (petId) => {
         const state = get();
         if (petId && !(state.ownedPets ?? {})[petId]) return;
@@ -1737,6 +2221,10 @@ export const usePlayerStore = create<PlayerStore>()(
           state.squadIds,
           state.unlockedCodexIds.length,
           state.relicRanks,
+          {
+            roster: state.roster,
+            sanctumSyncedHeroIds: state.sanctumSyncedHeroIds,
+          },
         ).powerRating;
 
         const preferredSetsByRole: Record<string, EquipmentSetId[]> = {
@@ -1838,6 +2326,10 @@ export const usePlayerStore = create<PlayerStore>()(
           state.squadIds,
           state.unlockedCodexIds.length,
           state.relicRanks,
+          {
+            roster: nextRoster,
+            sanctumSyncedHeroIds: state.sanctumSyncedHeroIds,
+          },
         ).powerRating;
         const delta = powerAfter - powerBefore;
         return {

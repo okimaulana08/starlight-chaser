@@ -223,6 +223,12 @@ export function extractPlayerSaveState(raw: PlayerSaveState): PlayerSaveState {
       typeof raw.commanderFrameId === 'string' ? raw.commanderFrameId : 'frame_dawnlight',
     commanderTitleId:
       typeof raw.commanderTitleId === 'string' ? raw.commanderTitleId : 'title_chaser',
+    sanctumSyncedHeroIds: Array.isArray(raw.sanctumSyncedHeroIds)
+      ? raw.sanctumSyncedHeroIds.filter((id): id is string => typeof id === 'string')
+      : [],
+    sanctumUnlockedSlots: Number.isFinite(raw.sanctumUnlockedSlots)
+      ? Math.max(4, Math.min(12, Math.round(raw.sanctumUnlockedSlots as number)))
+      : 4,
     lifetimeLinkBursts: Number.isFinite(raw.lifetimeLinkBursts) ? Math.max(0, Math.round(raw.lifetimeLinkBursts)) : 0,
     lastManualSaveAt: Number.isFinite(raw.lastManualSaveAt) ? raw.lastManualSaveAt : Date.now(),
   };

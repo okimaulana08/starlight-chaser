@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowUpCircle,
+  Check,
   ChevronDown,
   Clock,
   Crosshair,
   Film,
   Flame,
   Heart,
+  Lock,
   Shield,
   Skull,
   Snowflake,
@@ -16,8 +19,27 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { getEffectiveHeroTier, getEffectiveLeaderSkill } from '../data/elevationAndLinks';
+import {
+  MAX_SKILL_LEVEL,
+  SKILL_MOD_UNLOCK_LEVEL,
+  getHeroSkillLevels,
+  getHeroSkillMods,
+  getSkillEvolutionMods,
+  getSkillLevelCdTrim,
+  getSkillLevelScaleMult,
+  getSkillUpgradeCost,
+} from '../data/skillMastery';
 import { audioManager } from '../engine/AudioManager';
-import type { AimType, HeroDef, OwnedHeroState, SkillDef, SkillEffectTag } from '../types/game';
+import { usePlayerStore } from '../store/usePlayerStore';
+import type {
+  AimType,
+  HeroDef,
+  OwnedHeroState,
+  SkillDef,
+  SkillEffectTag,
+  SkillSlotKey,
+} from '../types/game';
 import { CornerFiligree, RpgProgressBar } from './RpgKit';
 
 interface SkillInspectorProps {
@@ -25,7 +47,7 @@ interface SkillInspectorProps {
   owned: OwnedHeroState;
 }
 
-type SkillTabKey = 'PASSIVE' | 'S1' | 'S2' | 'ULT';
+type SkillTabKey = 'BASIC' | 'PASSIVE' | 'S1' | 'S2' | 'ULT';
 
 const EFFECT_META: Record<
   SkillEffectTag,
@@ -187,6 +209,24 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
   const [selected, setSelected] = useState<SkillTabKey>('S1');
   const [bondExpanded, setBondExpanded] = useState(false);
   const [playingUltVideo, setPlayingUltVideo] = useState(false);
+  const [skillToast, setSkillToast] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const gold = usePlayerStore((s) => s.gold);
+  const forgeStones = usePlayerStore((s) => s.forgeStones);
+  const starCores = usePlayerStore((s) => s.starCores);
+  const factionEssences = usePlayerStore((s) => s.factionEssences);
+  const upgradeHeroSkill = usePlayerStore((s) => s.upgradeHeroSkill);
+  const setHeroSkillMod = usePlayerStore((s) => s.setHeroSkillMod);
+
+  const skillLevels = getHeroSkillLevels(owned);
+  const skillMods = getHeroSkillMods(owned);
+  const ownedEssence = factionEssences[hero.faction] ?? 0;
+
+  const pushToast = (ok: boolean, text: string) => {
+    setSkillToast({ ok, text });
+    audioManager.playSfx(ok ? 'forge' : 'button');
+    window.setTimeout(() => setSkillToast(null), 2400);
+  };
 
   const slots: Array<{
     key: SkillTabKey;
@@ -195,7 +235,17 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
     accent: string;
     skill: SkillDef | null;
     name: string;
+    masterySlot?: SkillSlotKey;
   }> = [
+    {
+      key: 'BASIC',
+      short: 'ATK',
+      costLabel: `Lv.${skillLevels.basic}`,
+      accent: '#fb923c',
+      skill: null,
+      name: 'Basic Attack',
+      masterySlot: 'basic',
+    },
     {
       key: 'PASSIVE',
       short: 'PAS',
@@ -207,32 +257,64 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
     {
       key: 'S1',
       short: 'S1',
-      costLabel: `${hero.skills[0].spCost} SP`,
+      costLabel: `Lv.${skillLevels.s1}`,
       accent: '#38e8ff',
       skill: hero.skills[0],
       name: hero.skills[0].name,
+      masterySlot: 's1',
     },
     {
       key: 'S2',
       short: 'S2',
-      costLabel: `${hero.skills[1].spCost} SP`,
+      costLabel: `Lv.${skillLevels.s2}`,
       accent: '#60a5fa',
       skill: hero.skills[1],
       name: hero.skills[1].name,
+      masterySlot: 's2',
     },
     {
       key: 'ULT',
       short: 'ULT',
-      costLabel: `${hero.ultimate.gaugeCost ?? 40} ULT`,
+      costLabel: `Lv.${skillLevels.ult}`,
       accent: '#e879f9',
       skill: hero.ultimate,
       name: hero.ultimate.name,
+      masterySlot: 'ult',
     },
   ];
 
-  const activeSlot = slots.find((s) => s.key === selected) ?? slots[1];
+  const activeSlot = slots.find((s) => s.key === selected) ?? slots[2];
   const activeSkill = activeSlot.skill;
+  const activeMasterySlot = activeSlot.masterySlot;
+  const activeMasteryLv = activeMasterySlot ? skillLevels[activeMasterySlot] : 1;
+  const activeMasteryScale = activeMasterySlot
+    ? getSkillLevelScaleMult(activeMasterySlot, activeMasteryLv)
+    : 1;
+  const activeCdTrim =
+    activeMasterySlot === 's1' || activeMasterySlot === 's2'
+      ? getSkillLevelCdTrim(activeMasteryLv)
+      : 0;
+  const upgradeCost = activeMasterySlot
+    ? getSkillUpgradeCost(activeMasteryLv, activeMasterySlot)
+    : null;
+  const canAffordUpgrade =
+    Boolean(upgradeCost) &&
+    gold >= (upgradeCost?.gold ?? 0) &&
+    ownedEssence >= (upgradeCost?.essenceQty ?? 0) &&
+    forgeStones >= (upgradeCost?.forgeStones ?? 0) &&
+    starCores >= (upgradeCost?.starCores ?? 0);
+
+  const modSlot: 's1' | 's2' | 'ult' | null =
+    activeMasterySlot === 's1' || activeMasterySlot === 's2' || activeMasterySlot === 'ult'
+      ? activeMasterySlot
+      : null;
+  const modPair = modSlot ? getSkillEvolutionMods(hero, modSlot) : null;
+  const activeModBranch = modSlot ? skillMods[modSlot] : undefined;
+  const modUnlocked = modSlot ? skillLevels[modSlot] >= SKILL_MOD_UNLOCK_LEVEL : false;
+
   const bondBonusPct = ((owned.bondLevel - 1) * 1.5).toFixed(1);
+  const effectiveTier = getEffectiveHeroTier(hero, owned);
+  const effectiveLeaderSkill = getEffectiveLeaderSkill(hero, owned);
   const isTranscendedAura = Boolean(owned.transcended && hero.transcendence?.upgradedSovereignAura);
   const activeAura = isTranscendedAura
     ? hero.transcendence!.upgradedSovereignAura!
@@ -240,11 +322,23 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
 
   return (
     <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto pr-0.5">
-      {/* 0A. PARTY LEADER SKILL PLAQUE (UR & SSR EXCLUSIVE — SLOT 1) */}
-      {hero.leaderSkill && (hero.tier === 'UR' || hero.tier === 'SSR') && (
+      {skillToast && (
+        <div
+          className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold text-center ${
+            skillToast.ok
+              ? 'bg-emerald-500/18 border-emerald-400/60 text-emerald-200'
+              : 'bg-rose-500/18 border-rose-400/60 text-rose-200'
+          }`}
+        >
+          {skillToast.text}
+        </div>
+      )}
+
+      {/* 0A. PARTY LEADER SKILL PLAQUE (UR & SSR EXCLUSIVE — INCLUDING ELEVATED SSR!) */}
+      {effectiveLeaderSkill && (effectiveTier === 'UR' || effectiveTier === 'SSR') && (
         <div
           className={`rounded-xl p-2.5 border ${
-            hero.tier === 'UR'
+            effectiveTier === 'UR'
               ? 'bg-gradient-to-r from-fuchsia-500/18 via-amber-500/16 to-cyan-500/16 border-amber-300/75 shadow-[0_0_22px_rgba(245,200,76,0.26)]'
               : 'bg-gradient-to-r from-amber-500/15 via-slate-900/85 to-slate-950/90 border-amber-400/55 shadow-[0_0_16px_rgba(245,200,76,0.18)]'
           }`}
@@ -252,23 +346,27 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
           <div className="flex items-center justify-between gap-2">
             <div
               className={`text-[10px] font-display font-black uppercase tracking-[0.18em] ${
-                hero.tier === 'UR' ? 'text-amber-200' : 'text-amber-300'
+                effectiveTier === 'UR' ? 'text-amber-200' : 'text-amber-300'
               }`}
             >
-              👑 {hero.tier} PARTY LEADER (SLOT 1) — {hero.leaderSkill.name}
+              👑 {effectiveTier} PARTY LEADER (SLOT 1) — {effectiveLeaderSkill.name}
             </div>
             <span
               className={`shrink-0 px-1.5 py-0.5 rounded text-[8px] font-display font-black uppercase border ${
-                hero.tier === 'UR'
+                effectiveTier === 'UR'
                   ? 'bg-fuchsia-500/25 border-fuchsia-300/75 text-amber-200'
                   : 'bg-amber-400/20 border-amber-300/60 text-amber-200'
               }`}
             >
-              {hero.tier === 'UR' ? 'UR SUPERIOR' : 'SSR LEADER'}
+              {effectiveTier === 'UR'
+                ? 'UR SUPERIOR'
+                : owned.elevatedTier === 'SSR'
+                  ? 'ELEVATED SSR'
+                  : 'SSR LEADER'}
             </span>
           </div>
           <p className="text-[11px] text-amber-50/95 leading-relaxed mt-1">
-            {renderHighlightedText(hero.leaderSkill.description)}
+            {renderHighlightedText(effectiveLeaderSkill.description)}
           </p>
         </div>
       )}
@@ -302,11 +400,18 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
         </div>
       )}
 
-      {/* 1. INTERACTIVE 4-MEDALLION SKILL SELECTOR BAR */}
-      <div className="grid grid-cols-4 gap-2">
+      {/* 1. INTERACTIVE 5-MEDALLION SKILL SELECTOR BAR (BASIC / PAS / S1 / S2 / ULT) */}
+      <div className="grid grid-cols-5 gap-1.5">
         {slots.map((slot) => {
           const isSel = selected === slot.key;
           const isUlt = slot.key === 'ULT';
+          const slotModTag =
+            slot.masterySlot &&
+            slot.masterySlot !== 'basic' &&
+            skillLevels[slot.masterySlot] >= SKILL_MOD_UNLOCK_LEVEL &&
+            skillMods[slot.masterySlot]
+              ? `M${skillMods[slot.masterySlot]}`
+              : null;
           return (
             <motion.button
               key={slot.key}
@@ -317,7 +422,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 setPlayingUltVideo(false);
                 audioManager.playSfx('button');
               }}
-              className={`relative rounded-2xl py-2 px-1.5 flex flex-col items-center gap-1 border transition overflow-hidden ${
+              className={`relative rounded-2xl py-1.5 px-1 flex flex-col items-center gap-0.5 border transition overflow-hidden ${
                 isSel
                   ? 'bg-slate-900/95 shadow-[0_8px_22px_rgba(0,0,0,0.65)]'
                   : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-600'
@@ -338,7 +443,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
 
               {/* Sculpted Hex/Diamond Medallion */}
               <div
-                className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border transition ${
+                className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition ${
                   isUlt ? 'rotate-3' : ''
                 }`}
                 style={{
@@ -348,20 +453,29 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                   boxShadow: isSel ? `0 0 16px ${slot.accent}66` : undefined,
                 }}
               >
-                {renderSkillCrestIcon(slot.skill, slot.key === 'PASSIVE', 'w-5 h-5')}
+                {slot.key === 'BASIC' ? (
+                  <Swords className="w-4 h-4" />
+                ) : (
+                  renderSkillCrestIcon(slot.skill, slot.key === 'PASSIVE', 'w-4 h-4')
+                )}
                 <span
-                  className="absolute -top-1.5 -right-1.5 px-1 rounded text-[8px] font-display font-black bg-slate-950 border leading-tight"
+                  className="absolute -top-1.5 -right-1.5 px-1 rounded text-[7.5px] font-display font-black bg-slate-950 border leading-tight"
                   style={{ borderColor: `${slot.accent}99`, color: slot.accent }}
                 >
                   {slot.short}
                 </span>
+                {slotModTag && (
+                  <span className="absolute -bottom-1.5 -left-1.5 px-1 rounded text-[7px] font-mono font-black bg-amber-400 text-slate-950 leading-tight">
+                    {slotModTag}
+                  </span>
+                )}
               </div>
 
-              <div className="text-[10px] font-bold text-white truncate max-w-full leading-tight">
+              <div className="text-[9.5px] font-bold text-white truncate max-w-full leading-tight mt-0.5">
                 {slot.name.split(' ')[0]}
               </div>
               <span
-                className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded-full bg-slate-950/90 border"
+                className="text-[8px] font-mono font-bold uppercase px-1.5 py-0.2 rounded-full bg-slate-950/90 border"
                 style={{ borderColor: `${slot.accent}45`, color: slot.accent }}
               >
                 {slot.costLabel}
@@ -400,28 +514,43 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                   boxShadow: `0 0 22px ${activeSlot.accent}45`,
                 }}
               >
-                {renderSkillCrestIcon(activeSkill, selected === 'PASSIVE', 'w-6 h-6')}
+                {selected === 'BASIC' ? (
+                  <Swords className="w-6 h-6" />
+                ) : (
+                  renderSkillCrestIcon(activeSkill, selected === 'PASSIVE', 'w-6 h-6')
+                )}
               </div>
               <div className="min-w-0">
                 <div
                   className="text-[9px] font-display font-black uppercase tracking-[0.22em]"
                   style={{ color: activeSlot.accent }}
                 >
-                  {selected === 'PASSIVE'
-                    ? 'INNATE PASSIVE TRAIT'
-                    : selected === 'ULT'
-                      ? 'CELESTIAL ULTIMATE BURST'
-                      : `ACTIVE SKILL ${selected === 'S1' ? '1' : '2'}`}
+                  {selected === 'BASIC'
+                    ? `BASIC ATTACK MASTERY • LV.${activeMasteryLv}/${MAX_SKILL_LEVEL}`
+                    : selected === 'PASSIVE'
+                      ? 'INNATE PASSIVE TRAIT'
+                      : selected === 'ULT'
+                        ? `CELESTIAL ULTIMATE • LV.${activeMasteryLv}/${MAX_SKILL_LEVEL}`
+                        : `ACTIVE SKILL ${selected === 'S1' ? '1' : '2'} • LV.${activeMasteryLv}/${MAX_SKILL_LEVEL}`}
                 </div>
                 <h3 className="font-display text-base sm:text-lg font-black text-white leading-tight truncate mt-0.5">
                   {activeSlot.name}
                 </h3>
                 {/* Metric Chips */}
-                {activeSkill ? (
+                {selected === 'BASIC' ? (
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] font-black text-amber-200">
+                      {Math.round(100 * activeMasteryScale)}% ATK
+                    </span>
+                    <span className="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] font-bold text-cyan-200">
+                      +0.1 SP / Hit
+                    </span>
+                  </div>
+                ) : activeSkill ? (
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                     {activeSkill.multiplier > 0 && (
                       <span className="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/45 font-mono text-[10px] font-black text-amber-200">
-                        {Math.round(activeSkill.multiplier * 100)}%{' '}
+                        {Math.round(activeSkill.multiplier * activeMasteryScale * 100)}%{' '}
                         {activeSkill.scalesWithDef ? 'DEF' : 'ATK'}
                       </span>
                     )}
@@ -438,7 +567,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                     {activeSkill.cooldown > 0 && (
                       <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700 font-mono text-[10px] font-bold text-slate-300 flex items-center gap-1">
                         <Clock className="w-2.5 h-2.5 text-slate-400" />
-                        {activeSkill.cooldown}s
+                        {Math.max(1.2, Number((activeSkill.cooldown - activeCdTrim).toFixed(1)))}s
                       </span>
                     )}
                   </div>
@@ -482,9 +611,138 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
           {/* Highlighted Scannable Description */}
           <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3 text-xs sm:text-[13px] text-slate-200 leading-relaxed">
             {renderHighlightedText(
-              activeSkill ? activeSkill.description : hero.passive.description,
+              selected === 'BASIC'
+                ? `Auto-attack strikes with ${Math.round(100 * activeMasteryScale)}% ATK scaling (+4% per Mastery Level) and restores +0.1 SP and +0.45 Ultimate Gauge per hit.`
+                : activeSkill
+                  ? activeSkill.description
+                  : hero.passive.description,
             )}
           </div>
+
+          {/* PHASE 1A: SKILL MASTERY LEVEL UPGRADE BAR (Lv.1 -> Lv.10) */}
+          {activeMasterySlot && (
+            <div className="rounded-xl bg-slate-950/85 border border-cyan-400/35 p-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <ArrowUpCircle className="w-3.5 h-3.5 text-cyan-300" />
+                  <span className="text-[10px] font-display font-black uppercase tracking-wider text-cyan-200">
+                    Skill Mastery Lv.{activeMasteryLv} / {MAX_SKILL_LEVEL}
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono font-bold text-emerald-300">
+                  +{Math.round((activeMasteryScale - 1) * 100)}% Potency
+                  {activeCdTrim > 0 ? ` • -${activeCdTrim.toFixed(1)}s CD` : ''}
+                </span>
+              </div>
+
+              {upgradeCost ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                    <span className={gold >= upgradeCost.gold ? 'text-amber-300' : 'text-rose-400'}>
+                      {upgradeCost.gold.toLocaleString()}g
+                    </span>
+                    <span className={ownedEssence >= upgradeCost.essenceQty ? 'text-cyan-300' : 'text-rose-400'}>
+                      {ownedEssence}/{upgradeCost.essenceQty} {hero.faction.slice(0, 3)}
+                    </span>
+                    <span className={forgeStones >= upgradeCost.forgeStones ? 'text-slate-200' : 'text-rose-400'}>
+                      {forgeStones}/{upgradeCost.forgeStones} Stones
+                    </span>
+                    {upgradeCost.starCores > 0 && (
+                      <span className={starCores >= upgradeCost.starCores ? 'text-fuchsia-300' : 'text-rose-400'}>
+                        {starCores}/{upgradeCost.starCores} Cores
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    disabled={!canAffordUpgrade}
+                    onClick={() => {
+                      const res = upgradeHeroSkill(hero.id, activeMasterySlot);
+                      pushToast(res.ok, res.message);
+                    }}
+                    className={`px-3 py-1 rounded-lg text-[10px] font-display font-black uppercase tracking-wider border transition ${
+                      canAffordUpgrade
+                        ? 'bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 border-cyan-200 shadow-[0_0_14px_rgba(56,232,255,0.4)] hover:brightness-110'
+                        : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
+                    }`}
+                  >
+                    Upgrade → Lv.{upgradeCost.nextLevel}
+                  </button>
+                </div>
+              ) : (
+                <div className="text-[10px] font-display font-bold uppercase tracking-wider text-emerald-300">
+                  ✦ Maximum Skill Mastery Reached!
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* PHASE 1B: BRANCHING SKILL EVOLUTION MODS (MOD A vs MOD B — UNLOCKS AT LV.5, FREE SWITCH!) */}
+          {modSlot && modPair && (
+            <div className="rounded-xl bg-slate-950/80 border border-amber-400/35 p-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-display font-black uppercase tracking-wider text-amber-200 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  Skill Evolution Branch
+                </span>
+                <span
+                  className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full border ${
+                    modUnlocked
+                      ? 'bg-emerald-500/18 border-emerald-400/60 text-emerald-200'
+                      : 'bg-slate-900 border-slate-700 text-slate-400'
+                  }`}
+                >
+                  {modUnlocked ? 'FREE SWITCH ACTIVE' : `UNLOCKS AT LV.${SKILL_MOD_UNLOCK_LEVEL}`}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {modPair.map((mod) => {
+                  const isActive = modUnlocked && activeModBranch === mod.branch;
+                  return (
+                    <button
+                      key={mod.branch}
+                      onClick={() => {
+                        const res = setHeroSkillMod(hero.id, modSlot, mod.branch);
+                        pushToast(res.ok, res.message);
+                      }}
+                      className={`rounded-xl p-2 border text-left transition flex flex-col justify-between gap-1 ${
+                        isActive
+                          ? 'bg-slate-900/95 shadow-[0_0_16px_rgba(245,200,76,0.25)]'
+                          : modUnlocked
+                            ? 'bg-slate-950/75 border-slate-800 hover:border-slate-500'
+                            : 'bg-slate-950/55 border-slate-800/70 opacity-75'
+                      }`}
+                      style={{ borderColor: isActive ? mod.color : undefined }}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] font-display font-black text-white flex items-center gap-1">
+                          {isActive ? (
+                            <Check className="w-3 h-3" style={{ color: mod.color }} />
+                          ) : !modUnlocked ? (
+                            <Lock className="w-3 h-3 text-slate-500" />
+                          ) : null}
+                          <span>
+                            Mod {mod.branch}: {mod.name}
+                          </span>
+                        </span>
+                        <span
+                          className="shrink-0 px-1.5 py-0.2 rounded text-[7.5px] font-display font-black uppercase border"
+                          style={{
+                            borderColor: `${mod.color}66`,
+                            color: mod.color,
+                            backgroundColor: `${mod.color}18`,
+                          }}
+                        >
+                          {mod.tag}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-300 leading-snug">{mod.description}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Awakening Skill Bonus Hint (★3 & ★6 Milestones) */}
           {(selected === 'S1' || selected === 'S2' || selected === 'ULT') && (

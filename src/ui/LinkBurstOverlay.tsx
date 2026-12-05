@@ -219,7 +219,9 @@ export const LinkBurstOverlay: React.FC = () => {
                 className="flex items-center gap-2 px-3.5 py-0.5 ml:px-2.5 ml:py-0 rounded-full bg-slate-950/90 border border-amber-300/80 text-[10px] sm:text-xs ml:text-[9.5px] font-display font-black uppercase tracking-[0.28em] ml:tracking-[0.2em] text-amber-200 shadow-[0_0_22px_rgba(253,224,71,0.75)]"
               >
                 <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-amber-300" />
-                <span>{burst.heroAName} × {burst.heroBName}</span>
+                <span>
+                  {burst.duoTitle ? `💞 FATED DUO • ${burst.heroAName} × ${burst.heroBName}` : `${burst.heroAName} × ${burst.heroBName}`}
+                </span>
                 <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3 text-cyan-300" />
               </motion.div>
 
@@ -233,12 +235,13 @@ export const LinkBurstOverlay: React.FC = () => {
                     '0 0 24px rgba(253,224,71,0.95), 0 0 46px rgba(56,232,255,0.8), 0 4px 14px rgba(0,0,0,0.95)',
                 }}
               >
-                STARLIGHT LINK BURST!
+                {burst.duoTitle ? burst.duoTitle.toUpperCase() : 'STARLIGHT LINK BURST!'}
               </motion.div>
 
               <div className="mt-1.5 ml:mt-1 flex items-center gap-2.5 ml:gap-1.5 px-3 py-0.5 ml:px-2.5 rounded-full bg-slate-950/85 border border-cyan-300/60 text-[10px] sm:text-xs ml:text-[9.5px] font-mono font-black text-cyan-200">
                 <span className="text-amber-300 flex items-center gap-1">
-                  <Zap className="w-3 h-3 ml:w-2.5 ml:h-2.5 fill-amber-300" /> +35% RESONANCE NOVA
+                  <Zap className="w-3 h-3 ml:w-2.5 ml:h-2.5 fill-amber-300" />
+                  {burst.duoBonusLabel ?? '+35% RESONANCE NOVA'}
                 </span>
                 <span className="text-slate-500">•</span>
                 <span>+{burst.breakDamage} BREAK</span>

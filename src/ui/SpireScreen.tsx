@@ -50,6 +50,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
     activePetId,
     equipmentInventory,
     unlockedCodexIds,
+    sanctumSyncedHeroIds,
     spireHighestFloor,
     spireLastSweepDay,
     sweepSpireDaily,
@@ -92,7 +93,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
             squadIds,
             unlockedCodexIds.length,
             relicRanks,
-            { roster, activePet: activeOwnedPet },
+            { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
           ).powerRating
         );
       }, 0) + getActivePetPower(activePetId, petsMap),
@@ -105,6 +106,7 @@ export const SpireScreen: React.FC<SpireScreenProps> = ({ onBack, onDeploySpire 
       activeOwnedPet,
       activePetId,
       petsMap,
+      sanctumSyncedHeroIds,
     ],
   );
 

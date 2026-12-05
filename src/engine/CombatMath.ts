@@ -3,10 +3,19 @@ import {
   computeConstellationAccountBonus,
   computeHeroConstellationBonuses,
 } from '../data/constellations';
+import { computeArmamentBonuses } from '../data/astralArmaments';
+import {
+  getActiveSquadFatedDuos,
+  getEffectiveHeroTier,
+  getEffectiveLeaderSkill,
+} from '../data/elevationAndLinks';
 import { FACTIONS, HARMONY_RESONANCE } from '../data/factions';
 import { HERO_MAP } from '../data/heroes';
 import { PET_MAP, computePetAura } from '../data/pets';
 import { RELIC_MAP } from '../data/relics';
+import { resolveEffectiveHeroLevel } from '../data/resonanceSanctum';
+import { getTotalSkillMasteryPower } from '../data/skillMastery';
+import { computeStarCoreBonuses } from '../data/starCores';
 import { getEnhancedMainStatValue } from '../data/equipment';
 import type {
   EquipmentInstance,
@@ -16,6 +25,8 @@ import type {
   HeroLeaderSkillDef,
   OwnedHeroState,
   OwnedPetState,
+  StarKeystoneId,
+  Tier,
 } from '../types/game';
 
 export interface ActiveFactionBonus {
@@ -56,20 +67,34 @@ export interface ComputedHeroStats {
   dmgBonusVsDebuffed: number;
   breakDmgBonus: number;
   startShieldRatio: number;
+  dmgTakenMod: number;
+  linkBurstBonus: number;
+  spRefundChance: number;
+  keystoneId: StarKeystoneId | null;
+  effectiveLevel: number;
+  isSanctumSynced: boolean;
+  effectiveTier: Tier;
+  armamentRank: number;
+  armamentAuraTier: 0 | 1 | 2;
   activeSets: Array<{ setId: EquipmentSetId; count: number }>;
   powerRating: number;
 }
 
 export function getActivePartyLeader(
   squadIds: string[],
-): { hero: HeroDef; skill: HeroLeaderSkillDef } | null {
+  roster?: Record<string, OwnedHeroState>,
+): { hero: HeroDef; skill: HeroLeaderSkillDef; effectiveTier: Tier } | null {
   const leaderId = squadIds[0];
   if (!leaderId) return null;
   const hero = HERO_MAP[leaderId];
-  if (!hero || (hero.tier !== 'UR' && hero.tier !== 'SSR') || !hero.leaderSkill) {
+  if (!hero) return null;
+  const owned = roster?.[leaderId];
+  const effectiveTier = getEffectiveHeroTier(hero, owned);
+  const skill = getEffectiveLeaderSkill(hero, owned);
+  if ((effectiveTier !== 'UR' && effectiveTier !== 'SSR') || !skill) {
     return null;
   }
-  return { hero, skill: hero.leaderSkill };
+  return { hero, skill, effectiveTier };
 }
 
 export function getActiveSovereignHero(squadIds: string[]): HeroDef | null {
@@ -139,15 +164,18 @@ export function getSquadSynergyPills(
   ownedPets?: Record<string, OwnedPetState>,
 ): SquadSynergyPill[] {
   const pills: SquadSynergyPill[] = [];
-  const activeLeader = getActivePartyLeader(squadIds);
+  const activeLeader = getActivePartyLeader(squadIds, roster);
   if (activeLeader) {
-    const isUr = activeLeader.hero.tier === 'UR';
+    const isUr = activeLeader.effectiveTier === 'UR';
+    const isElevated = activeLeader.hero.tier !== activeLeader.effectiveTier;
     pills.push({
       id: `LEADER_${activeLeader.hero.id}`,
       label: `Leader: ${activeLeader.hero.name} (${activeLeader.skill.name})`,
       shortLabel: isUr
         ? `👑 UR LEAD: ${activeLeader.hero.name.toUpperCase()}`
-        : `👑 LEAD: ${activeLeader.hero.name.toUpperCase()}`,
+        : isElevated
+          ? `👑 SSR+ LEAD: ${activeLeader.hero.name.toUpperCase()}`
+          : `👑 LEAD: ${activeLeader.hero.name.toUpperCase()}`,
       color: isUr ? '#f0abfc' : '#f5c84c',
       desc: activeLeader.skill.description,
     });
@@ -188,16 +216,28 @@ export function getSquadSynergyPills(
       desc: HARMONY_RESONANCE.desc,
       isHarmony: true,
     });
-    return pills;
+  } else {
+    for (const fb of getActiveFactionBonuses(squadIds)) {
+      const def = FACTIONS[fb.faction];
+      pills.push({
+        id: `${fb.faction}_${fb.tier}`,
+        label: `${def.name.split(' ')[0]} Resonance (${fb.count})`,
+        shortLabel: `${def.name.split(' ')[0].toUpperCase()} ×${fb.count}`,
+        color: def.color,
+        desc: fb.tier === 3 ? def.bonus3Desc : def.bonus2Desc,
+      });
+    }
   }
-  for (const fb of getActiveFactionBonuses(squadIds)) {
-    const def = FACTIONS[fb.faction];
+  for (const duo of getActiveSquadFatedDuos(squadIds)) {
+    const pairLabel = duo.heroIds
+      .map((id) => (HERO_MAP[id]?.name ?? id).toUpperCase())
+      .join('×');
     pills.push({
-      id: `${fb.faction}_${fb.tier}`,
-      label: `${def.name.split(' ')[0]} Resonance (${fb.count})`,
-      shortLabel: `${def.name.split(' ')[0].toUpperCase()} ×${fb.count}`,
-      color: def.color,
-      desc: fb.tier === 3 ? def.bonus3Desc : def.bonus2Desc,
+      id: `DUO_${duo.id}`,
+      label: `Fated Duo: ${duo.title}`,
+      shortLabel: `💞 DUO: ${pairLabel}`,
+      color: duo.color,
+      desc: `${duo.loreNote} ${duo.shortBonus}`,
     });
   }
   return pills;
@@ -223,11 +263,20 @@ export function computeHeroStats(
   options?: {
     roster?: Record<string, OwnedHeroState>;
     activePet?: OwnedPetState | null;
+    sanctumSyncedHeroIds?: string[];
   },
 ): ComputedHeroStats {
-  // Balanced RPG growth: Stat(L) = BaseStat * TierMult * LevelMult * AwakeningMult * ConstellationMult * TranscendMult * BondMult
-  const tierMult = TIER_STAT_MULTIPLIER[heroDef.tier] ?? 1.0;
-  const levelMult = 1 + 0.072 * (owned.level - 1);
+  // Balanced RPG growth: Stat(L) = BaseStat * EffectiveTierMult * EffectiveLevelMult * AwakeningMult * ConstellationMult * TranscendMult * BondMult
+  const effectiveTier = getEffectiveHeroTier(heroDef, owned);
+  const tierMult = TIER_STAT_MULTIPLIER[effectiveTier] ?? 1.0;
+  const sanctumResolved = resolveEffectiveHeroLevel(
+    owned,
+    options?.roster,
+    options?.sanctumSyncedHeroIds,
+  );
+  const effectiveLevel = sanctumResolved.effectiveLevel;
+  const isSanctumSynced = sanctumResolved.isSynced;
+  const levelMult = 1 + 0.072 * (effectiveLevel - 1);
   const awakeningMult = 1 + 0.1 * owned.awakening;
   const constBonuses = computeHeroConstellationBonuses(heroDef, owned.constellation ?? 0);
   const constellationMult = 1 + constBonuses.baseStatMultBonus;
@@ -241,6 +290,9 @@ export function computeHeroStats(
   const codexSteps = Math.floor(codexCount / 5);
   const codexBonus = codexSteps * 0.01;
   const c6AccountBonus = computeConstellationAccountBonus(options?.roster).totalPct;
+  const starCoreBonuses = computeStarCoreBonuses(owned, effectiveLevel);
+  const armamentBonuses = computeArmamentBonuses(heroDef, owned.armamentRank ?? 0);
+  const skillMasteryPower = getTotalSkillMasteryPower(owned);
 
   let flatHp =
     heroDef.baseStats.hp * tierMult * levelMult * awakeningMult * constellationMult * transcendMult * bondMult;
@@ -249,32 +301,55 @@ export function computeHeroStats(
   let flatDef =
     heroDef.baseStats.def * tierMult * levelMult * awakeningMult * constellationMult * transcendMult * bondMult;
 
-  let hpPct = codexBonus + c6AccountBonus;
-  let atkPct = codexBonus + c6AccountBonus;
-  let defPct = codexBonus + c6AccountBonus;
+  let hpPct = codexBonus + c6AccountBonus + starCoreBonuses.hpPct + armamentBonuses.hpPct;
+  let atkPct = codexBonus + c6AccountBonus + starCoreBonuses.atkPct + armamentBonuses.atkPct;
+  let defPct = codexBonus + c6AccountBonus + starCoreBonuses.defPct + armamentBonuses.defPct;
   let critRate =
     heroDef.baseStats.critRate +
     constBonuses.critRateBonus +
-    (isTranscended && heroDef.transcendence ? heroDef.transcendence.statSurge.critRateBonus : 0);
+    (isTranscended && heroDef.transcendence ? heroDef.transcendence.statSurge.critRateBonus : 0) +
+    starCoreBonuses.critRate +
+    armamentBonuses.critRate;
   let critDmg =
     (heroDef.baseStats.critDmg ?? 1.5) +
     constBonuses.critDmgBonus +
-    (isTranscended && heroDef.transcendence ? heroDef.transcendence.statSurge.critDmgBonus : 0);
-  let atkSpeedBonus = 0;
-  let cdr = constBonuses.cdrBonus;
-  let healBonus = constBonuses.healShieldBonus;
-  // Awakening Milestone Bonuses: ★3 (+10% Skill DMG), ★6 (+15% Ult DMG) + Constellation Perks
-  let skillDmgBonus = (owned.awakening >= 3 ? 0.1 : 0) + constBonuses.skillDmgBonus;
-  let ultDmgBonus = (owned.awakening >= 6 ? 0.15 : 0) + constBonuses.ultDmgBonus;
-  let finalDmgBonus = constBonuses.finalDmgBonus;
-  let shieldPower = 1.0 + constBonuses.healShieldBonus;
-  let defIgnore = 0;
-  let spRegenBonus = 0;
-  let ultGaugeBonus = constBonuses.ultGaugeBonus;
+    (isTranscended && heroDef.transcendence ? heroDef.transcendence.statSurge.critDmgBonus : 0) +
+    starCoreBonuses.critDmg +
+    armamentBonuses.critDmg;
+  let atkSpeedBonus = starCoreBonuses.atkSpeed + armamentBonuses.atkSpeed;
+  let cdr = constBonuses.cdrBonus + starCoreBonuses.cdr + armamentBonuses.cdr;
+  let healBonus =
+    constBonuses.healShieldBonus + starCoreBonuses.healBonus + armamentBonuses.healBonus;
+  // Awakening Milestone Bonuses: ★3 (+10% Skill DMG), ★6 (+15% Ult DMG) + Constellation + Cores + Armament
+  let skillDmgBonus =
+    (owned.awakening >= 3 ? 0.1 : 0) +
+    constBonuses.skillDmgBonus +
+    starCoreBonuses.skillDmgBonus +
+    armamentBonuses.skillDmgBonus;
+  let ultDmgBonus =
+    (owned.awakening >= 6 ? 0.15 : 0) +
+    constBonuses.ultDmgBonus +
+    starCoreBonuses.ultDmgBonus +
+    armamentBonuses.ultDmgBonus;
+  let finalDmgBonus =
+    constBonuses.finalDmgBonus +
+    starCoreBonuses.finalDmgBonus +
+    armamentBonuses.finalDmgBonus;
+  let shieldPower =
+    1.0 +
+    constBonuses.healShieldBonus +
+    starCoreBonuses.shieldPower +
+    armamentBonuses.shieldPower;
+  let defIgnore = armamentBonuses.defIgnore;
+  let spRegenBonus = starCoreBonuses.spRegenBonus + armamentBonuses.spRegenBonus;
+  let ultGaugeBonus = constBonuses.ultGaugeBonus + starCoreBonuses.ultGaugeBonus;
   let startingGauge = 0;
   let aoeRadiusBonus = 0;
   let dmgBonusVsDebuffed = 0;
-  let breakDmgBonus = constBonuses.breakDmgBonus;
+  let breakDmgBonus =
+    constBonuses.breakDmgBonus +
+    starCoreBonuses.breakDmgBonus +
+    armamentBonuses.breakDmgBonus;
   let startShieldRatio = 0;
 
   // 1. Equipped 4-slot gear + Set count
@@ -491,8 +566,8 @@ export function computeHeroStats(
     ultGaugeBonus += petAura.ultGaugeBonus;
   }
 
-  // 4D. Active Party Leader Skill (Slot 1 — UR & SSR Exclusive; UR superior to SSR!)
-  const partyLeader = getActivePartyLeader(squadIds);
+  // 4D. Active Party Leader Skill (Slot 1 — UR & SSR Exclusive, including Starlight Elevated SSRs!)
+  const partyLeader = getActivePartyLeader(squadIds, options?.roster);
   if (partyLeader) {
     const lb = partyLeader.skill.bonuses;
     if (lb.hpPct) hpPct += lb.hpPct;
@@ -513,8 +588,11 @@ export function computeHeroStats(
   }
 
   const maxHp = Math.round(flatHp * (1 + hpPct));
-  const atk = Math.round(flatAtk * (1 + atkPct));
   const def = Math.round(flatDef * (1 + defPct));
+  // Bulwark Converter Keystone: converts 25% of total DEF directly into flat ATK!
+  const bulwarkConvertedAtk =
+    starCoreBonuses.defToAtkRatio > 0 ? Math.round(def * starCoreBonuses.defToAtkRatio) : 0;
+  const atk = Math.round(flatAtk * (1 + atkPct)) + bulwarkConvertedAtk;
   const clampedCrit = Math.min(0.95, Math.max(0.05, critRate));
   const clampedCdr = Math.min(0.45, cdr);
   const atkSpeed = Number((heroDef.baseStats.atkSpeed * (1 + atkSpeedBonus)).toFixed(2));
@@ -523,11 +601,14 @@ export function computeHeroStats(
     maxHp * 0.24 +
       atk * 3.4 +
       def * 2.4 +
-      (atk * 3.4 + def * 1.2) * sovereignFinalDmgBonus +
+      (atk * 3.4 + def * 1.2) * (sovereignFinalDmgBonus + starCoreBonuses.finalDmgBonus + armamentBonuses.finalDmgBonus) +
       clampedCrit * 950 +
       critDmg * 280 +
       owned.awakening * 480 +
       constBonuses.powerBonus +
+      skillMasteryPower +
+      starCoreBonuses.powerBonus +
+      armamentBonuses.powerBonus +
       (isTranscended ? 1800 : 0) +
       (owned.equippedRelicId ? 450 * (relicRanks[owned.equippedRelicId] ?? 1) : 0),
   );
@@ -555,6 +636,15 @@ export function computeHeroStats(
     dmgBonusVsDebuffed,
     breakDmgBonus,
     startShieldRatio,
+    dmgTakenMod: starCoreBonuses.dmgTakenMod,
+    linkBurstBonus: starCoreBonuses.linkBurstBonus,
+    spRefundChance: starCoreBonuses.spRefundChance,
+    keystoneId: starCoreBonuses.keystoneId,
+    effectiveLevel,
+    isSanctumSynced,
+    effectiveTier,
+    armamentRank: armamentBonuses.rank,
+    armamentAuraTier: armamentBonuses.auraTier,
     activeSets,
     powerRating,
   };

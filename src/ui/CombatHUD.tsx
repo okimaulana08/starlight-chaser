@@ -266,7 +266,7 @@ export const CombatHUD: React.FC<CombatHUDProps> = ({ stageId, onSelectStage, on
           <div className="flex items-center justify-between gap-1.5 ml:gap-1">
             {/* Minimal Floating Stage Plaque */}
             <div
-              className="pointer-events-auto rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 flex items-center gap-1.5 sm:gap-2.5 ml:gap-1.5 border-l-4 min-w-0"
+              className="pointer-events-auto rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 flex items-center gap-1.5 sm:gap-2.5 ml:gap-1.5 border-l-4 min-w-0 overflow-x-auto no-scrollbar"
               style={{
                 borderLeftColor: isWorldBossStage
                   ? '#fb7185'

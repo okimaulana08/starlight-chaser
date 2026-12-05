@@ -199,7 +199,10 @@ export class EnemyAI {
           enemy.burnTickTimer = 1.0;
           let perStack = enemy.maxHp * 0.012;
           if (enemy.def.isBoss) {
-            perStack = Math.min(perStack, Math.max(65, enemy.burnSourceAtk * 0.4));
+            const ignaraUnit = ctx.heroes.find((h) => h.alive && h.heroId === 'ignara');
+            const ignaraArmRank = ignaraUnit?.stats.armamentRank ?? 0;
+            const ignaraCapBoost = ignaraArmRank > 0 ? 1 + (0.15 + (ignaraArmRank - 1) * 0.05) : 1;
+            perStack = Math.min(perStack, Math.max(65, enemy.burnSourceAtk * 0.4 * ignaraCapBoost));
           }
           const burnDmg = Math.max(12, Math.round(perStack * enemy.burnStacks));
           const isInfiniteBoss =

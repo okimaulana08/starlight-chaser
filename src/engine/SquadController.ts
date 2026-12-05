@@ -1,3 +1,4 @@
+import { getHeroSkillLevels, getSkillLevelScaleMult } from '../data/skillMastery';
 import { audioManager } from './AudioManager';
 import {
   advanceSylphaelGalewind,
@@ -492,10 +493,28 @@ export class SquadController {
         }
       }
 
+      const basicLv = getHeroSkillLevels(hero.ownedState).basic;
+      const basicMasteryMult = getSkillLevelScaleMult('basic', basicLv);
+      const sylArmBonusCritDmg =
+        hero.heroId === 'sylphael' && (hero.stats.armamentRank ?? 0) > 0
+          ? 0.12 + ((hero.stats.armamentRank ?? 1) - 1) * 0.03
+          : 0;
+
       const res = ctx.damageEnemy(hero, hitEnemy, {
-        multiplier: mult,
+        multiplier: mult * basicMasteryMult,
         isSkill: false,
+        bonusCritDmg: sylArmBonusCritDmg,
       });
+
+      // Malakhia Astral Armament Passive (Ash-Forged Bastion): basic attacks cleave for extra +35%..+59% DEF magma damage!
+      if (hero.heroId === 'malakhia' && (hero.stats.armamentRank ?? 0) > 0 && hitEnemy.alive) {
+        const armDefMult = 0.35 + ((hero.stats.armamentRank ?? 1) - 1) * 0.06;
+        ctx.damageEnemy(hero, hitEnemy, {
+          multiplier: armDefMult * basicMasteryMult,
+          scalesWithDef: true,
+          isSkill: false,
+        });
+      }
 
       // Astraea UR Ascension Form: basic attacks launch twin prismatic star-lances at up to 2 extra foes (65% ATK)!
       if (hero.heroId === 'astraea' && hero.ascensionTimer > 0) {

@@ -110,6 +110,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     activePetId,
     equipmentInventory,
     unlockedCodexIds,
+    sanctumSyncedHeroIds,
     claimedCodexMilestones,
     claimedRegionChests,
     clearedStages,
@@ -179,7 +180,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             squadIds,
             unlockedCodexIds.length,
             relicRanks,
-            { roster, activePet: activeOwnedPet },
+            { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
           ).powerRating
         );
       }, 0) + getActivePetPower(activePetId, petsMap),
@@ -192,6 +193,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       activeOwnedPet,
       activePetId,
       petsMap,
+      sanctumSyncedHeroIds,
     ],
   );
 

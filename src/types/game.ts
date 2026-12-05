@@ -654,6 +654,42 @@ export interface CombatStatusBadge {
   color: string;
 }
 
+export type SkillSlotKey = 'basic' | 's1' | 's2' | 'ult';
+export type SkillModBranch = 'A' | 'B';
+
+export type StarStatCoreId =
+  | 'SOLAR_EDGE'
+  | 'IRON_CITADEL'
+  | 'TEMPEST_PULSE'
+  | 'SHATTER_POINT'
+  | 'ARCANE_CROWN'
+  | 'VERDANT_HEART';
+
+export type StarKeystoneId =
+  | 'BULWARK_CONVERTER'
+  | 'GLASS_OVERCLOCK'
+  | 'LINK_CATALYST'
+  | 'TACTICAL_BATTERY';
+
+export interface HeroSkillLevels {
+  basic: number; // 1 - 10
+  s1: number; // 1 - 10
+  s2: number; // 1 - 10
+  ult: number; // 1 - 10
+}
+
+export interface HeroSkillMods {
+  s1?: SkillModBranch;
+  s2?: SkillModBranch;
+  ult?: SkillModBranch;
+}
+
+export interface HeroStarCores {
+  statCore1?: StarStatCoreId | null;
+  statCore2?: StarStatCoreId | null;
+  keystone?: StarKeystoneId | null;
+}
+
 export interface OwnedHeroState {
   heroId: string;
   level: number;
@@ -662,6 +698,16 @@ export interface OwnedHeroState {
   constellation?: number; // 0 - 6 (Starlight Constellation upgraded with Hero Shards)
   transcended?: boolean;
   useTranscendedVisual?: boolean;
+  /** Phase 1: Skill Mastery Lv.1-10 per skill slot */
+  skillLevels?: HeroSkillLevels;
+  /** Phase 1: Branching Skill Evolution Mod A/B (unlocked at Skill Lv.5) */
+  skillMods?: HeroSkillMods;
+  /** Phase 2: Star-Core Imprinting (2 Stat Cores + 1 Prismatic Keystone) */
+  starCores?: HeroStarCores;
+  /** Phase 2: Astral Armament Exclusive Signature Weapon Rank (0 = locked, 1..5 = Rank I..V) */
+  armamentRank?: number;
+  /** Phase 3: Starlight Elevation promoted rarity (R -> SR -> SSR at C6 + Awaken ★6) */
+  elevatedTier?: 'SR' | 'SSR';
   shards: number;
   bondLevel: number; // 1 - 10
   equippedRelicId: string | null;
@@ -764,6 +810,9 @@ export interface PlayerSaveState {
   commanderAvatarHeroId?: string;
   commanderFrameId?: string;
   commanderTitleId?: string;
+  /** Phase 1: Resonance Sanctum (Level-Sync Chamber) synced hero IDs & slot capacity */
+  sanctumSyncedHeroIds?: string[];
+  sanctumUnlockedSlots?: number;
   lifetimeLinkBursts: number;
   lastManualSaveAt: number;
 }
@@ -838,6 +887,9 @@ export interface ActiveLinkBurstState {
   heroBColor: string;
   bonusDamageTotal: number;
   breakDamage: number;
+  /** Phase 3: Optional Fated Duo Link metadata when lore-paired heroes chain Ultimates */
+  duoTitle?: string;
+  duoBonusLabel?: string;
 }
 
 export interface HeroBattleReportEntry {

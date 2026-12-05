@@ -51,6 +51,7 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
     equipmentInventory,
     unlockedCodexIds,
     relicRanks,
+    sanctumSyncedHeroIds,
     selectPreset,
     renamePreset,
     setPresetSlot,
@@ -82,11 +83,19 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
         currentHeroIds,
         unlockedCodexIds.length,
         relicRanks,
-        { roster, activePet: activeOwnedPet },
+        { roster, activePet: activeOwnedPet, sanctumSyncedHeroIds },
       ).powerRating;
     }
     return map;
-  }, [roster, equipmentInventory, currentHeroIds, unlockedCodexIds.length, relicRanks, activeOwnedPet]);
+  }, [
+    roster,
+    equipmentInventory,
+    currentHeroIds,
+    unlockedCodexIds.length,
+    relicRanks,
+    activeOwnedPet,
+    sanctumSyncedHeroIds,
+  ]);
 
   const totalPower = useMemo(
     () =>
@@ -101,8 +110,8 @@ export const PartyManagerModal: React.FC<PartyManagerModalProps> = ({ open, onCl
   );
 
   const activeLeader = useMemo(
-    () => getActivePartyLeader(currentHeroIds),
-    [currentHeroIds],
+    () => getActivePartyLeader(currentHeroIds, roster),
+    [currentHeroIds, roster],
   );
   const slot1Hero = HERO_MAP[currentHeroIds[0]] ?? null;
 

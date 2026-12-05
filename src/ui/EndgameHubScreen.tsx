@@ -144,7 +144,11 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
             player.squadIds,
             player.unlockedCodexIds.length,
             player.relicRanks,
-            { roster: player.roster, activePet: activeOwnedPet },
+            {
+              roster: player.roster,
+              activePet: activeOwnedPet,
+              sanctumSyncedHeroIds: player.sanctumSyncedHeroIds,
+            },
           ).powerRating
         );
       }, 0) + getActivePetPower(player.activePetId, petsMap),
@@ -157,6 +161,7 @@ export const EndgameHubScreen: React.FC<EndgameHubScreenProps> = ({
       activeOwnedPet,
       player.activePetId,
       petsMap,
+      player.sanctumSyncedHeroIds,
     ],
   );
 

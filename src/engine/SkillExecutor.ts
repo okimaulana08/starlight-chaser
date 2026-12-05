@@ -1,4 +1,10 @@
 import { Graphics } from 'pixi.js';
+import {
+  getActiveSkillMod,
+  getHeroSkillLevels,
+  getSkillLevelCdTrim,
+  getSkillLevelScaleMult,
+} from '../data/skillMastery';
 import { audioManager } from './AudioManager';
 import { calculateHealAmount, calculateShieldAmount } from './CombatMath';
 import {
@@ -225,7 +231,21 @@ export class SkillExecutor {
       ctx.spawnDamageText(hero.x, hero.y - 52, '+0.5 SP', 0x38bdf8);
     }
 
-    const effectiveCd = Math.max(1.2, skill.cooldown * (1 - hero.stats.cdr));
+    // Phase 2: Tactical Battery Keystone (35% chance to refund +0.5 SP on active skill cast!)
+    if ((hero.stats.spRefundChance ?? 0) > 0 && Math.random() < hero.stats.spRefundChance) {
+      ctx.addSp(0.5);
+      ctx.spawnDamageText(hero.x, hero.y - 64, '⚡ +0.5 SP', 0x34d399);
+    }
+
+    const slotKey: 's1' | 's2' = slot === 1 ? 's1' : 's2';
+    const skillLv = getHeroSkillLevels(hero.ownedState)[slotKey];
+    const cdTrim = getSkillLevelCdTrim(skillLv);
+    const activeMod = getActiveSkillMod(hero.def, hero.ownedState, slotKey);
+    const modCdCut = activeMod?.effect.cdCutPct ?? 0;
+    const effectiveCd = Math.max(
+      1.2,
+      Math.max(1.2, skill.cooldown - cdTrim) * (1 - hero.stats.cdr) * (1 - modCdCut),
+    );
     if (slot === 1) hero.cd1 = effectiveCd;
     else hero.cd2 = effectiveCd;
 
@@ -283,9 +303,69 @@ export class SkillExecutor {
     ty: number,
   ): void {
     const isUlt = slot === 'ULT';
+    const slotKey: 's1' | 's2' | 'ult' = isUlt ? 'ult' : slot === 1 ? 's1' : 's2';
+    const skillLv = getHeroSkillLevels(hero.ownedState)[slotKey];
+    const masteryScale = getSkillLevelScaleMult(slotKey, skillLv);
+    const activeMod = getActiveSkillMod(hero.def, hero.ownedState, slotKey);
+    const modEff = activeMod?.effect;
     const color = hexToNum(hero.def.themeColor);
-    const radius = skill.radius * (1 + hero.stats.aoeRadiusBonus);
+    const radius = skill.radius * (1 + hero.stats.aoeRadiusBonus + (modEff?.aoeRadiusBonus ?? 0));
     const angle = Math.atan2(ty - hero.y, tx - hero.x);
+
+    // Phase 1: Branching Skill Mod Immediate Cast Effects (SP refund, Ult Gauge, Team/Self Buffs, Magma Burst!)
+    if (modEff) {
+      if (modEff.spRefund && modEff.spRefund > 0) {
+        ctx.addSp(modEff.spRefund);
+        ctx.spawnDamageText(hero.x, hero.y - 62, `+${modEff.spRefund.toFixed(1)} SP`, 0x38e8ff);
+      }
+      if (modEff.ultGaugeGain && modEff.ultGaugeGain > 0) {
+        ctx.addUltGauge(modEff.ultGaugeGain, 1);
+        ctx.spawnDamageText(hero.x, hero.y - 74, `+${modEff.ultGaugeGain} ULT`, 0xfde047);
+      }
+      if (modEff.selfAtkSpdBuff && modEff.selfAtkSpdBuff > 0) {
+        hero.atkSpdBuffTimer = Math.max(hero.atkSpdBuffTimer, isUlt ? 6.0 : 4.0);
+        hero.atkSpdBuffValue = Math.max(hero.atkSpdBuffValue, modEff.selfAtkSpdBuff);
+      }
+      if ((modEff.squadAtkBuff ?? 0) > 0 || (modEff.squadCritDmgBuff ?? 0) > 0) {
+        for (const ally of ctx.heroes) {
+          if (!ally.alive) continue;
+          if (modEff.squadAtkBuff) {
+            ally.atkBuffTimer = Math.max(ally.atkBuffTimer, isUlt ? 6.0 : 5.0);
+            ally.atkBuffValue = Math.max(ally.atkBuffValue, modEff.squadAtkBuff);
+          }
+          if (modEff.squadCritDmgBuff) {
+            ally.critDmgBuffTimer = Math.max(ally.critDmgBuffTimer, isUlt ? 6.0 : 5.0);
+            ally.critDmgBuffValue = Math.max(ally.critDmgBuffValue, modEff.squadCritDmgBuff);
+          }
+        }
+      }
+      if (modEff.selfHealPct && modEff.selfHealPct > 0) {
+        if (skill.id === 'malakhia_s2') {
+          for (const ally of ctx.heroes) {
+            if (ally.alive) {
+              ctx.healHero(hero, ally, Math.round(ally.maxHp * modEff.selfHealPct), false);
+            }
+          }
+        } else {
+          ctx.healHero(hero, hero, Math.round(hero.maxHp * modEff.selfHealPct), false);
+        }
+      }
+      if (modEff.malakhiaMagmaBurst && skill.id === 'malakhia_s2') {
+        ctx.spawnRingWave(hero.x, hero.y, 225, 0xf43f5e, 0.45);
+        ctx.spawnDamageText(hero.x, hero.y - 68, '🔥 MAGMA CATACLYSM!', 0xfb7185, true);
+        for (const e of ctx.enemies) {
+          if (e.alive && Math.hypot(e.x - hero.x, e.y - hero.y) <= 230 + e.def.radius) {
+            applyEnemyBurn(e, hero, 2);
+            ctx.damageEnemy(hero, e, {
+              multiplier: 1.9 * masteryScale,
+              scalesWithDef: true,
+              isSkill: true,
+              breakDamage: 16,
+            });
+          }
+        }
+      }
+    }
     hero.facing = tx >= hero.x ? 1 : -1;
     hero.attackSwingDuration = 0.36;
     hero.attackSwingTimer = 0.36;
@@ -475,6 +555,7 @@ export class SkillExecutor {
         ctx.spawnRingWave(centerX, centerY, radius, color, 0.5);
       }
 
+      const supportPotency = masteryScale * (1 + (modEff?.healShieldBonus ?? 0));
       for (const ally of allies) {
         if (skill.effects.includes('HEAL')) {
           const healAmt =
@@ -482,8 +563,8 @@ export class SkillExecutor {
             skill.id === 'clara_ult' ||
             skill.id === 'aurelia_ult' ||
             skill.id === 'noctis_ult'
-              ? Math.round(ally.maxHp * skill.multiplier * (1 + hero.stats.healBonus))
-              : calculateHealAmount(hero.stats.atk, skill.multiplier, hero.stats.healBonus);
+              ? Math.round(ally.maxHp * skill.multiplier * supportPotency * (1 + hero.stats.healBonus))
+              : calculateHealAmount(hero.stats.atk, skill.multiplier * supportPotency, hero.stats.healBonus);
           const overflow = Math.max(0, ally.hp + healAmt - ally.maxHp);
           ctx.healHero(hero, ally, healAmt, true);
 
@@ -522,8 +603,8 @@ export class SkillExecutor {
           if (!isSelfOnly || ally.heroId === hero.heroId) {
             const shieldAmt =
               skill.id === 'clara_s2' || skill.id === 'aurelia_s2'
-                ? Math.round(hero.stats.atk * skill.multiplier * hero.stats.shieldPower)
-                : calculateShieldAmount(hero.maxHp, skill.multiplier, hero.stats.shieldPower);
+                ? Math.round(hero.stats.atk * skill.multiplier * supportPotency * hero.stats.shieldPower)
+                : calculateShieldAmount(hero.maxHp, skill.multiplier * supportPotency, hero.stats.shieldPower);
             ctx.grantShield(
               hero,
               ally,
@@ -1333,6 +1414,20 @@ export class SkillExecutor {
                       ? 1.4
                       : 0;
 
+    const hitSlotKey: 's1' | 's2' | 'ult' = isUlt
+      ? 'ult'
+      : skill.id === hero.def.skills[0].id
+        ? 's1'
+        : 's2';
+    const hitSkillLv = getHeroSkillLevels(hero.ownedState)[hitSlotKey];
+    const hitMasteryScale = getSkillLevelScaleMult(hitSlotKey, hitSkillLv);
+    const hitModEff = getActiveSkillMod(hero.def, hero.ownedState, hitSlotKey)?.effect;
+
+    if (applyCC && hitModEff?.extraDefShred && hitModEff.extraDefShred > 0) {
+      enemy.defShredTimer = Math.max(enemy.defShredTimer, 5.5);
+      enemy.defShredValue = Math.min(0.6, (enemy.defShredValue || 0) + hitModEff.extraDefShred);
+    }
+
     const hasHeavyBreakCC =
       skill.effects.includes('STUN_CANCEL') ||
       skill.effects.includes('FREEZE') ||
@@ -1340,18 +1435,23 @@ export class SkillExecutor {
       skill.effects.includes('PULL') ||
       skill.effects.includes('PROVOKE');
     const breakDamage =
-      (isUlt ? 34 : hasHeavyBreakCC ? 24 : 14) * Math.min(1, Math.max(0.25, scaleFactor));
+      (isUlt ? 34 : hasHeavyBreakCC ? 24 : 14) * Math.min(1, Math.max(0.25, scaleFactor)) +
+      (applyCC ? (hitModEff?.extraBreak ?? 0) : 0);
+
+    const modBonusDmg =
+      (hitModEff?.dmgBonus ?? 0) +
+      (enemy.def.isBoss || enemy.def.isMiniBoss ? (hitModEff?.bossDmgBonus ?? 0) : 0);
 
     const baseSkillMult =
       skill.id === 'veridion_ult' && hero.transcended ? 5.2 : skill.multiplier;
     const res = ctx.damageEnemy(hero, enemy, {
-      multiplier: baseSkillMult * scaleFactor,
+      multiplier: baseSkillMult * hitMasteryScale * scaleFactor,
       scalesWithDef: skill.scalesWithDef,
-      extraAtkMultiplier: extraAtkMult * scaleFactor,
+      extraAtkMultiplier: extraAtkMult * hitMasteryScale * scaleFactor,
       isSkill: true,
       isUlt,
       bonusCritRate:
-        skill.id === 'astraea_s2' && hero.ascensionTimer > 0
+        (skill.id === 'astraea_s2' && hero.ascensionTimer > 0
           ? 1.0
           : skill.id === 'sylphael_s2' && (enemy.verdantBloomTimer > 0 || enemy.isBroken)
             ? 0.25
@@ -1359,9 +1459,10 @@ export class SkillExecutor {
               ? 0.25
               : skill.id === 'zephyrion_s2'
                 ? 0.2
-                : 0,
-      bonusDmgMult: bonusDmg,
-      hitShieldHits: 1,
+                : 0) + (hitModEff?.bonusCritRate ?? 0),
+      bonusCritDmg: hitModEff?.bonusCritDmg ?? 0,
+      bonusDmgMult: bonusDmg + modBonusDmg,
+      hitShieldHits: 1 + (applyCC ? (hitModEff?.extraHitShieldHits ?? 0) : 0),
       breakDamage,
       canTriggerMark: applyCC,
     });
@@ -1379,11 +1480,15 @@ export class SkillExecutor {
       ctx.spawnRingWave(enemy.x, enemy.y, 130, 0xf43f5e, 0.36);
       ctx.spawnDamageText(enemy.x, enemy.y - 54, 'SUPERNOVA PYRE!', 0xfda4af, true);
     }
-    // Ignara UR Passive (Eternal Embers): Active skill striking a 5-stack Burning target triggers Cinder Echo True DMG AoE (2.5s CD) without consuming Burn!
+    // Ignara UR Passive (Eternal Embers): Active skill striking a 5-stack Burning target triggers Cinder Echo True DMG AoE (2.5s CD, reduced by Armament) without consuming Burn!
     if (applyCC && enemy.alive && enemy.burnStacks >= 5) {
       const ignara = ctx.heroes.find((h) => h.alive && h.heroId === 'ignara' && h.cinderEchoCd <= 0);
       if (ignara) {
-        ignara.cinderEchoCd = 2.5;
+        const ignaraArmTrim =
+          (ignara.stats.armamentRank ?? 0) > 0
+            ? 0.4 + ((ignara.stats.armamentRank ?? 1) - 1) * 0.1
+            : 0;
+        ignara.cinderEchoCd = Math.max(1.2, 2.5 - ignaraArmTrim);
         const echoCol = ignara.transcended ? 0xfde047 : 0xf43f5e;
         ctx.spawnRingWave(enemy.x, enemy.y, 175, echoCol, 0.42);
         ctx.spawnDamageText(
