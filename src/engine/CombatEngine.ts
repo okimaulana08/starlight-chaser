@@ -677,6 +677,7 @@ export class CombatEngine {
         cinderEchoCd: 0,
         temporalEchoCd: 0,
         thornmailCd: 0,
+        arcturusRadianceCd: 0,
         cauterizeTimer: 0,
         lyraPassiveCd: 0,
         claraPassiveCd: 0,
@@ -1456,9 +1457,9 @@ export class CombatEngine {
     if (attacker.critBuffTimer > 0) critRate += attacker.critBuffValue;
     if (attacker.critDmgBuffTimer > 0) critDmg += attacker.critDmgBuffValue;
 
-    // Ignara UR Passive (Eternal Embers): Burning enemies take +20% Crit DMG from all allies!
+    // Ignara UR Passive (Eternal Embers): Burning enemies take +15% Crit DMG from all allies!
     if (enemy.burnStacks > 0 && this.ctx.heroes.some((h) => h.alive && h.heroId === 'ignara')) {
-      critDmg += 0.2;
+      critDmg += 0.15;
     }
     // Pyra SR Passive (Cauterize): While any enemy is Burning & Pyra is alive, all allies gain +8% Crit Rate!
     if (
@@ -1662,7 +1663,7 @@ export class CombatEngine {
           ? 0.25 + ((attacker.stats.armamentRank ?? 1) - 1) * 0.07
           : 0;
       this.handleDamageEnemy(attacker, enemy, {
-        multiplier: 0.85 + vaelenArmBonus,
+        multiplier: 1.15 + vaelenArmBonus,
         isTrueDamage: true,
         isSkill: false,
         canTriggerMark: false,
@@ -1833,8 +1834,9 @@ export class CombatEngine {
         attacker.defShredTimer = 5.0;
         attacker.defShredValue = Math.max(attacker.defShredValue, 0.15);
       }
-      // Arcturus Passive (Hollow Radiance): shielded hits reflect 60% DEF True DMG & restore +2.0 Ult Gauge!
-      if (hero.heroId === 'arcturus' && attacker && attacker.alive) {
+      // Arcturus Passive (Hollow Radiance): shielded hits reflect 60% DEF True DMG & restore +2.0 Ult Gauge (1.2s internal CD)!
+      if (hero.heroId === 'arcturus' && hero.arcturusRadianceCd <= 0 && attacker && attacker.alive) {
+        hero.arcturusRadianceCd = 1.2;
         this.ctx.addUltGauge(2.0, 1);
         this.pool.spawnRingWave(hero.x, hero.y, 120, 0xf5c84c, 0.34);
         this.pool.spawnBeam(hero.x, hero.y - 26, attacker.x, attacker.y - 24, 0xfde047, 8);
@@ -2189,10 +2191,13 @@ export class CombatEngine {
           const isSylphaelGale = owner.heroId === 'sylphael';
           const isIgnaraPyre = owner.heroId === 'ignara';
           const aliveFoes = this.ctx.enemies.filter((e) => e.alive);
+          const sortedFoes = [...aliveFoes].sort(
+            (a, b) => (b.def.isBoss ? 1 : 0) - (a.def.isBoss ? 1 : 0),
+          );
           const targets =
             isVelarisRift || isMalakhiaEclipse || isSylphaelGale
-              ? [...aliveFoes].sort((a, b) => (b.def.isBoss ? 1 : 0) - (a.def.isBoss ? 1 : 0)).slice(0, owner.transcended ? 3 : 2)
-              : aliveFoes.slice(0, owner.transcended ? 4 : 3);
+              ? sortedFoes.slice(0, owner.transcended ? 3 : 2)
+              : sortedFoes.slice(0, owner.transcended ? 4 : 3);
           const cols = isMalakhiaEclipse
             ? owner.transcended
               ? [0xfbbf24, 0xff3355, 0xf97316]
@@ -2239,8 +2244,8 @@ export class CombatEngine {
                   : 1.0
                 : isIgnaraPyre
                   ? owner.transcended
-                    ? 1.25
-                    : 0.95
+                    ? 1.05
+                    : 0.8
                   : isSylphaelGale
                     ? owner.transcended
                       ? 1.1
@@ -2250,8 +2255,8 @@ export class CombatEngine {
                         ? 1.05
                         : 0.85
                       : owner.transcended
-                        ? 0.92
-                        : 0.75,
+                        ? 1.08
+                        : 0.85,
               scalesWithDef: isMalakhiaEclipse,
               isSkill: true,
               isTrueDamage: isVelarisRift,

@@ -191,7 +191,7 @@ export class EnemyAI {
       enemy.atkDownTimer = Math.max(0, enemy.atkDownTimer - dt);
       if (enemy.atkDownTimer <= 0) enemy.atkDownValue = 0;
 
-      // Burn DoT ticks (GDD: 1.2% Max HP/s per stack, capped at 40% source offense per stack vs Boss; credits owner hero & Raid Score!)
+      // Burn DoT ticks (Balanced: 1.2% Max HP/s per stack, capped at 20% source offense per stack vs Boss = 100%/s at 5 stacks; credits owner hero & Raid Score!)
       if (enemy.burnStacks > 0) {
         enemy.burnTimer -= dt;
         enemy.burnTickTimer -= dt;
@@ -202,7 +202,7 @@ export class EnemyAI {
             const ignaraUnit = ctx.heroes.find((h) => h.alive && h.heroId === 'ignara');
             const ignaraArmRank = ignaraUnit?.stats.armamentRank ?? 0;
             const ignaraCapBoost = ignaraArmRank > 0 ? 1 + (0.15 + (ignaraArmRank - 1) * 0.05) : 1;
-            perStack = Math.min(perStack, Math.max(65, enemy.burnSourceAtk * 0.4 * ignaraCapBoost));
+            perStack = Math.min(perStack, Math.max(45, enemy.burnSourceAtk * 0.2 * ignaraCapBoost));
           }
           const burnDmg = Math.max(12, Math.round(perStack * enemy.burnStacks));
           const isInfiniteBoss =

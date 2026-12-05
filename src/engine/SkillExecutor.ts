@@ -249,10 +249,10 @@ export class SkillExecutor {
     if (slot === 1) hero.cd1 = effectiveCd;
     else hero.cd2 = effectiveCd;
 
-    // Astraea UR Passive (Crown of Six Stars): Any ally casting an active skill ignites 1 Starlight Blade (6 stacks, or 5 when Transcended)!
+    // Astraea UR Passive (Crown of Six Stars): Any ally casting an active skill ignites 1 Starlight Blade (5 stacks, or 4 when Transcended)!
     const astraea = ctx.heroes.find((h) => h.alive && h.heroId === 'astraea');
     if (astraea) {
-      const neededStacks = astraea.transcended ? 5 : 6;
+      const neededStacks = astraea.transcended ? 4 : 5;
       astraea.starlightBlades = Math.min(neededStacks, astraea.starlightBlades + 1);
       if (astraea.starlightBlades >= neededStacks) {
         astraea.starlightBlades = 0;
@@ -277,7 +277,7 @@ export class SkillExecutor {
           }
           ctx.spawnRingWave(target.x, target.y, astraea.transcended ? 155 : 130, astraea.transcended ? 0xfde047 : 0xe879f9, 0.45);
           ctx.damageEnemy(astraea, target, {
-            multiplier: astraea.transcended ? 2.6 : 2.2,
+            multiplier: astraea.transcended ? 3.4 : 2.8,
             isSkill: true,
             isTrueDamage: true,
             hitShieldHits: 6,
@@ -577,9 +577,9 @@ export class SkillExecutor {
             ally.atkBuffValue = Math.max(ally.atkBuffValue, 0.12);
           }
 
-          // Veridion S1 (Sanctuary Chime): excess Overheal converts into an Emerald Shield (up to 15% Max HP)
+          // Veridion S1 (Sanctuary Chime): excess Overheal converts into an Emerald Shield (up to 18% Max HP)
           if (skill.id === 'veridion_s1' && overflow > 0) {
-            ctx.grantShield(hero, ally, Math.min(Math.round(ally.maxHp * 0.15), overflow), false);
+            ctx.grantShield(hero, ally, Math.min(Math.round(ally.maxHp * 0.18), overflow), false);
           }
 
           if (skill.id === 'lyra_s1' || skill.id === 'aurelia_s2') {
@@ -622,11 +622,13 @@ export class SkillExecutor {
         }
 
         if (skill.effects.includes('ATK_BUFF')) {
-          ally.atkBuffTimer = isUlt ? (skill.id === 'aurelia_ult' ? 9.0 : 8.0) : skill.id === 'pyra_s1' ? 5.0 : 6.0;
+          ally.atkBuffTimer = isUlt ? 8.0 : skill.id === 'pyra_s1' ? 5.0 : 6.0;
           ally.atkBuffValue =
             skill.id === 'aurelia_ult'
-              ? 0.25
-              : skill.id === 'veridion_s1' || skill.id === 'pyra_s1'
+              ? 0.2
+              : skill.id === 'aurelia_s1'
+                ? 0.16
+                : skill.id === 'veridion_s1' || skill.id === 'pyra_s1'
                 ? 0.15
                 : skill.id === 'noctis_ult'
                   ? 0.18
@@ -635,7 +637,7 @@ export class SkillExecutor {
                     : 0.18;
         }
         if (skill.effects.includes('INVINCIBLE')) {
-          ally.invincibleTimer = skill.id === 'aurelia_ult' ? 2.0 : 1.5;
+          ally.invincibleTimer = 1.5;
         }
         if (skill.effects.includes('DAMAGE_REDUCE')) {
           ally.dmgReduceTimer = 6.0;
@@ -833,8 +835,8 @@ export class SkillExecutor {
           : '❖ HEAVEN-SPLITTING MONSOON — GALE DOMAIN (+25% SQUAD ATKSPD)! ❖',
       );
     } else if (skill.id === 'ignara_ult') {
-      // UR PYRE AVATAR (10s, or 13s Transcended!): erupts crimson phoenix flames & refreshes Burn!
-      const domDur = hero.transcended ? 13.0 : 10.0;
+      // UR PYRE AVATAR (9s, or 12s Transcended!): erupts crimson phoenix flames & refreshes Burn!
+      const domDur = hero.transcended ? 12.0 : 9.0;
       ctx.addZone({
         id: `ignara_pyre_${Date.now()}`,
         kind: 'CELESTIAL_DOMAIN',
@@ -932,7 +934,7 @@ export class SkillExecutor {
     } else if (skill.id === 'veridion_ult') {
       // UR EDEN OF THE FALLEN STAR: 8s World-Tree Dome (11s Transcended!) + Squad Heal + Invincible + HoT + Crit/ATK Surge + SP!
       const domeDur = hero.transcended ? 11.0 : 8.0;
-      const invDur = hero.transcended ? 2.0 : 1.5;
+      const invDur = hero.transcended ? 2.5 : 2.0;
       const spGain = hero.transcended ? 2.0 : 1.5;
       for (const ally of ctx.heroes) {
         if (!ally.alive) continue;
@@ -1261,7 +1263,10 @@ export class SkillExecutor {
                 ? 0.22
                 : skill.id === 'astraea_s1' || skill.id === 'seraphina_s1' || skill.id === 'ignara_s2'
                   ? 0.2
-                  : skill.id === 'ignis_s1' || skill.id === 'ignis_ult' || skill.id === 'sylphael_s1'
+                  : skill.id === 'ignis_s1' ||
+                      skill.id === 'ignis_ult' ||
+                      skill.id === 'sylphael_s1' ||
+                      skill.id === 'vespera_s1'
                     ? 0.18
                     : skill.id === 'khorvus_s1'
                       ? 0.15
@@ -1305,6 +1310,7 @@ export class SkillExecutor {
                       skill.id === 'draven_s1' ||
                       skill.id === 'ignis_s1' ||
                       skill.id === 'khorvus_s1' ||
+                      skill.id === 'vespera_s1' ||
                       skill.id === 'pyra_s2' ||
                       skill.id === 'pyra_ult'
                     ? 2
@@ -1382,7 +1388,7 @@ export class SkillExecutor {
       bonusDmg += skill.id === 'khorvus_ult' ? 0.35 : 0.4;
     }
     if (skill.id === 'khorvus_s2' && enemy.burnStacks > 0) {
-      bonusDmg += 0.25 * enemy.burnStacks;
+      bonusDmg += 0.16 * enemy.burnStacks;
       if (applyCC) {
         ctx.spawnBurst(enemy.x, enemy.y - 24, 0xf97316, 14, 38);
         ctx.spawnDamageText(enemy.x, enemy.y - 54, 'PYRE VERDICT!', 0xfb923c, true);
@@ -1470,17 +1476,18 @@ export class SkillExecutor {
     if (hero.heroId === 'sylphael' && res.isCrit && enemy.alive) {
       advanceSylphaelGalewind(ctx, hero, enemy);
     }
-    // Ignara S2 (Supernova Detonation): +55% ATK per Burn stack WITHOUT consuming Burn!
+    // Ignara S2 (Supernova Detonation): +35% ATK per Burn stack WITHOUT consuming Burn (scales with Mastery & Mod A)!
     if (applyCC && skill.id === 'ignara_s2' && enemy.alive && enemy.burnStacks > 0) {
       ctx.damageEnemy(hero, enemy, {
-        multiplier: 0.55 * enemy.burnStacks,
+        multiplier: 0.35 * enemy.burnStacks * hitMasteryScale,
         isSkill: true,
+        bonusDmgMult: modBonusDmg,
         canTriggerMark: false,
       });
       ctx.spawnRingWave(enemy.x, enemy.y, 130, 0xf43f5e, 0.36);
       ctx.spawnDamageText(enemy.x, enemy.y - 54, 'SUPERNOVA PYRE!', 0xfda4af, true);
     }
-    // Ignara UR Passive (Eternal Embers): Active skill striking a 5-stack Burning target triggers Cinder Echo True DMG AoE (2.5s CD, reduced by Armament) without consuming Burn!
+    // Ignara UR Passive (Eternal Embers): Active skill striking a 5-stack Burning target triggers Cinder Echo True DMG AoE (3.5s CD, reduced by Armament) without consuming Burn!
     if (applyCC && enemy.alive && enemy.burnStacks >= 5) {
       const ignara = ctx.heroes.find((h) => h.alive && h.heroId === 'ignara' && h.cinderEchoCd <= 0);
       if (ignara) {
@@ -1488,7 +1495,7 @@ export class SkillExecutor {
           (ignara.stats.armamentRank ?? 0) > 0
             ? 0.4 + ((ignara.stats.armamentRank ?? 1) - 1) * 0.1
             : 0;
-        ignara.cinderEchoCd = Math.max(1.2, 2.5 - ignaraArmTrim);
+        ignara.cinderEchoCd = Math.max(2.0, 3.5 - ignaraArmTrim);
         const echoCol = ignara.transcended ? 0xfde047 : 0xf43f5e;
         ctx.spawnRingWave(enemy.x, enemy.y, 175, echoCol, 0.42);
         ctx.spawnDamageText(
@@ -1501,7 +1508,7 @@ export class SkillExecutor {
         for (const foe of ctx.enemies) {
           if (foe.alive && Math.hypot(foe.x - enemy.x, foe.y - enemy.y) <= 180 + foe.def.radius) {
             ctx.damageEnemy(ignara, foe, {
-              multiplier: ignara.transcended ? 1.55 : 1.2,
+              multiplier: ignara.transcended ? 1.3 : 1.0,
               isSkill: true,
               isTrueDamage: true,
               breakDamage: 12,
@@ -1515,22 +1522,38 @@ export class SkillExecutor {
     if (skill.id === 'velaris_s1' && res.damage > 0 && hero.alive) {
       ctx.healHero(hero, hero, Math.max(1, Math.round(res.damage * 0.15)), false);
     }
-    // Vespera S2 (Ember Cluster Barrage): Thermal Mini-Detonation on targets with 3+ Burn stacks WITHOUT consuming Burn!
+    // Vespera S2 (Ember Cluster Barrage): Thermal Mini-Detonation (+30% ATK per Burn stack) on 3+ Burn targets WITHOUT consuming Burn!
     if (applyCC && skill.id === 'vespera_s2' && enemy.alive && enemy.burnStacks >= 3) {
       ctx.damageEnemy(hero, enemy, {
-        multiplier: 0.65 * enemy.burnStacks,
+        multiplier: 0.3 * enemy.burnStacks * hitMasteryScale,
         isSkill: true,
+        bonusDmgMult: modBonusDmg,
         canTriggerMark: false,
       });
       ctx.spawnBurst(enemy.x, enemy.y - 24, 0xff4d2e, 14, 38);
       ctx.spawnDamageText(enemy.x, enemy.y - 52, 'THERMAL DETONATE!', 0xfdba74, true);
     }
-    // Khorvus Passive (Cinder Carrion): Active skills vs enemies with 3+ Burn stacks unleash an Ember Crow (70% ATK + 15% DEF Shred)!
+    // Vespera Ult (Caldera Orbital Cannon): Detonates all Burn stacks (+35% ATK per stack) across the corridor!
+    if (applyCC && skill.id === 'vespera_ult' && enemy.alive && enemy.burnStacks > 0) {
+      const stacks = enemy.burnStacks;
+      enemy.burnStacks = 0;
+      enemy.burnTimer = 0;
+      ctx.damageEnemy(hero, enemy, {
+        multiplier: 0.35 * stacks * hitMasteryScale,
+        isSkill: true,
+        isUlt: true,
+        bonusDmgMult: modBonusDmg,
+        canTriggerMark: false,
+      });
+      ctx.spawnRingWave(enemy.x, enemy.y, 135, 0xf97316, 0.38);
+      ctx.spawnDamageText(enemy.x, enemy.y - 56, 'ORBITAL DETONATE!', 0xfdba74, true);
+    }
+    // Khorvus Passive (Cinder Carrion): Active skills vs enemies with 3+ Burn stacks unleash an Ember Crow (45% ATK + 15% DEF Shred)!
     if (applyCC && hero.heroId === 'khorvus' && enemy.alive && enemy.burnStacks >= 3) {
       enemy.defShredTimer = Math.max(enemy.defShredTimer, 5.0);
       enemy.defShredValue = Math.max(enemy.defShredValue, 0.15);
       ctx.damageEnemy(hero, enemy, {
-        multiplier: 0.7,
+        multiplier: 0.45,
         isSkill: true,
         canTriggerMark: false,
       });
@@ -1696,9 +1719,16 @@ export class SkillExecutor {
       }
 
       // Tanks with a pure-shield S2 (Malakhia, Draven, Bram, Garrick, Titus) cast offensive S1 BEFORE S2,
-      // and only spend SP on pure-shield S2 when the squad actually needs shielding!
+      // and Burn-detonator DPS (Ignara, Khorvus, Vespera, Nyx, Ignis) cast Burn-builder S1 BEFORE S2 when target has < 3 Burn stacks!
       const s2IsPureShield = isPureSelfShield(h.def.skills[1]);
-      const slotOrder: ReadonlyArray<1 | 2> = s2IsPureShield ? [1, 2] : [2, 1];
+      const needsBurnSetup =
+        (h.heroId === 'ignara' ||
+          h.heroId === 'khorvus' ||
+          h.heroId === 'vespera' ||
+          h.heroId === 'nyx' ||
+          h.heroId === 'ignis') &&
+        primaryTarget.burnStacks < 3;
+      const slotOrder: ReadonlyArray<1 | 2> = s2IsPureShield || needsBurnSetup ? [1, 2] : [2, 1];
       for (const slot of slotOrder) {
         const sk = h.def.skills[slot - 1];
         if (isPureSelfShield(sk) && !squadNeedsShield) continue;

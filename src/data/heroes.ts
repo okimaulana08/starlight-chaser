@@ -162,11 +162,11 @@ export const HEROES: HeroDef[] = [
     sovereignAura: {
       name: 'Covenant of the Undying Pyre',
       description:
-        'Celestial Wildcard: harmonizes with your squad’s Faction Resonance or completes 4-Faction Harmony. Grants all allies +14% Final DMG, +18% Skill DMG, +20% DMG vs Debuffed enemies, and upgrades Ignara Starlight Link Bursts to +50% Bonus DMG.',
+        'Celestial Wildcard: harmonizes with your squad’s Faction Resonance or completes 4-Faction Harmony. Grants all allies +14% Final DMG, +12% Skill DMG, +12% DMG vs Debuffed enemies, and upgrades Ignara Starlight Link Bursts to +50% Bonus DMG.',
       squadFinalDmgBonus: 0.14,
       squadCritDmgBonus: 0,
-      squadSkillDmgBonus: 0.18,
-      squadDmgVsDebuffedBonus: 0.2,
+      squadSkillDmgBonus: 0.12,
+      squadDmgVsDebuffedBonus: 0.12,
       linkBurstBonus: 0.5,
       wildcardFaction: true,
     },
@@ -185,7 +185,7 @@ export const HEROES: HeroDef[] = [
       id: 'eternal_embers',
       name: 'Eternal Embers',
       description:
-        'While Ignara is alive, Burning enemies take +20% Crit DMG from all allies. Whenever an active skill strikes a 5-stack Burning target, Ignara triggers Cinder Echo (120% ATK True DMG AoE; 155% Transcended, 2.5s CD) without consuming Burn stacks.',
+        'While Ignara is alive, Burning enemies take +15% Crit DMG from all allies. Whenever an active skill strikes a 5-stack Burning target, Ignara triggers Cinder Echo (100% ATK True DMG AoE; 130% Transcended, 3.5s CD) without consuming Burn stacks.',
     },
     skills: [
       {
@@ -207,13 +207,13 @@ export const HEROES: HeroDef[] = [
         id: 'ignara_s2',
         name: 'Supernova Detonation',
         description:
-          'Ignites all active Burn marks in a colossal crimson blast (250% ATK + 55% ATK per Burn stack) WITHOUT consuming Burn, while shredding enemy DEF by 20% (5s).',
+          'Ignites all active Burn marks in a colossal crimson blast (210% ATK + 35% ATK per Burn stack) WITHOUT consuming Burn, while shredding enemy DEF by 20% (5s).',
         spCost: 2,
         cooldown: 9.5,
         aimType: 'CIRCLE',
         range: 380,
         radius: 205,
-        multiplier: 2.5,
+        multiplier: 2.1,
         effects: ['BURN', 'DEF_SHRED'],
         vfxKey: 'ignara_s2',
       },
@@ -222,14 +222,14 @@ export const HEROES: HeroDef[] = [
       id: 'ignara_ult',
       name: 'Cataclysm of the Crimson Phoenix',
       description:
-        'Summons twin obsidian-flame Phoenixes to scour the arena in 7 blazing waves (660% ATK, Stun Cancel & 5 Burn stacks), awakening a 10s Pyre Avatar (13s Transcended) that erupts crimson flames every 1.2s (95% ATK; 125% Transcended) and refreshes Burn.',
+        'Summons twin obsidian-flame Phoenixes to scour the arena in 7 blazing waves (640% ATK, Stun Cancel & 5 Burn stacks), awakening a 9s Pyre Avatar (12s Transcended) that erupts crimson flames every 1.2s (80% ATK; 105% Transcended) and refreshes Burn.',
       spCost: 0,
       gaugeCost: 50,
       cooldown: 22,
       aimType: 'CIRCLE',
       range: 420,
       radius: 275,
-      multiplier: 6.6,
+      multiplier: 6.4,
       hitCount: 7,
       effects: ['MULTI_HIT', 'BURN', 'STUN_CANCEL'],
       vfxKey: 'ult_ignara',
@@ -251,7 +251,7 @@ export const HEROES: HeroDef[] = [
       formTitle: 'Empyrean Empress of the Solar Pyre',
       quote: 'Behold the twin solar phoenixes—even shattered stars bow to the Eternal Pyre!',
       summary:
-        'Unlocks Max Lv.100, +20% Base HP/ATK/DEF, +8% Crit Rate, +20% Crit DMG, Full-Body Empyrean Solar Pyre Visuals, upgraded Sovereign Aura (+18% Final DMG / +25% Skill DMG / +28% DMG vs Debuffed / +70% Link Burst), 155% Cinder Echo True DMG, and 13s rapid Pyre Avatar.',
+        'Unlocks Max Lv.100, +20% Base HP/ATK/DEF, +8% Crit Rate, +20% Crit DMG, Full-Body Empyrean Solar Pyre Visuals, upgraded Sovereign Aura (+18% Final DMG / +16% Skill DMG / +18% DMG vs Debuffed / +70% Link Burst), 130% Cinder Echo True DMG, and 12s rapid Pyre Avatar.',
       maxLevelCap: 100,
       statSurge: {
         baseStatMultBonus: 0.2,
@@ -261,11 +261,11 @@ export const HEROES: HeroDef[] = [
       upgradedSovereignAura: {
         name: 'Empyrean Solar Pyre',
         description:
-          'Transcended Celestial Wildcard: harmonizes Faction Resonance or 4-Faction Harmony. Grants all allies +18% Final DMG, +25% Skill DMG, +28% DMG vs Debuffed enemies, and upgrades Ignara Starlight Link Bursts to +70% Bonus DMG.',
+          'Transcended Celestial Wildcard: harmonizes Faction Resonance or 4-Faction Harmony. Grants all allies +18% Final DMG, +16% Skill DMG, +18% DMG vs Debuffed enemies, and upgrades Ignara Starlight Link Bursts to +70% Bonus DMG.',
         squadFinalDmgBonus: 0.18,
         squadCritDmgBonus: 0,
-        squadSkillDmgBonus: 0.25,
-        squadDmgVsDebuffedBonus: 0.28,
+        squadSkillDmgBonus: 0.16,
+        squadDmgVsDebuffedBonus: 0.18,
         linkBurstBonus: 0.7,
       },
       assets: {
@@ -329,13 +329,13 @@ export const HEROES: HeroDef[] = [
         id: 'veridion_s1',
         name: 'Sanctuary Chime',
         description:
-          'Rings the primordial lotus lantern to heal all allies for 185% ATK, converting excess Overheal into an Emerald Shield (up to 15% Max HP) and granting +15% ATK Buff (6s).',
+          'Rings the primordial lotus lantern to heal all allies for 200% ATK, converting excess Overheal into an Emerald Shield (up to 18% Max HP) and granting +15% ATK Buff (6s).',
         spCost: 1,
         cooldown: 5.5,
         aimType: 'SELF',
         range: 0,
         radius: 520,
-        multiplier: 1.85,
+        multiplier: 2.0,
         effects: ['HEAL', 'SHIELD', 'ATK_BUFF'],
         vfxKey: 'veridion_s1',
       },
@@ -359,7 +359,7 @@ export const HEROES: HeroDef[] = [
       id: 'veridion_ult',
       name: 'Eden of the Fallen Star',
       description:
-        'Unfurls an 8s Primordial World-Tree Dome (11s Transcended) across the battlefield — healing all allies (310% ATK), granting 1.5s Invulnerability (2.0s Transcended), Regen HoT & +25% Crit Rate/DMG surge, while blasting enemies for 420% ATK (520% Transcended) radiant starlight.',
+        'Unfurls an 8s Primordial World-Tree Dome (11s Transcended) across the battlefield — healing all allies (310% ATK), granting 2.0s Invulnerability (2.5s Transcended), Regen HoT & +25% Crit Rate/DMG surge, while blasting enemies for 420% ATK (520% Transcended) radiant starlight.',
       spCost: 0,
       gaugeCost: 45,
       cooldown: 22,
@@ -435,9 +435,9 @@ export const HEROES: HeroDef[] = [
     sovereignAura: {
       name: 'Sovereign Authority',
       description:
-        'Celestial Wildcard: harmonizes with your squad’s Faction Resonance or completes 4-Faction Harmony. Grants all allies +12% Final DMG, +10% Crit DMG, and upgrades Astraea Starlight Link Bursts to +50% Bonus DMG.',
-      squadFinalDmgBonus: 0.12,
-      squadCritDmgBonus: 0.1,
+        'Celestial Wildcard: harmonizes with your squad’s Faction Resonance or completes 4-Faction Harmony. Grants all allies +14% Final DMG, +14% Crit DMG, and upgrades Astraea Starlight Link Bursts to +50% Bonus DMG.',
+      squadFinalDmgBonus: 0.14,
+      squadCritDmgBonus: 0.14,
       linkBurstBonus: 0.5,
       wildcardFaction: true,
     },
@@ -456,7 +456,7 @@ export const HEROES: HeroDef[] = [
       id: 'crown_of_six_stars',
       name: 'Crown of Six Stars',
       description:
-        'Whenever any ally casts an active skill, Astraea ignites 1 Starlight Blade (max 6). At 6 stacks, all blades unleash a True Cosmic Barrage (220% ATK True DMG) and restore +0.6 SP to the squad.',
+        'Whenever any ally casts an active skill, Astraea ignites 1 Starlight Blade (max 5; 4 when Transcended). At max stacks, all blades unleash a True Cosmic Barrage (280% ATK True DMG; 340% Transcended) and restore +0.6 SP to the squad.',
     },
     skills: [
       {
@@ -477,13 +477,13 @@ export const HEROES: HeroDef[] = [
         id: 'astraea_s2',
         name: 'Prismatic Judgment',
         description:
-          'Drops 6 crystalline constellation lances (320% ATK total, Multi-Hit, +40% Execute vs <35% HP) while shrouding the squad in a 15% Max HP Starlight Aegis (5s). Guaranteed Critical Hits during Ascension Form.',
+          'Drops 6 crystalline constellation lances (360% ATK total, Multi-Hit, +40% Execute vs <35% HP) while shrouding the squad in a 15% Max HP Starlight Aegis (5s). Guaranteed Critical Hits during Ascension Form.',
         spCost: 2,
         cooldown: 10,
         aimType: 'CIRCLE',
         range: 400,
         radius: 200,
-        multiplier: 3.2,
+        multiplier: 3.6,
         hitCount: 6,
         effects: ['MULTI_HIT', 'EXECUTE', 'SHIELD'],
         vfxKey: 'astraea_s2',
@@ -493,7 +493,7 @@ export const HEROES: HeroDef[] = [
       id: 'astraea_ult',
       name: 'Edict of the Shattered Sky',
       description:
-        'Shatters the celestial vault for 640% ATK (8 hits), Freezing non-bosses (2.5s) and expanding a 9s Celestial Domain: Astraea transforms into her radiant 6-winged Ascension Form, orbital star-lances rain every 1.2s (75% ATK AoE), and all allies gain +20% ATK & +15% AtkSpd.',
+        'Shatters the celestial vault for 640% ATK (8 hits), Freezing non-bosses (2.5s) and expanding a 9s Celestial Domain: Astraea transforms into her radiant 6-winged Ascension Form (twin star-lances converge on Bosses), orbital star-lances rain every 1.2s (85% ATK; 108% Transcended), and all allies gain +20% ATK & +15% AtkSpd.',
       spCost: 0,
       gaugeCost: 50,
       cooldown: 22,
@@ -523,7 +523,7 @@ export const HEROES: HeroDef[] = [
       formTitle: 'Empyrean Archon of the Shattered Sky',
       quote: 'Beyond six stars lies the Empyrean Throne—behold the unbroken Fifth Pillar!',
       summary:
-        'Unlocks Max Lv.100, +20% Base HP/ATK/DEF, +8% Crit Rate, +20% Crit DMG, Transcended Empyrean Visuals (Card, Lobby & Battle), upgraded Sovereign Authority (+18% Final DMG / +20% Crit DMG / +70% Link Burst), 5-stack Six-Star Barrage, and 12s rapid Celestial Domain.',
+        'Unlocks Max Lv.100, +20% Base HP/ATK/DEF, +8% Crit Rate, +20% Crit DMG, Transcended Empyrean Visuals (Card, Lobby & Battle), upgraded Sovereign Authority (+18% Final DMG / +22% Crit DMG / +70% Link Burst), 5-stack Six-Star Barrage, and 12s rapid Celestial Domain.',
       maxLevelCap: 100,
       statSurge: {
         baseStatMultBonus: 0.2,
@@ -533,9 +533,9 @@ export const HEROES: HeroDef[] = [
       upgradedSovereignAura: {
         name: 'Empyrean Sovereign Authority',
         description:
-          'Transcended Celestial Wildcard: harmonizes Faction Resonance or 4-Faction Harmony. Grants all allies +18% Final DMG, +20% Crit DMG, and upgrades Astraea Starlight Link Bursts to +70% Bonus DMG.',
+          'Transcended Celestial Wildcard: harmonizes Faction Resonance or 4-Faction Harmony. Grants all allies +18% Final DMG, +22% Crit DMG, and upgrades Astraea Starlight Link Bursts to +70% Bonus DMG.',
         squadFinalDmgBonus: 0.18,
-        squadCritDmgBonus: 0.2,
+        squadCritDmgBonus: 0.22,
         linkBurstBonus: 0.7,
       },
       assets: {
@@ -1047,7 +1047,7 @@ export const HEROES: HeroDef[] = [
       id: 'hollow_radiance',
       name: 'Hollow Radiance',
       description:
-        'Whenever Arcturus absorbs a hit while shielded, radiant starfire erupts back at the attacker (60% DEF True DMG) and restores +2.0 Ultimate Gauge.',
+        'Whenever Arcturus absorbs a hit while shielded, radiant starfire erupts back at the attacker (60% DEF True DMG) and restores +2.0 Ultimate Gauge (1.2s internal cooldown).',
     },
     skills: [
       {
@@ -1144,20 +1144,20 @@ export const HEROES: HeroDef[] = [
       id: 'cinder_carrion',
       name: 'Cinder Carrion',
       description:
-        'Khorvus’s active skills always inflict Burn (max 5 stacks). Against enemies with 3+ Burn stacks, every skill triggers an automatic Ember Crow detonation (70% ATK bonus damage) and shreds DEF by 15%.',
+        'Khorvus’s active skills always inflict Burn (max 5 stacks). Against enemies with 3+ Burn stacks, every skill triggers an automatic Ember Crow detonation (45% ATK bonus damage) and shreds DEF by 15%.',
     },
     skills: [
       {
         id: 'khorvus_s1',
         name: 'Flock of Embers',
         description:
-          'Unleashes 4 blazing ember-ravens across the target area for 210% ATK total (4-Hit Multi-Hit — shreds Boss Hit-Shields), inflicting 2 Burn stacks and -15% DEF Shred (5s).',
+          'Unleashes 4 blazing ember-ravens across the target area for 175% ATK total (4-Hit Multi-Hit — shreds Boss Hit-Shields), inflicting 2 Burn stacks and -15% DEF Shred (5s).',
         spCost: 1,
         cooldown: 5.5,
         aimType: 'CIRCLE',
         range: 360,
         radius: 175,
-        multiplier: 2.1,
+        multiplier: 1.75,
         hitCount: 4,
         effects: ['MULTI_HIT', 'BURN', 'DEF_SHRED'],
         vfxKey: 'khorvus_s1',
@@ -1166,13 +1166,13 @@ export const HEROES: HeroDef[] = [
         id: 'khorvus_s2',
         name: 'Pyre Bell Verdict',
         description:
-          'Drops an iron-chained obsidian verdict bell for 275% ATK AoE (Stun Cancel & Break DMG), detonating active Burn stacks for +25% bonus damage per stack.',
+          'Drops an iron-chained obsidian verdict bell for 260% ATK AoE (Stun Cancel & Break DMG), detonating active Burn stacks for +16% bonus damage per stack.',
         spCost: 2,
         cooldown: 9.0,
         aimType: 'CIRCLE',
         range: 360,
         radius: 195,
-        multiplier: 2.75,
+        multiplier: 2.6,
         effects: ['STUN_CANCEL', 'BURN_DETONATE', 'BURN'],
         vfxKey: 'khorvus_s2',
       },
@@ -1259,7 +1259,7 @@ export const HEROES: HeroDef[] = [
         id: 'vespera_s2',
         name: 'Ember Cluster Barrage',
         description:
-          'Launches 5 guided magma mortars (290% ATK total, Multi-Hit). Targets carrying 3+ Burn stacks suffer a Thermal Mini-Detonation (+65% ATK per stack) without clearing Burn.',
+          'Launches 5 guided magma mortars (290% ATK total, Multi-Hit). Targets carrying 3+ Burn stacks suffer a Thermal Mini-Detonation (+30% ATK per stack) without clearing Burn.',
         spCost: 2,
         cooldown: 9.5,
         aimType: 'CIRCLE',
@@ -1275,7 +1275,7 @@ export const HEROES: HeroDef[] = [
       id: 'vespera_ult',
       name: 'Caldera Orbital Cannon',
       description:
-        'Fuses her twin volcanic rail-cannons into a colossal molten plasma beam (560% ATK, 6 hits), Interrupting Boss casts (Stun Cancel) and detonating all Burn stacks across the corridor.',
+        'Fuses her twin volcanic rail-cannons into a colossal molten plasma beam (560% ATK, 6 hits), Interrupting Boss casts (Stun Cancel) and detonating all Burn stacks (+35% ATK per stack) across the corridor.',
       spCost: 0,
       gaugeCost: 45,
       cooldown: 20,
@@ -1311,9 +1311,9 @@ export const HEROES: HeroDef[] = [
     createdAt: '2026-11-20T01:00:00Z',
     baseStats: {
       hp: 1450,
-      atk: 210,
+      atk: 224,
       def: 105,
-      critRate: 0.15,
+      critRate: 0.16,
       critDmg: 1.55,
       atkSpeed: 1.15,
       moveSpeed: 215,
@@ -1333,20 +1333,20 @@ export const HEROES: HeroDef[] = [
       id: 'starfall_mark',
       name: 'Starfall Mark',
       description:
-        'Every 3rd basic attack brands enemies with Starfall Mark (6s). Skills hitting marked foes trigger an 85% ATK True Damage detonation and cut Vaelen’s skill cooldowns by 1.5s.',
+        'Every 3rd basic attack brands enemies with Starfall Mark (6s). Skills hitting marked foes trigger a 115% ATK True Damage detonation and cut Vaelen’s skill cooldowns by 1.5s.',
     },
     skills: [
       {
         id: 'vaelen_s1',
         name: 'Phantom Blink',
         description:
-          'Dashes through enemy ranks for 160% ATK, implants Starfall Mark, and inflicts Stun (1.0s) — interrupting boss casts.',
+          'Dashes through enemy ranks for 175% ATK, implants Starfall Mark, and inflicts Stun (1.0s) — interrupting boss casts.',
         spCost: 1,
         cooldown: 6,
         aimType: 'DASH',
         range: 320,
         radius: 90,
-        multiplier: 1.6,
+        multiplier: 1.75,
         effects: ['STUN_CANCEL'],
         vfxKey: 'slash_gold_violet',
       },
@@ -1354,13 +1354,13 @@ export const HEROES: HeroDef[] = [
         id: 'vaelen_s2',
         name: 'Eclipse Cross',
         description:
-          'Unleashes twin intersecting eclipse arcs in a cone for 280% ATK. Triggering a Starfall Mark activates Overdrive (6s: +30% AtkSpd, +15% Lifesteal).',
+          'Unleashes twin intersecting eclipse arcs in a cone for 300% ATK. Triggering a Starfall Mark activates Overdrive (6s: +30% AtkSpd, +15% Lifesteal).',
         spCost: 2,
-        cooldown: 10,
+        cooldown: 9.5,
         aimType: 'CONE',
         range: 220,
         radius: 175,
-        multiplier: 2.8,
+        multiplier: 3.0,
         effects: ['LIFESTEAL'],
         vfxKey: 'eclipse_cross',
       },
@@ -1434,13 +1434,13 @@ export const HEROES: HeroDef[] = [
         id: 'seraphina_s1',
         name: 'Gravity Well',
         description:
-          'Opens a celestial vortex that pulls all enemies to its core (Gather), dealing 140% ATK and shredding DEF by 20% for 5s.',
+          'Opens a celestial vortex that pulls all enemies to its core (Gather), dealing 165% ATK and shredding DEF by 20% for 5s.',
         spCost: 1,
-        cooldown: 8,
+        cooldown: 7,
         aimType: 'CIRCLE',
         range: 360,
         radius: 175,
-        multiplier: 1.4,
+        multiplier: 1.65,
         effects: ['GATHER', 'DEF_SHRED'],
         vfxKey: 'gravity_well',
       },
@@ -1448,13 +1448,13 @@ export const HEROES: HeroDef[] = [
         id: 'seraphina_s2',
         name: 'Starfall Cascade',
         description:
-          'Calls down a meteor shower for 240% ATK. Consumes all active Star Orbs to add +35% damage and +15% AoE radius per orb.',
+          'Calls down a meteor shower for 265% ATK. Consumes all active Star Orbs to add +35% damage and +15% AoE radius per orb.',
         spCost: 2,
-        cooldown: 11,
+        cooldown: 9.5,
         aimType: 'CIRCLE',
         range: 380,
         radius: 165,
-        multiplier: 2.4,
+        multiplier: 2.65,
         hitCount: 3,
         effects: ['MULTI_HIT'],
         vfxKey: 'starfall_cascade',
@@ -1720,13 +1720,13 @@ export const HEROES: HeroDef[] = [
         id: 'aurelia_s1',
         name: 'Emerald Lotus Prayer',
         description:
-          'Blooms a radiant World-Tree lotus, healing allies in the zone for 210% ATK, cleansing debuffs, and granting +18% ATK for 6s.',
+          'Blooms a radiant World-Tree lotus, healing allies in the zone for 195% ATK, cleansing debuffs, and granting +16% ATK for 6s.',
         spCost: 1,
         cooldown: 6,
         aimType: 'CIRCLE',
         range: 360,
         radius: 210,
-        multiplier: 2.1,
+        multiplier: 1.95,
         effects: ['HEAL', 'CLEANSE', 'ATK_BUFF'],
         vfxKey: 'aurelia_s1',
       },
@@ -1749,14 +1749,14 @@ export const HEROES: HeroDef[] = [
       id: 'aurelia_ult',
       name: 'Sanctuary of Eternal Bloom',
       description:
-        'Awakens the heart of the World-Tree to restore 55% Max HP to all allies, grant 2.0s Invincibility, +25% Squad ATK (9s), and restore +1.5 SP.',
+        'Awakens the heart of the World-Tree to restore 45% Max HP to all allies, grant 1.5s Invincibility, +20% Squad ATK (8s), and restore +1.5 SP.',
       spCost: 0,
       gaugeCost: 45,
       cooldown: 20,
       aimType: 'SELF',
       range: 0,
       radius: 440,
-      multiplier: 0.55,
+      multiplier: 0.45,
       effects: ['HEAL', 'CLEANSE', 'INVINCIBLE', 'ATK_BUFF', 'SP_GAIN'],
       vfxKey: 'ult_aurelia',
       cutInKey: 'cutin_aurelia',

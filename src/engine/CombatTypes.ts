@@ -104,9 +104,10 @@ export interface HeroUnit {
   hotTickAmount: number;
   // Internal cooldowns
   veridionRebirthCharges: number; // Veridion UR Seed of Rebirth charges (1 classic, 2 Transcended)
-  cinderEchoCd: number; // Ignara UR Eternal Embers 2.5s internal CD
+  cinderEchoCd: number; // Ignara UR Eternal Embers 3.5s internal CD
   temporalEchoCd: number; // Noctis SSR Temporal Echo 4s CD per ally
   thornmailCd: number; // Briarok SSR Thornmail Carapace 1.5s CD
+  arcturusRadianceCd: number; // Arcturus SSR Hollow Radiance 1.2s internal CD
   cauterizeTimer: number; // Pyra SR Cauterize 3s periodic heal timer
   lyraPassiveCd: number;
   claraPassiveCd: number;

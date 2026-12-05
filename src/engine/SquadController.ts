@@ -190,6 +190,7 @@ export class SquadController {
       hero.cinderEchoCd = Math.max(0, hero.cinderEchoCd - dt);
       hero.temporalEchoCd = Math.max(0, hero.temporalEchoCd - dt);
       hero.thornmailCd = Math.max(0, hero.thornmailCd - dt);
+      hero.arcturusRadianceCd = Math.max(0, hero.arcturusRadianceCd - dt);
       hero.lyraPassiveCd = Math.max(0, hero.lyraPassiveCd - dt);
 
       // Pyra SR Passive (Cauterize): While any enemy is Burning, regenerate 2% Max HP to all allies every 3s
@@ -516,15 +517,28 @@ export class SquadController {
         });
       }
 
-      // Astraea UR Ascension Form: basic attacks launch twin prismatic star-lances at up to 2 extra foes (65% ATK)!
+      // Astraea UR Ascension Form: basic attacks launch twin prismatic star-lances (65% ATK vs other foes, or 55% ATK converging on single-target Boss!)
       if (hero.heroId === 'astraea' && hero.ascensionTimer > 0) {
-        const extraTargets = ctx.enemies
-          .filter((e) => e.alive && e.uid !== hitEnemy.uid)
-          .slice(0, 2);
-        for (const extra of extraTargets) {
-          ctx.spawnBeam(hero.x, hero.y - 46, extra.x, extra.y - 28, 0xe879f9, 8);
+        const others = ctx.enemies.filter((e) => e.alive && e.uid !== hitEnemy.uid).slice(0, 2);
+        const lanceTargets =
+          others.length >= 2
+            ? others
+            : others.length === 1
+              ? [others[0], hitEnemy]
+              : [hitEnemy, hitEnemy];
+        const lanceMult = others.length >= 2 ? 0.65 : 0.55;
+        for (const extra of lanceTargets) {
+          if (!extra.alive) continue;
+          ctx.spawnBeam(
+            hero.x,
+            hero.y - 46,
+            extra.x + (Math.random() - 0.5) * 18,
+            extra.y - 28,
+            hero.transcended ? 0xfde047 : 0xe879f9,
+            8,
+          );
           ctx.damageEnemy(hero, extra, {
-            multiplier: 0.65,
+            multiplier: lanceMult * basicMasteryMult,
             isSkill: false,
           });
         }
