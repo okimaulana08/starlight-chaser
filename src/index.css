@@ -970,7 +970,7 @@
     padding-bottom: 0.4rem !important;
   }
   .ls-victory-mvp {
-    height: 146px !important;
+    height: min(162px, calc(100% - 58px)) !important;
   }
   .ls-victory-tile {
     width: 4.15rem !important;

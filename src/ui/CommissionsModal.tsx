@@ -152,7 +152,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
 
     return (
       <div
-        className="relative rounded-2xl p-3.5 sm:p-4 border overflow-hidden space-y-3"
+        className="relative rounded-2xl ml:rounded-xl p-3.5 sm:p-4 ml:p-2 border overflow-hidden space-y-3 ml:space-y-1.5"
         style={{
           borderColor: isGold ? 'rgba(245,200,76,0.5)' : 'rgba(232,121,249,0.5)',
           background: isGold
@@ -162,37 +162,37 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
       >
         <CornerFiligree color={primaryColor} size={8} opacity={0.75} />
 
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center justify-between gap-2 ml:gap-1">
+          <div className="flex items-center gap-2 ml:gap-1.5 min-w-0">
             <div
-              className="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0"
+              className="w-8 h-8 ml:w-6 ml:h-6 rounded-xl ml:rounded-lg border flex items-center justify-center shrink-0"
               style={{
                 borderColor: `${primaryColor}88`,
                 backgroundColor: `${primaryColor}20`,
               }}
             >
               {isGold ? (
-                <Flame className="w-4 h-4 text-amber-300" />
+                <Flame className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300" />
               ) : (
-                <CalendarClock className="w-4 h-4 text-fuchsia-300" />
+                <CalendarClock className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-fuchsia-300" />
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <div
-                className="font-display font-black text-xs uppercase tracking-[0.16em]"
+                className="font-display font-black text-xs ml:text-[10px] uppercase tracking-[0.16em] ml:tracking-wider truncate"
                 style={{ color: primaryColor }}
               >
                 {title}
               </div>
-              <div className="text-[10px] text-slate-300">
+              <div className="ls-hide text-[10px] text-slate-300">
                 Complete commissions to unlock visual treasure chests
               </div>
             </div>
           </div>
 
-          <div className="px-3 py-1 rounded-xl bg-slate-950/90 border border-white/15 font-mono text-xs font-black text-white">
+          <div className="shrink-0 px-3 py-1 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/90 border border-white/15 font-mono text-xs ml:text-[10px] font-black text-white whitespace-nowrap">
             <span style={{ color: primaryColor }}>{pts}</span>
-            <span className="text-slate-400"> / 100 PTS</span>
+            <span className="text-slate-400"> / 100</span>
           </div>
         </div>
 
@@ -200,7 +200,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
         <RpgProgressBar
           value={pts}
           max={100}
-          heightClass="h-3"
+          heightClass="h-3 ml:h-2"
           gradient={
             isGold
               ? 'linear-gradient(90deg, #38e8ff 0%, #f5c84c 55%, #fde047 100%)'
@@ -209,8 +209,8 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
           glowColor={isGold ? 'rgba(245,200,76,0.55)' : 'rgba(232,121,249,0.55)'}
         />
 
-        {/* 4 Illustrated Treasure Chest Nodes with Visual Reward Item Icons */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+        {/* 4 Illustrated Treasure Chest Nodes (4-col on Desktop, crisp 2×2 on Mobile Landscape Left Pane!) */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 ml:grid-cols-2 gap-2 ml:gap-1.5 pt-0.5 ml:pt-0">
           {milestones.map((ms) => {
             const isClaimed = claimedList.includes(ms.points);
             const isReady = pts >= ms.points && !isClaimed;
@@ -222,7 +222,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                 whileHover={isReady ? { y: -2, scale: 1.02 } : undefined}
                 whileTap={isReady ? { scale: 0.96 } : undefined}
                 onClick={() => onClaimChest(ms.points)}
-                className={`relative rounded-xl p-2.5 text-left border transition flex flex-col justify-between gap-2 overflow-hidden ${
+                className={`relative rounded-xl ml:rounded-lg p-2.5 ml:p-1.5 text-left border transition flex flex-col justify-between gap-2 ml:gap-1 overflow-hidden ${
                   isClaimed
                     ? 'bg-emerald-950/35 border-emerald-400/45 opacity-75'
                     : isReady
@@ -233,9 +233,9 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center gap-1.5 ml:gap-1 min-w-0">
                     <div
-                      className={`relative w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                      className={`relative w-8 h-8 ml:w-6 ml:h-6 rounded-lg ml:rounded-md flex items-center justify-center shrink-0 border ${
                         isReady
                           ? 'bg-amber-400/25 border-amber-300 animate-bounce'
                           : isClaimed
@@ -245,26 +245,26 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                     >
                       <GameIcon
                         name="reward_chest"
-                        className={`w-6 h-6 ${isClaimed ? 'opacity-50 grayscale' : ''}`}
+                        className={`w-6 h-6 ml:w-4 ml:h-4 ${isClaimed ? 'opacity-50 grayscale' : ''}`}
                       />
                       {isClaimed && (
-                        <Check className="absolute w-4 h-4 text-emerald-300 stroke-[3] drop-shadow" />
+                        <Check className="absolute w-4 h-4 ml:w-3 ml:h-3 text-emerald-300 stroke-[3] drop-shadow" />
                       )}
                     </div>
                     <div className="min-w-0">
                       <div
-                        className="font-mono text-[10px] font-black leading-none"
+                        className="font-mono text-[10px] ml:text-[9px] font-black leading-none"
                         style={{ color: isReady ? '#fef08a' : primaryColor }}
                       >
                         {ms.points} PTS
                       </div>
-                      <div className="text-[10px] font-bold text-white truncate mt-0.5">
+                      <div className="text-[10px] ml:text-[8.5px] font-bold text-white truncate mt-0.5 leading-tight">
                         {ms.label}
                       </div>
                     </div>
                   </div>
                   {isReady && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[8px] font-display font-black uppercase">
+                    <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-amber-300 text-slate-950 text-[8px] ml:text-[7px] font-display font-black uppercase shrink-0">
                       OPEN
                     </span>
                   )}
@@ -296,12 +296,12 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative rpg-panel w-full max-w-3xl max-h-[90dvh] ml:max-h-[96dvh] flex flex-col overflow-hidden border-2 border-amber-400/65 shadow-[0_26px_84px_rgba(0,0,0,0.94)]"
+            className="relative rpg-panel w-full max-w-3xl ml:max-w-5xl max-h-[90dvh] ml:max-h-[96dvh] ml:h-[96dvh] flex flex-col overflow-hidden border-2 border-amber-400/65 shadow-[0_26px_84px_rgba(0,0,0,0.94)]"
           >
             <CornerFiligree color="#f5c84c" size={12} opacity={0.9} />
 
             {/* SCENIC ILLUSTRATED GUILD DISPATCH BANNER HEADER */}
-            <div className="relative shrink-0 h-[104px] sm:h-[114px] ml:h-[64px] overflow-hidden border-b border-amber-400/35">
+            <div className="relative shrink-0 h-[104px] sm:h-[114px] ml:h-[44px] overflow-hidden border-b border-amber-400/35">
               <img
                 src={
                   bannerFallback
@@ -328,36 +328,36 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                 src="/assets/standing/standing_vaelen.webp"
                 alt="Commander Vaelen"
                 draggable={false}
-                className="pointer-events-none hidden sm:block absolute right-12 -top-3 h-[215px] object-contain opacity-80 drop-shadow-[0_0_20px_rgba(56,232,255,0.45)]"
+                className="pointer-events-none hidden sm:block ml:hidden absolute right-12 -top-3 h-[215px] object-contain opacity-80 drop-shadow-[0_0_20px_rgba(56,232,255,0.45)]"
               />
 
-              <div className="relative z-10 h-full px-4 sm:px-6 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/25 to-cyan-500/20 border-2 border-amber-300/75 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,200,76,0.4)]">
-                    <GameIcon name="codex" className="w-8 h-8" />
+              <div className="relative z-10 h-full px-4 sm:px-6 ml:px-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 ml:gap-2 min-w-0">
+                  <div className="w-12 h-12 ml:w-7 ml:h-7 rounded-2xl ml:rounded-lg bg-gradient-to-br from-amber-400/25 to-cyan-500/20 border-2 ml:border border-amber-300/75 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(245,200,76,0.4)]">
+                    <GameIcon name="codex" className="w-8 h-8 ml:w-5 ml:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-display font-black uppercase tracking-[0.22em] text-amber-300">
+                    <div className="text-[10px] ml:text-[7.5px] font-display font-black uppercase tracking-[0.22em] text-amber-300 leading-none">
                       STARLIGHT GUILD DISPATCH BOARD
                     </div>
-                    <h2 className="font-display text-xl sm:text-2xl font-black text-white text-glow-gold leading-tight truncate">
+                    <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white text-glow-gold leading-tight truncate">
                       Chaser Commissions
                     </h2>
-                    <div className="text-[11px] text-slate-300 hidden sm:block">
+                    <div className="ls-hide text-[11px] text-slate-300 hidden sm:block">
                       Daily Missions • Weekly Sovereign Chests • Endgame Commander Milestones
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 ml:gap-1.5 shrink-0">
                   {claimableCount > 0 && (
                     <RpgButton
                       variant="gold"
                       size="sm"
                       onClick={handleClaimAll}
-                      className="font-display font-black uppercase tracking-wider"
+                      className="font-display font-black uppercase tracking-wider ml:px-2.5 ml:py-0.5 ml:text-[10px]"
                     >
-                      <Sparkles className="w-3.5 h-3.5" /> Claim All ({claimableCount})
+                      <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Claim All ({claimableCount})
                     </RpgButton>
                   )}
                   <button
@@ -365,17 +365,17 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                       audioManager.playSfx('button');
                       onClose();
                     }}
-                    className="p-2 rounded-xl bg-slate-950/85 border border-amber-300/40 text-slate-200 hover:text-amber-300 transition shadow-lg"
+                    className="p-2 ml:p-1 rounded-xl ml:rounded-lg bg-slate-950/85 border border-amber-300/40 text-slate-200 hover:text-amber-300 transition shadow-lg"
                     aria-label="Close Commissions"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4 ml:w-3.5 ml:h-3.5" />
                   </button>
                 </div>
               </div>
             </div>
 
             {/* TABS + MILESTONE CATEGORY FILTER */}
-            <div className="shrink-0 px-4 sm:px-5 pt-3 pb-2.5 bg-slate-950/75 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 pt-3 pb-2.5 ml:py-1 bg-slate-950/75 border-b border-white/10 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 ml:gap-1.5 ml:overflow-x-auto no-scrollbar">
               <RpgTabs<'DAILY' | 'WEEKLY' | 'MILESTONES'>
                 layoutId="commissions-tabs"
                 value={tab}
@@ -409,7 +409,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
               />
 
               {tab === 'MILESTONES' && (
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1 flex-wrap ml:flex-nowrap shrink-0">
                   {(['ALL', 'CAMPAIGN', 'SPIRE', 'DUNGEON', 'GROWTH'] as const).map((cat) => {
                     const active = milestoneFilter === cat;
                     return (
@@ -420,7 +420,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                           audioManager.playSfx('button');
                           setMilestoneFilter(cat);
                         }}
-                        className={`px-2 py-1 rounded-lg text-[9px] font-display font-black uppercase tracking-wider border transition ${
+                        className={`px-2 py-1 ml:px-1.5 ml:py-0.5 rounded-lg ml:rounded-md text-[9px] ml:text-[8px] font-display font-black uppercase tracking-wider border transition whitespace-nowrap ${
                           active
                             ? 'bg-cyan-400/20 border-cyan-300 text-cyan-200'
                             : 'bg-slate-900/80 border-white/10 text-slate-400 hover:text-white'
@@ -435,37 +435,41 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
             </div>
 
             {notice && (
-              <div className="mx-4 sm:mx-5 mt-3 px-3.5 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/60 text-emerald-200 text-xs font-bold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{notice}</span>
+              <div className="shrink-0 mx-4 sm:mx-5 ml:mx-3 mt-3 ml:mt-1 px-3.5 py-2 ml:px-2.5 ml:py-1 rounded-xl ml:rounded-lg bg-emerald-950/80 border border-emerald-400/60 text-emerald-200 text-xs ml:text-[10px] font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-emerald-400 shrink-0" />
+                <span className="truncate">{notice}</span>
               </div>
             )}
 
-            {/* SCROLLABLE BODY */}
+            {/* BODY: STACKED SCROLL ON DESKTOP, 2-PANE HORIZONTAL SPLIT FOR DAILY/WEEKLY ON MOBILE LANDSCAPE! */}
             <div
-              className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-3.5"
+              className={`flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 sm:px-5 py-4 space-y-3.5 ml:p-2 ml:space-y-0 ${
+                tab !== 'MILESTONES' ? 'ml:overflow-hidden' : ''
+              }`}
               style={{
                 background:
                   'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(14, 30, 68, 0.35) 0%, rgba(5, 8, 20, 0.96) 75%)',
               }}
             >
               {tab === 'DAILY' && (
-                <>
-                  {renderActivityChestTrack(
-                    'Daily Activity Chests',
-                    activityPts,
-                    DAILY_ACTIVITY_MILESTONES,
-                    claimedActivity,
-                    'gold',
-                    (points) => {
-                      const res = player.claimActivityMilestone(points);
-                      audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
-                      flashNotice(res.message);
-                    },
-                  )}
+                <div className="space-y-3.5 ml:space-y-0 ml:h-full ml:grid ml:grid-cols-12 ml:gap-2 ml:overflow-hidden">
+                  <div className="ml:col-span-5 ml:h-full ml:overflow-y-auto no-scrollbar">
+                    {renderActivityChestTrack(
+                      'Daily Activity Chests',
+                      activityPts,
+                      DAILY_ACTIVITY_MILESTONES,
+                      claimedActivity,
+                      'gold',
+                      (points) => {
+                        const res = player.claimActivityMilestone(points);
+                        audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                        flashNotice(res.message);
+                      },
+                    )}
+                  </div>
 
                   {/* DAILY QUEST CARDS WITH VISUAL ICON MEDALLIONS + VISUAL REWARD ITEM TILES */}
-                  <div className="space-y-2.5">
+                  <div className="ml:col-span-7 ml:h-full ml:overflow-y-auto no-scrollbar ml:pr-0.5 space-y-2.5 ml:space-y-1.5">
                     {DAILY_COMMISSIONS.map((c) => {
                       const prog = Math.min(c.target, dailyProgressMap[c.id] ?? 0);
                       const isClaimed = claimedDaily.includes(c.id);
@@ -475,7 +479,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                       return (
                         <div
                           key={c.id}
-                          className={`relative rounded-2xl p-3 border-l-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition overflow-hidden ${
+                          className={`relative rounded-2xl ml:rounded-xl p-3 ml:p-2 border-l-4 border flex flex-col sm:flex-row sm:items-center ml:flex-row ml:items-center justify-between gap-3 ml:gap-2 transition overflow-hidden ${
                             isReady
                               ? 'bg-gradient-to-r from-amber-500/18 via-slate-900/90 to-slate-950/95 border-amber-300/85 shadow-[0_0_22px_rgba(245,200,76,0.2)]'
                               : isClaimed
@@ -486,34 +490,34 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                             borderLeftColor: isClaimed ? '#34d399' : isReady ? '#fde047' : meta.color,
                           }}
                         >
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div className="flex items-center gap-3 ml:gap-2 flex-1 min-w-0">
                             {/* Quest Category Crest Medallion */}
                             <div
-                              className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+                              className="w-11 h-11 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg border flex items-center justify-center shrink-0"
                               style={{
                                 borderColor: `${meta.color}77`,
                                 background: `radial-gradient(circle, ${meta.color}2e 0%, rgba(10,14,32,0.95) 72%)`,
                               }}
                             >
-                              <GameIcon name={meta.icon} className="w-7 h-7" />
+                              <GameIcon name={meta.icon} className="w-7 h-7 ml:w-5 ml:h-5" />
                             </div>
 
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-display font-bold text-sm text-white">
+                            <div className="flex-1 min-w-0 space-y-1 ml:space-y-0.5">
+                              <div className="flex items-center gap-2 ml:gap-1 flex-wrap">
+                                <span className="font-display font-bold text-sm ml:text-xs text-white truncate leading-tight">
                                   {c.title}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded-md bg-amber-400/15 border border-amber-300/45 font-mono text-[9px] font-black text-amber-200">
+                                <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded-md bg-amber-400/15 border border-amber-300/45 font-mono text-[9px] ml:text-[8px] font-black text-amber-200 shrink-0">
                                   +{c.activityPoints} PTS
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-300 leading-snug">{c.desc}</div>
-                              <div className="flex items-center gap-2 pt-0.5">
-                                <div className="flex-1 max-w-[190px]">
+                              <div className="text-[11px] ml:text-[9.5px] text-slate-300 leading-snug ml:truncate">{c.desc}</div>
+                              <div className="flex items-center gap-2 ml:gap-1.5 pt-0.5 ml:pt-0">
+                                <div className="flex-1 max-w-[190px] ml:max-w-[140px]">
                                   <RpgProgressBar
                                     value={prog}
                                     max={c.target}
-                                    heightClass="h-2"
+                                    heightClass="h-2 ml:h-1.5"
                                     gradient={
                                       prog >= c.target
                                         ? 'linear-gradient(90deg, #10b981, #fde047)'
@@ -521,7 +525,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                                     }
                                   />
                                 </div>
-                                <span className="font-mono text-[10px] font-black text-cyan-200">
+                                <span className="font-mono text-[10px] ml:text-[9px] font-black text-cyan-200 shrink-0">
                                   {prog}/{c.target}
                                 </span>
                               </div>
@@ -529,12 +533,12 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                           </div>
 
                           {/* Visual Reward Item Slots + Claim CTA */}
-                          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-14 sm:pl-0">
+                          <div className="flex items-center justify-between sm:justify-end ml:justify-end gap-2.5 ml:gap-1.5 shrink-0 pl-14 sm:pl-0 ml:pl-0">
                             <RewardItemStrip reward={c.reward} size="sm" claimed={isClaimed} />
 
                             {isClaimed ? (
-                              <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-display font-black uppercase flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Done
+                              <span className="px-3 py-1.5 ml:px-2 ml:py-1 rounded-xl ml:rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] ml:text-[9px] font-display font-black uppercase flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Done
                               </span>
                             ) : (
                               <RpgButton
@@ -546,7 +550,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                                   audioManager.playSfx(res.ok ? 'forge' : 'button');
                                   flashNotice(res.message);
                                 }}
-                                className="font-display font-black uppercase px-3.5 py-2"
+                                className="font-display font-black uppercase px-3.5 py-2 ml:px-2.5 ml:py-1 ml:text-[9.5px]"
                               >
                                 {isReady ? 'Claim' : 'Active'}
                               </RpgButton>
@@ -556,26 +560,28 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                       );
                     })}
                   </div>
-                </>
+                </div>
               )}
 
               {tab === 'WEEKLY' && (
-                <>
-                  {renderActivityChestTrack(
-                    `Weekly Sovereign Chests (${weekKey})`,
-                    weeklyPts,
-                    WEEKLY_ACTIVITY_MILESTONES,
-                    claimedWeeklyMs,
-                    'fuchsia',
-                    (points) => {
-                      const res = player.claimWeeklyActivityMilestone(points);
-                      audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
-                      flashNotice(res.message);
-                    },
-                  )}
+                <div className="space-y-3.5 ml:space-y-0 ml:h-full ml:grid ml:grid-cols-12 ml:gap-2 ml:overflow-hidden">
+                  <div className="ml:col-span-5 ml:h-full ml:overflow-y-auto no-scrollbar">
+                    {renderActivityChestTrack(
+                      `Weekly Sovereign Chests (${weekKey})`,
+                      weeklyPts,
+                      WEEKLY_ACTIVITY_MILESTONES,
+                      claimedWeeklyMs,
+                      'fuchsia',
+                      (points) => {
+                        const res = player.claimWeeklyActivityMilestone(points);
+                        audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
+                        flashNotice(res.message);
+                      },
+                    )}
+                  </div>
 
                   {/* WEEKLY QUEST CARDS WITH VISUAL ICON MEDALLIONS + VISUAL REWARD ITEM TILES */}
-                  <div className="space-y-2.5">
+                  <div className="ml:col-span-7 ml:h-full ml:overflow-y-auto no-scrollbar ml:pr-0.5 space-y-2.5 ml:space-y-1.5">
                     {WEEKLY_COMMISSIONS.map((w) => {
                       const prog = Math.min(w.target, weeklyProgressMap[w.id] ?? 0);
                       const isClaimed = claimedWeekly.includes(w.id);
@@ -585,7 +591,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                       return (
                         <div
                           key={w.id}
-                          className={`relative rounded-2xl p-3 border-l-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition overflow-hidden ${
+                          className={`relative rounded-2xl ml:rounded-xl p-3 ml:p-2 border-l-4 border flex flex-col sm:flex-row sm:items-center ml:flex-row ml:items-center justify-between gap-3 ml:gap-2 transition overflow-hidden ${
                             isReady
                               ? 'bg-gradient-to-r from-fuchsia-500/20 via-slate-900/90 to-slate-950/95 border-fuchsia-300/85 shadow-[0_0_22px_rgba(232,121,249,0.22)]'
                               : isClaimed
@@ -596,33 +602,33 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                             borderLeftColor: isClaimed ? '#34d399' : isReady ? '#e879f9' : meta.color,
                           }}
                         >
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div className="flex items-center gap-3 ml:gap-2 flex-1 min-w-0">
                             <div
-                              className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+                              className="w-11 h-11 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg border flex items-center justify-center shrink-0"
                               style={{
                                 borderColor: `${meta.color}77`,
                                 background: `radial-gradient(circle, ${meta.color}2e 0%, rgba(10,14,32,0.95) 72%)`,
                               }}
                             >
-                              <GameIcon name={meta.icon} className="w-7 h-7" />
+                              <GameIcon name={meta.icon} className="w-7 h-7 ml:w-5 ml:h-5" />
                             </div>
 
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-display font-bold text-sm text-white">
+                            <div className="flex-1 min-w-0 space-y-1 ml:space-y-0.5">
+                              <div className="flex items-center gap-2 ml:gap-1 flex-wrap">
+                                <span className="font-display font-bold text-sm ml:text-xs text-white truncate leading-tight">
                                   {w.title}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/50 font-mono text-[9px] font-black text-fuchsia-200">
+                                <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/50 font-mono text-[9px] ml:text-[8px] font-black text-fuchsia-200 shrink-0">
                                   +{w.activityPoints} PTS
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-300 leading-snug">{w.desc}</div>
-                              <div className="flex items-center gap-2 pt-0.5">
-                                <div className="flex-1 max-w-[190px]">
+                              <div className="text-[11px] ml:text-[9.5px] text-slate-300 leading-snug ml:truncate">{w.desc}</div>
+                              <div className="flex items-center gap-2 ml:gap-1.5 pt-0.5 ml:pt-0">
+                                <div className="flex-1 max-w-[190px] ml:max-w-[140px]">
                                   <RpgProgressBar
                                     value={prog}
                                     max={w.target}
-                                    heightClass="h-2"
+                                    heightClass="h-2 ml:h-1.5"
                                     gradient={
                                       prog >= w.target
                                         ? 'linear-gradient(90deg, #10b981, #e879f9)'
@@ -630,19 +636,19 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                                     }
                                   />
                                 </div>
-                                <span className="font-mono text-[10px] font-black text-fuchsia-200">
+                                <span className="font-mono text-[10px] ml:text-[9px] font-black text-fuchsia-200 shrink-0">
                                   {prog}/{w.target}
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-14 sm:pl-0">
+                          <div className="flex items-center justify-between sm:justify-end ml:justify-end gap-2.5 ml:gap-1.5 shrink-0 pl-14 sm:pl-0 ml:pl-0">
                             <RewardItemStrip reward={w.reward} size="sm" claimed={isClaimed} />
 
                             {isClaimed ? (
-                              <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-display font-black uppercase flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Done
+                              <span className="px-3 py-1.5 ml:px-2 ml:py-1 rounded-xl ml:rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] ml:text-[9px] font-display font-black uppercase flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Done
                               </span>
                             ) : (
                               <RpgButton
@@ -654,7 +660,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                                   audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
                                   flashNotice(res.message);
                                 }}
-                                className="font-display font-black uppercase px-3.5 py-2"
+                                className="font-display font-black uppercase px-3.5 py-2 ml:px-2.5 ml:py-1 ml:text-[9.5px]"
                               >
                                 {isReady ? 'Claim' : 'Active'}
                               </RpgButton>
@@ -664,11 +670,11 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                       );
                     })}
                   </div>
-                </>
+                </div>
               )}
 
               {tab === 'MILESTONES' && (
-                <div className="space-y-2.5">
+                <div className="space-y-2.5 ml:space-y-0 ml:grid ml:grid-cols-2 ml:gap-1.5">
                   {sortedMilestones.map((m) => {
                     const prog = Math.min(m.target, m.getProgress(player));
                     const isClaimed = claimedPermanent.includes(m.id);
@@ -678,7 +684,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                     return (
                       <div
                         key={m.id}
-                        className={`relative rounded-2xl p-3 border-l-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition overflow-hidden ${
+                        className={`relative rounded-2xl ml:rounded-xl p-3 ml:p-2 border-l-4 border flex flex-col sm:flex-row sm:items-center ml:flex-row ml:items-center justify-between gap-3 ml:gap-1.5 transition overflow-hidden ${
                           isReady
                             ? 'bg-gradient-to-r from-cyan-500/18 via-slate-900/90 to-slate-950/95 border-cyan-300/85 shadow-[0_0_22px_rgba(56,232,255,0.22)]'
                             : isClaimed
@@ -689,56 +695,56 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                           borderLeftColor: isClaimed ? '#34d399' : isReady ? '#38e8ff' : cat.color,
                         }}
                       >
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="flex items-center gap-3 ml:gap-2 flex-1 min-w-0">
                           <div
-                            className="relative w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+                            className="relative w-11 h-11 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg border flex items-center justify-center shrink-0"
                             style={{
                               borderColor: `${cat.color}88`,
                               background: `radial-gradient(circle, ${cat.color}30 0%, rgba(10,14,32,0.95) 74%)`,
                             }}
                           >
-                            <GameIcon name={cat.icon} className="w-7 h-7" />
+                            <GameIcon name={cat.icon} className="w-7 h-7 ml:w-5 ml:h-5" />
                             <Trophy
-                              className="absolute -bottom-1 -right-1 w-3.5 h-3.5 drop-shadow"
+                              className="absolute -bottom-1 -right-1 w-3.5 h-3.5 ml:w-2.5 ml:h-2.5 drop-shadow"
                               style={{ color: cat.color }}
                             />
                           </div>
 
-                          <div className="flex-1 min-w-0 space-y-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-display font-bold text-sm text-white">
+                          <div className="flex-1 min-w-0 space-y-1 ml:space-y-0.5">
+                            <div className="flex items-center gap-2 ml:gap-1 flex-wrap">
+                              <span className="font-display font-bold text-sm ml:text-[11px] text-white truncate leading-tight">
                                 {m.title}
                               </span>
                               <span
-                                className="px-1.5 py-0.5 rounded text-[8px] font-display font-black uppercase border bg-slate-950/90"
+                                className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded text-[8px] ml:text-[7px] font-display font-black uppercase border bg-slate-950/90 shrink-0"
                                 style={{ borderColor: `${cat.color}66`, color: cat.color }}
                               >
                                 {cat.label}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-300 leading-snug">{m.desc}</div>
-                            <div className="flex items-center gap-2 pt-0.5">
-                              <div className="flex-1 max-w-[190px]">
+                            <div className="text-[11px] ml:text-[9px] text-slate-300 leading-snug ml:truncate">{m.desc}</div>
+                            <div className="flex items-center gap-2 ml:gap-1 pt-0.5 ml:pt-0">
+                              <div className="flex-1 max-w-[190px] ml:max-w-[100px]">
                                 <RpgProgressBar
                                   value={prog}
                                   max={m.target}
-                                  heightClass="h-2"
+                                  heightClass="h-2 ml:h-1.5"
                                   gradient="linear-gradient(90deg, #38e8ff, #f5c84c)"
                                 />
                               </div>
-                              <span className="font-mono text-[10px] font-black text-amber-200">
+                              <span className="font-mono text-[10px] ml:text-[8.5px] font-black text-amber-200 shrink-0">
                                 {prog}/{m.target}
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-14 sm:pl-0">
+                        <div className="flex items-center justify-between sm:justify-end ml:justify-end gap-2.5 ml:gap-1 shrink-0 pl-14 sm:pl-0 ml:pl-0">
                           <RewardItemStrip reward={m.reward} size="sm" claimed={isClaimed} />
 
                           {isClaimed ? (
-                            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-display font-black uppercase flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Done
+                            <span className="px-3 py-1.5 ml:px-2 ml:py-1 rounded-xl ml:rounded-lg bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] ml:text-[8.5px] font-display font-black uppercase flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Done
                             </span>
                           ) : (
                             <RpgButton
@@ -750,7 +756,7 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
                                 audioManager.playSfx(res.ok ? 'ssr_reveal' : 'button');
                                 flashNotice(res.message);
                               }}
-                              className="font-display font-black uppercase px-3.5 py-2"
+                              className="font-display font-black uppercase px-3.5 py-2 ml:px-2 ml:py-1 ml:text-[9px]"
                             >
                               {isReady ? 'Claim' : 'Locked'}
                             </RpgButton>
@@ -764,15 +770,15 @@ export const CommissionsModal: React.FC<CommissionsModalProps> = ({ open, onClos
             </div>
 
             {/* FOOTER */}
-            <div className="shrink-0 px-4 sm:px-5 py-3 border-t border-amber-400/20 bg-slate-950/90 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-slate-300">
+            <div className="shrink-0 px-4 sm:px-5 ml:px-3 py-3 ml:py-1 border-t border-amber-400/20 bg-slate-950/90 flex items-center justify-between gap-2">
+              <span className="text-[11px] ml:text-[9.5px] text-slate-300 truncate">
                 {tab === 'WEEKLY'
                   ? 'Weekly Commissions reset every Monday at 00:00 local time.'
                   : tab === 'MILESTONES'
                     ? 'Permanent Endgame Achievements spanning Campaign Hell, Spire 120F & Rift TX.'
                     : 'Daily Commissions reset automatically at midnight local time.'}
               </span>
-              <RpgButton variant="slate" size="sm" onClick={onClose}>
+              <RpgButton variant="slate" size="sm" onClick={onClose} className="shrink-0 ml:py-0.5 ml:px-3 ml:text-[10px]">
                 Close
               </RpgButton>
             </div>

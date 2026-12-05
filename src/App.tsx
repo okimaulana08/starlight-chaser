@@ -5,7 +5,7 @@ import { encodeHeroTrialStageId } from './data/heroTrial';
 import type { ShopCategory } from './data/materials';
 import { parseCampaignStageId } from './data/stages';
 import { audioManager } from './engine/AudioManager';
-import { useFullscreen } from './hooks/useFullscreen';
+import { isMobileTouchDevice, useAutoMobileFullscreen, useFullscreen } from './hooks/useFullscreen';
 import { useCombatStore } from './store/useCombatStore';
 import { usePlayerStore } from './store/usePlayerStore';
 import type { DungeonId, Faction, ScreenId } from './types/game';
@@ -45,9 +45,13 @@ export const App: React.FC = () => {
     faction?: Faction;
   }>({ dungeonId: 'GOLD_VAULT' });
   const [dismissPortraitHint, setDismissPortraitHint] = useState(false);
-  const { supported: fullscreenSupported, toggleFullscreen } = useFullscreen();
+  const { supported: fullscreenSupported, enterFullscreen, toggleFullscreen } = useFullscreen();
+  useAutoMobileFullscreen();
 
   const handleEnterLobby = () => {
+    if (isMobileTouchDevice()) {
+      void enterFullscreen();
+    }
     try {
       window.sessionStorage.setItem(SESSION_ENTERED_KEY, '1');
     } catch {

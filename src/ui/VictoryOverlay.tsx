@@ -261,23 +261,23 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
       {/* MAIN CONTENT STAGE — Bulletproof 3-Tier Non-Overlapping Layout (Header / Scrollable Body / Pinned Footer) */}
       <div className="relative z-10 w-full h-full max-w-6xl mx-auto flex flex-col overflow-hidden">
         {/* 1. PINNED TOP VICTORY BANNER + 3 STARS */}
-        <div className="ls-victory-header shrink-0 flex flex-wrap items-center justify-between gap-2 safe-x pt-3 sm:pt-4 ml:pt-1.5 pb-2 ml:pb-1 border-b border-amber-400/25 bg-slate-950/45 backdrop-blur-sm">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+        <div className="ls-victory-header shrink-0 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 safe-x pt-3 sm:pt-4 ml:py-1 pb-2 border-b border-amber-400/25 bg-slate-950/45 backdrop-blur-sm">
+          <div className="flex items-center gap-3 sm:gap-4 ml:gap-2 min-w-0">
             {result.victory ? (
-              <div ref={starsRef} className="flex items-center gap-1 shrink-0">
+              <div ref={starsRef} className="flex items-center gap-1 ml:gap-0.5 shrink-0">
                 {[1, 2, 3].map((n) => (
                   <Star
                     key={n}
-                    className={`w-6 h-6 sm:w-8 sm:h-8 transition-colors ${
+                    className={`w-6 h-6 sm:w-8 sm:h-8 ml:w-5 ml:h-5 transition-colors ${
                       n <= starCount
                         ? 'victory-star-earned text-amber-300 fill-amber-400 drop-shadow-[0_0_18px_rgba(245,200,76,0.95)]'
                         : 'text-slate-700'
-                    } ${n === 2 ? '-translate-y-1 scale-110' : ''}`}
+                    } ${n === 2 ? '-translate-y-1 ml:-translate-y-0.5 scale-110' : ''}`}
                   />
                 ))}
               </div>
             ) : (
-              <Skull className="w-8 h-8 text-rose-400 drop-shadow-[0_0_16px_rgba(244,63,94,0.75)] shrink-0" />
+              <Skull className="w-8 h-8 ml:w-6 ml:h-6 text-rose-400 drop-shadow-[0_0_16px_rgba(244,63,94,0.75)] shrink-0" />
             )}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -294,7 +294,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   </span>
                 )}
                 <div
-                  className={`text-[9px] sm:text-xs font-black uppercase tracking-[0.24em] truncate ${
+                  className={`text-[9px] sm:text-xs ml:text-[8.5px] font-black uppercase tracking-[0.24em] ml:tracking-[0.16em] truncate ${
                     result.victory ? 'text-cyan-300' : 'text-rose-400'
                   }`}
                 >
@@ -302,7 +302,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 </div>
               </div>
               <h1
-                className={`font-display text-2xl sm:text-4xl font-black tracking-[0.16em] leading-none mt-0.5 ${
+                className={`font-display text-2xl sm:text-4xl ml:text-xl font-black tracking-[0.16em] leading-none mt-0.5 ml:mt-0 ${
                   result.victory ? 'text-white text-glow-gold' : 'text-rose-200'
                 }`}
               >
@@ -317,46 +317,46 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap ml:flex-nowrap items-center gap-2 ml:gap-1.5 shrink-0">
             {result.isWorldBoss && result.raidDamageScore !== undefined && (
-              <div className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/30 via-rose-600/25 to-fuchsia-600/30 border-2 border-amber-300 text-amber-100 text-[10px] sm:text-xs font-display font-black uppercase tracking-[0.12em] shadow-[0_0_22px_rgba(245,200,76,0.45)] flex items-center gap-2">
-                <Crown className="w-4 h-4 text-amber-300 shrink-0" />
+              <div className="px-3.5 py-1.5 ml:px-2 ml:py-0.5 rounded-xl bg-gradient-to-r from-amber-500/30 via-rose-600/25 to-fuchsia-600/30 border-2 border-amber-300 text-amber-100 text-[10px] sm:text-xs ml:text-[9px] font-display font-black uppercase tracking-[0.12em] shadow-[0_0_22px_rgba(245,200,76,0.45)] flex items-center gap-2 ml:gap-1">
+                <Crown className="w-4 h-4 ml:w-3 ml:h-3 text-amber-300 shrink-0" />
                 <span>
                   SCORE {result.raidDamageScore.toLocaleString()} • {result.raidRankLabel ?? 'CHALLENGER'} • ×{result.raidBarsCleared ?? 0} BARS
                 </span>
               </div>
             )}
             {result.isFirstClear && result.victory && result.stageId === 'stage_10_12' && (
-              <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-orange-500/30 to-rose-600/30 border border-orange-400 text-orange-200 text-[10px] sm:text-xs font-display font-black uppercase tracking-[0.14em] shadow-[0_0_18px_rgba(249,115,22,0.5)]">
+              <div className="px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-gradient-to-r from-orange-500/30 to-rose-600/30 border border-orange-400 text-orange-200 text-[10px] sm:text-xs ml:text-[9px] font-display font-black uppercase tracking-[0.14em] shadow-[0_0_18px_rgba(249,115,22,0.5)]">
                 🔥 WORLD LEVEL 2: HARD UNLOCKED!
               </div>
             )}
             {result.isFirstClear && result.victory && result.stageId === 'hard__stage_10_12' && (
-              <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-rose-600/35 to-fuchsia-600/35 border border-rose-400 text-rose-200 text-[10px] sm:text-xs font-display font-black uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(244,63,94,0.55)]">
+              <div className="px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-gradient-to-r from-rose-600/35 to-fuchsia-600/35 border border-rose-400 text-rose-200 text-[10px] sm:text-xs ml:text-[9px] font-display font-black uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(244,63,94,0.55)]">
                 💀 WORLD LEVEL 3: HELL UNLOCKED!
               </div>
             )}
             {result.isFirstClear && result.victory && (
-              <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-400/25 to-cyan-400/25 border border-amber-300 text-amber-200 text-[10px] sm:text-xs font-black uppercase tracking-[0.18em]">
+              <div className="px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg bg-gradient-to-r from-amber-400/25 to-cyan-400/25 border border-amber-300 text-amber-200 text-[10px] sm:text-xs ml:text-[9px] font-black uppercase tracking-[0.18em]">
                 ★ FIRST CLEAR!
               </div>
             )}
 
             {/* SUMMARY vs BATTLE REPORT VIEW SWITCHER */}
-            <div className="flex items-center rounded-xl bg-slate-950/90 border border-white/15 p-0.5">
+            <div className="flex items-center rounded-xl ml:rounded-lg bg-slate-950/90 border border-white/15 p-0.5">
               <button
                 type="button"
                 onClick={() => {
                   audioManager.playSfx('button');
                   setActiveTab('SUMMARY');
                 }}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
+                className={`px-2.5 sm:px-3 ml:px-2 py-1 ml:py-0.5 rounded-lg ml:rounded-md text-[10px] sm:text-xs ml:text-[9.5px] font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
                   activeTab === 'SUMMARY'
                     ? 'bg-amber-400/25 text-amber-200 border border-amber-300/60'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <Sparkles className="w-3 h-3" />
+                <Sparkles className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                 <span>Spoils</span>
               </button>
               <button
@@ -365,21 +365,27 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   audioManager.playSfx('button');
                   setActiveTab('REPORT');
                 }}
-                className={`px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
+                className={`px-2.5 sm:px-3 ml:px-2 py-1 ml:py-0.5 rounded-lg ml:rounded-md text-[10px] sm:text-xs ml:text-[9.5px] font-display font-black uppercase tracking-wider flex items-center gap-1 transition ${
                   activeTab === 'REPORT'
                     ? 'bg-cyan-400/25 text-cyan-200 border border-cyan-300/70 shadow-[0_0_12px_rgba(56,232,255,0.3)]'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <BarChart3 className="w-3 h-3" />
+                <BarChart3 className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                 <span>Battle Report</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* 2. DEDICATED SCROLLABLE MIDDLE STAGE (Never Collides With Bottom Action Buttons!) */}
-        <div className="ls-victory-body flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-3 sm:py-4">
+        {/* 2. DEDICATED MIDDLE STAGE (Locked 2-Pane Split on Mobile Landscape so MVP NEVER Drops Off-Screen!) */}
+        <div
+          className={`ls-victory-body flex-1 min-h-0 px-4 sm:px-6 py-3 sm:py-4 ml:px-3 ml:py-1.5 ${
+            activeTab === 'SUMMARY'
+              ? 'overflow-y-auto ml:overflow-hidden'
+              : 'overflow-y-auto no-scrollbar'
+          }`}
+        >
           {activeTab === 'REPORT' ? (
             <motion.div
               key="battle-report-view"
@@ -609,20 +615,20 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               </div>
             </motion.div>
           ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-center min-h-full">
-            {/* LEFT: FULL-HEIGHT MVP HERO SHOWCASE (Non-overlapping MVP Crown + Nameplate!) */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 ml:grid-cols-12 gap-3 sm:gap-5 ml:gap-2.5 items-center ml:items-stretch min-h-full ml:h-full">
+            {/* LEFT: PINNED FULL-HEIGHT MVP HERO SHOWCASE (Never Drops Off-Screen!) */}
             <motion.div
               initial={{ opacity: 0, x: -24, scale: 0.94 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="sm:col-span-4 lg:col-span-5 relative flex flex-col items-center justify-center gap-1.5 ml:gap-1"
+              className="sm:col-span-4 lg:col-span-5 ml:col-span-4 ml:h-full ml:overflow-hidden relative flex flex-col items-center justify-center gap-1.5 ml:gap-1"
             >
               {/* Clean Non-Overlapping MVP Crown Ribbon ABOVE the Character */}
               <div className="shrink-0 px-3 py-0.5 ml:px-2.5 ml:py-0.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-500 border border-amber-100 text-slate-950 font-display font-black text-[10px] sm:text-xs ml:text-[9px] uppercase tracking-[0.16em] shadow-[0_0_20px_rgba(245,200,76,0.85)] flex items-center gap-1">
                 <Crown className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> BATTLE MVP
               </div>
 
-              <div className="ls-victory-mvp relative h-[180px] sm:h-[240px] lg:h-[360px] aspect-[3/4] animate-breathe flex items-end justify-center">
+              <div className="ls-victory-mvp relative h-[180px] sm:h-[240px] lg:h-[360px] ml:flex-1 ml:min-h-0 ml:max-h-[175px] aspect-[3/4] animate-breathe flex items-end justify-center">
                 <ArtImage
                   kind="HERO"
                   id={mvpHero.id}
@@ -630,18 +636,18 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   alt={mvpHero.name}
                   className={
                     mvpHero.assets.standing.includes('/assets/standing/')
-                      ? 'h-full w-auto object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]'
+                      ? 'h-full max-h-full w-auto object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]'
                       : 'w-full h-full object-cover object-top hero-radial-feather drop-shadow-[0_14px_36px_rgba(0,0,0,0.85)]'
                   }
                 />
               </div>
 
               {/* Sculpted Victory Quote Plaque cleanly BELOW Character Feet */}
-              <div className="rpg-ornate-card relative z-10 w-full max-w-xs sm:max-w-sm px-3.5 py-2 ml:px-2.5 ml:py-1 text-center backdrop-blur-md">
+              <div className="shrink-0 rpg-ornate-card relative z-10 w-full max-w-xs sm:max-w-sm px-3.5 py-2 ml:px-2 ml:py-1 text-center backdrop-blur-md">
                 <CornerFiligree color="#f5c84c" size={8} opacity={0.7} />
-                <div className="font-display font-extrabold text-sm sm:text-base ml:text-xs text-amber-300 tracking-wider truncate">
+                <div className="font-display font-extrabold text-sm sm:text-base ml:text-[11px] text-amber-300 tracking-wider truncate leading-tight">
                   {mvpHero.name}{' '}
-                  <span className="text-[11px] ml:text-[9.5px] font-sans font-semibold text-slate-300">
+                  <span className="text-[11px] ml:text-[9px] font-sans font-semibold text-slate-300">
                     — {mvpHero.title}
                   </span>
                 </div>
@@ -651,14 +657,14 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               </div>
             </motion.div>
 
-            {/* RIGHT: SQUAD DAMAGE BARS + GLEAMING RPG TREASURE SPOILS */}
-            <div className="sm:col-span-8 lg:col-span-7 flex flex-col gap-3 sm:gap-4 ml:gap-1.5 pb-2 ml:pb-0">
+            {/* RIGHT: COMPACT SQUAD PERFORMANCE + SPOILS (Independently Scrollable if Extra Gear Drops!) */}
+            <div className="sm:col-span-8 lg:col-span-7 ml:col-span-8 ml:h-full ml:overflow-y-auto no-scrollbar ml:pr-0.5 flex flex-col gap-3 sm:gap-4 ml:gap-1.5 pb-2 ml:pb-0">
             {/* Compact Sculpted Squad Contribution Meter */}
-            <div className="space-y-2 ml:space-y-1">
+            <div className="space-y-2 ml:space-y-1 shrink-0">
               <div className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-[0.26em] text-amber-300/95 flex items-center gap-2">
                 <GameIcon name="battle" className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> Strike Squad Performance
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 ml:gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 ml:grid-cols-2 gap-2 ml:gap-1">
                 {heroEntries.map((entry, idx) => {
                   const h = HERO_MAP[entry.heroId];
                   if (!h) return null;
@@ -678,7 +684,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                       initial={{ opacity: 0, x: 18 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.35, delay: 0.1 + idx * 0.07 }}
-                      className="rpg-ornate-card flex items-center gap-2.5 ml:gap-2 px-2.5 py-2 ml:px-2 ml:py-1 backdrop-blur-sm overflow-hidden"
+                      className="rpg-ornate-card flex items-center gap-2.5 ml:gap-1.5 px-2.5 py-2 ml:px-2 ml:py-1 backdrop-blur-sm overflow-hidden"
                       style={{
                         borderColor:
                           levelsGained > 0
@@ -690,7 +696,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                       }}
                     >
                       <CornerFiligree color={levelsGained > 0 ? '#34d399' : accent} size={6} opacity={0.5} />
-                      <div className="relative w-11 h-11 ml:w-9 ml:h-9 shrink-0 rounded-lg overflow-hidden border border-white/25 shadow-md">
+                      <div className="relative w-11 h-11 ml:w-8 ml:h-8 shrink-0 rounded-lg ml:rounded-md overflow-hidden border border-white/25 shadow-md">
                         <ArtImage
                           kind="HERO"
                           id={entry.heroId}
@@ -699,17 +705,17 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                           className="w-full h-full object-cover object-top"
                         />
                         {idx === 0 && (
-                          <span className="absolute bottom-0 inset-x-0 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[7px] font-display font-black text-center">
+                          <span className="absolute bottom-0 inset-x-0 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[7px] ml:text-[6.5px] font-display font-black text-center leading-tight">
                             MVP
                           </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        {/* Row 1: Hero Name + Current Level + Lv. UP Badge | EXP Ratio (e.g. 1,283 / 5,000) */}
-                        <div className="flex items-center justify-between gap-1.5 mb-1">
-                          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                            <span className="font-bold text-xs text-white truncate">{h.name}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-slate-900/95 border border-cyan-400/45 font-mono text-[10px] font-black text-cyan-200 leading-none shrink-0">
+                        {/* Row 1: Hero Name + Current Level + Lv. UP Badge | EXP Ratio */}
+                        <div className="flex items-center justify-between gap-1.5 ml:gap-1 mb-1 ml:mb-0.5">
+                          <div className="flex items-center gap-1.5 ml:gap-1 min-w-0 flex-wrap">
+                            <span className="font-bold text-xs ml:text-[10.5px] text-white truncate leading-tight">{h.name}</span>
+                            <span className="px-1.5 py-0.5 ml:px-1 ml:py-0 rounded bg-slate-900/95 border border-cyan-400/45 font-mono text-[10px] ml:text-[8.5px] font-black text-cyan-200 leading-none shrink-0">
                               Lv.{curLevel}
                             </span>
                             {levelsGained > 0 && (
@@ -722,22 +728,22 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                                   damping: 18,
                                   delay: 0.32 + idx * 0.09,
                                 }}
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-300 text-slate-950 font-display font-black text-[9px] uppercase tracking-wider leading-none shadow-[0_0_14px_rgba(52,211,153,0.85)] shrink-0"
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 ml:px-1 ml:py-0 rounded-full bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-300 text-slate-950 font-display font-black text-[9px] ml:text-[7.5px] uppercase tracking-wider leading-none shadow-[0_0_14px_rgba(52,211,153,0.85)] shrink-0"
                               >
-                                <LevelUpSvgIcon className="w-3 h-3" />
-                                <span>Lv. UP +{levelsGained}</span>
+                                <LevelUpSvgIcon className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
+                                <span>+{levelsGained}</span>
                               </motion.span>
                             )}
                           </div>
 
-                          <div className="font-mono text-[11px] font-bold text-amber-200 shrink-0 tabular-nums">
+                          <div className="font-mono text-[11px] ml:text-[9px] font-bold text-amber-200 shrink-0 tabular-nums leading-tight">
                             {result.victory ? (
                               <>
                                 <AnimatedNumber
                                   value={curExp}
                                   startFromZero
                                   duration={0.85}
-                                  className="text-[11px] font-black text-amber-300"
+                                  className="text-[11px] ml:text-[9px] font-black text-amber-300"
                                 />
                                 <span className="text-slate-400"> / {expToNext.toLocaleString()}</span>
                               </>
@@ -747,7 +753,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                                   value={entry.dmg}
                                   startFromZero
                                   duration={0.85}
-                                  className="text-[11px] font-black text-amber-300"
+                                  className="text-[11px] ml:text-[9px] font-black text-amber-300"
                                 />
                                 <span className="text-slate-400"> / {maxDmg.toLocaleString()}</span>
                               </>
@@ -761,7 +767,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                           max={result.victory ? expToNext : maxDmg}
                           animateFromZero
                           delay={0.18 + idx * 0.08}
-                          heightClass="h-2.5"
+                          heightClass="h-2.5 ml:h-1.5"
                           gradient={
                             levelsGained > 0
                               ? 'linear-gradient(90deg, #10b981 0%, #a3e635 58%, #fde047 100%)'
@@ -779,8 +785,8 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                         />
 
                         {/* Row 3: +EXP Gained + Combat DMG / Heal Summary */}
-                        <div className="flex items-center justify-between gap-2 mt-1 text-[10px] font-mono">
-                          <div className="flex items-center gap-2 text-slate-300">
+                        <div className="flex items-center justify-between gap-2 mt-1 ml:mt-0.5 text-[10px] ml:text-[8.5px] font-mono leading-tight">
+                          <div className="flex items-center gap-2 ml:gap-1.5 text-slate-300">
                             <span className="inline-flex items-center gap-0.5 text-amber-200/90 font-bold">
                               <Swords className="w-2.5 h-2.5 text-amber-400" />
                               {entry.dmg.toLocaleString()}
@@ -817,9 +823,9 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
 
             {/* RPG TREASURE SPOILS TILE GRID */}
             {result.victory ? (
-              <div className="space-y-2.5">
-                <div className="text-[10px] font-display font-black uppercase tracking-[0.26em] text-cyan-300 flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5" /> Spoils Acquired
+              <div className="space-y-2.5 ml:space-y-1">
+                <div className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-[0.26em] text-cyan-300 flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> Spoils Acquired
                 </div>
 
                 {/* Sculpted Beveled RPG Treasure Loot Slots */}
@@ -1197,10 +1203,10 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
         </div>
 
         {/* 3. PINNED BOTTOM HEROIC ACTION BAR (Zero Overlap Guaranteed!) */}
-        <div className="ls-victory-footer shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3.5 bg-slate-950/90 backdrop-blur-md border-t border-amber-400/25 safe-bottom">
+        <div className="ls-victory-footer shrink-0 flex flex-wrap ml:flex-nowrap items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 ml:px-3 py-2.5 sm:py-3.5 ml:py-1.5 bg-slate-950/90 backdrop-blur-md border-t border-amber-400/25 safe-bottom">
           {canAutoContinue && autoRepeatQueue ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-violet-950/70 border border-violet-300/75 text-xs">
-              <Repeat className="w-4 h-4 text-violet-300 animate-spin" style={{ animationDuration: '3s' }} />
+            <div className="flex items-center gap-2 ml:gap-1.5 px-3 py-1.5 ml:px-2 ml:py-1 rounded-xl bg-violet-950/70 border border-violet-300/75 text-xs ml:text-[10px]">
+              <Repeat className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-violet-300 animate-spin" style={{ animationDuration: '3s' }} />
               <span className="font-display font-black uppercase text-violet-100">
                 Auto-Repeat {autoRepeatQueue.current + 1}/{autoRepeatQueue.total} in{' '}
                 <span className="font-mono text-amber-300">{autoCountdown}s</span>
@@ -1211,7 +1217,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   audioManager.playSfx('button');
                   onCancelAutoRepeat?.();
                 }}
-                className="ml-1 px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-400/70 text-rose-200 font-display font-black text-[10px] uppercase flex items-center gap-1 hover:bg-rose-500/40 transition"
+                className="ml-1 px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-400/70 text-rose-200 font-display font-black text-[10px] ml:text-[9px] uppercase flex items-center gap-1 hover:bg-rose-500/40 transition"
               >
                 <Square className="w-2.5 h-2.5 fill-current" /> Stop
               </button>
@@ -1219,7 +1225,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           ) : (
             <div />
           )}
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="flex flex-wrap ml:flex-nowrap items-center justify-end gap-2 sm:gap-3 ml:gap-1.5">
           <button
             disabled={!canReplay}
             onClick={() => {
@@ -1227,11 +1233,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               audioManager.playSfx('button');
               onReplay();
             }}
-            className={`rpg-blade px-4 sm:px-5 py-2 sm:py-2.5 font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em] flex items-center gap-1.5 ${
+            className={`rpg-blade px-4 sm:px-5 ml:px-3 py-2 sm:py-2.5 ml:py-1.5 font-display font-extrabold text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.14em] flex items-center gap-1.5 ml:gap-1 ${
               canReplay ? 'text-white' : 'text-slate-500 opacity-50 cursor-not-allowed'
             }`}
           >
-            <RotateCcw className="w-4 h-4 text-cyan-300" />
+            <RotateCcw className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-cyan-300" />
             {canReplay ? 'Replay' : 'No Entries Left'}
           </button>
           {result.victory && onNextStage && nextStageCode ? (
@@ -1241,7 +1247,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   audioManager.playSfx('button');
                   onExit();
                 }}
-                className="rpg-blade px-4 sm:px-5 py-2 sm:py-2.5 text-slate-200 font-display font-extrabold text-xs sm:text-sm uppercase tracking-[0.14em]"
+                className="rpg-blade px-4 sm:px-5 ml:px-3 py-2 sm:py-2.5 ml:py-1.5 text-slate-200 font-display font-extrabold text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.14em]"
               >
                 {exitLabel}
               </button>
@@ -1250,11 +1256,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                   audioManager.playSfx('button');
                   onNextStage();
                 }}
-                className="rpg-battle-cta px-6 sm:px-9 py-2 sm:py-2.5 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-[0.16em] flex items-center gap-2"
+                className="rpg-battle-cta px-6 sm:px-9 ml:px-5 py-2 sm:py-2.5 ml:py-1.5 text-slate-950 font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 ml:gap-1.5"
               >
-                <GameIcon name="battle" className="w-5 h-5" />
+                <GameIcon name="battle" className="w-5 h-5 ml:w-4 ml:h-4" />
                 <span>Next Stage ({nextStageCode})</span>
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
               </button>
             </>
           ) : (
@@ -1263,10 +1269,10 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 audioManager.playSfx('button');
                 onExit();
               }}
-              className="rpg-battle-cta px-7 sm:px-10 py-2 sm:py-2.5 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-[0.18em] flex items-center gap-2"
+              className="rpg-battle-cta px-7 sm:px-10 ml:px-5 py-2 sm:py-2.5 ml:py-1.5 text-slate-950 font-display font-black text-xs sm:text-sm ml:text-[11px] uppercase tracking-[0.18em] flex items-center gap-2 ml:gap-1.5"
             >
               {result.isDungeon || result.isTrial ? `Back to ${exitLabel}` : 'Continue'}{' '}
-              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5" />
             </button>
           )}
           </div>

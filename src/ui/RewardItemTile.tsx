@@ -182,30 +182,30 @@ export const RewardItemTile: React.FC<RewardItemTileProps> = ({
 }) => {
   const boxCls =
     size === 'xs'
-      ? 'w-9 h-9 rounded-lg'
+      ? 'w-9 h-9 ml:w-8 ml:h-8 rounded-lg'
       : size === 'sm'
-        ? 'w-11 h-11 rounded-xl'
+        ? 'w-11 h-11 ml:w-9 ml:h-9 rounded-xl ml:rounded-lg'
         : size === 'md'
-          ? 'w-[54px] h-[54px] rounded-xl'
-          : 'w-[68px] h-[68px] rounded-2xl';
+          ? 'w-[54px] h-[54px] ml:w-11 ml:h-11 rounded-xl'
+          : 'w-[68px] h-[68px] ml:w-14 ml:h-14 rounded-2xl';
 
   const iconCls =
     size === 'xs'
-      ? 'w-6 h-6'
+      ? 'w-6 h-6 ml:w-5 ml:h-5'
       : size === 'sm'
-        ? 'w-7 h-7'
+        ? 'w-7 h-7 ml:w-6 ml:h-6'
         : size === 'md'
-          ? 'w-9 h-9'
-          : 'w-12 h-12';
+          ? 'w-9 h-9 ml:w-7 ml:h-7'
+          : 'w-12 h-12 ml:w-9 ml:h-9';
 
   const qtyCls =
     size === 'xs'
-      ? 'text-[8px] py-0'
+      ? 'text-[8px] ml:text-[7px] py-0'
       : size === 'sm'
-        ? 'text-[9px] py-[1px]'
+        ? 'text-[9px] ml:text-[8px] py-[1px] ml:py-0'
         : size === 'md'
-          ? 'text-[10px] py-[1px]'
-          : 'text-[11px] py-0.5';
+          ? 'text-[10px] ml:text-[9px] py-[1px]'
+          : 'text-[11px] ml:text-[10px] py-0.5';
 
   return (
     <div
