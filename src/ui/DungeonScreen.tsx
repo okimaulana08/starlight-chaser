@@ -378,30 +378,30 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
               <CornerFiligree color={dungeon.accentColor} size={11} opacity={0.85} />
 
               {/* Hero Banner Header */}
-              <div className="relative shrink-0 h-36 sm:h-44 ml:h-20 overflow-hidden border-b border-white/15">
+              <div className="relative shrink-0 h-36 sm:h-44 ml:h-[62px] overflow-hidden border-b border-white/15">
                 <DungeonBannerImg
                   dungeon={dungeon}
                   className="absolute inset-0 w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070a18] via-[#070a18]/65 to-transparent" />
-                <div className="relative z-10 h-full p-4 ml:p-2 flex flex-col justify-end">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                <div className="relative z-10 h-full p-4 ml:px-3 ml:py-1.5 flex flex-col justify-end ml:justify-center">
+                  <div className="flex flex-wrap ml:flex-nowrap items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <div
-                        className="text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.22em]"
+                        className="text-[10px] ml:text-[8px] font-display font-black uppercase tracking-[0.22em] truncate"
                         style={{ color: dungeon.accentColor }}
                       >
                         {dungeon.badge} • {dungeon.subtitle}
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white text-glow-gold leading-tight">
+                      <h2 className="font-display text-xl sm:text-2xl ml:text-sm font-black text-white text-glow-gold leading-tight truncate">
                         {dungeon.name}
                       </h2>
                     </div>
-                    <div className="px-3 py-1.5 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/15 text-right">
+                    <div className="shrink-0 px-3 py-1.5 ml:px-2 ml:py-0.5 rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/15 text-right">
                       <div className="text-[9px] ml:text-[7px] font-display font-bold uppercase tracking-wider text-slate-400">
                         Daily Attempts
                       </div>
-                      <div className="font-mono text-sm ml:text-xs font-black text-emerald-300 leading-tight">
+                      <div className="font-mono text-sm ml:text-xs font-black text-emerald-300 leading-tight whitespace-nowrap">
                         {entryInfo.freeLeft} / {DAILY_DUNGEON_FREE_ENTRIES} Free
                         {entryInfo.freeLeft === 0 && entryInfo.tickets > 0 && (
                           <span className="text-fuchsia-300 ml-1.5">• {entryInfo.tickets} Tix</span>

@@ -610,14 +610,19 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             </motion.div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-center min-h-full">
-            {/* LEFT: FULL-HEIGHT MVP HERO SHOWCASE */}
+            {/* LEFT: FULL-HEIGHT MVP HERO SHOWCASE (Non-overlapping MVP Crown + Nameplate!) */}
             <motion.div
               initial={{ opacity: 0, x: -24, scale: 0.94 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-              className="sm:col-span-4 lg:col-span-5 relative flex flex-col items-center justify-center"
+              className="sm:col-span-4 lg:col-span-5 relative flex flex-col items-center justify-center gap-1.5 ml:gap-1"
             >
-              <div className="ls-victory-mvp relative h-[180px] sm:h-[240px] lg:h-[380px] aspect-[3/4] animate-breathe flex items-end justify-center">
+              {/* Clean Non-Overlapping MVP Crown Ribbon ABOVE the Character */}
+              <div className="shrink-0 px-3 py-0.5 ml:px-2.5 ml:py-0.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-500 border border-amber-100 text-slate-950 font-display font-black text-[10px] sm:text-xs ml:text-[9px] uppercase tracking-[0.16em] shadow-[0_0_20px_rgba(245,200,76,0.85)] flex items-center gap-1">
+                <Crown className="w-3.5 h-3.5 ml:w-3 ml:h-3" /> BATTLE MVP
+              </div>
+
+              <div className="ls-victory-mvp relative h-[180px] sm:h-[240px] lg:h-[360px] aspect-[3/4] animate-breathe flex items-end justify-center">
                 <ArtImage
                   kind="HERO"
                   id={mvpHero.id}
@@ -629,18 +634,14 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                       : 'w-full h-full object-cover object-top hero-radial-feather drop-shadow-[0_14px_36px_rgba(0,0,0,0.85)]'
                   }
                 />
-                {/* Tilted MVP Crown Badge */}
-                <div className="absolute -top-2 -left-2 sm:-left-3 -rotate-6 px-3 py-0.5 rounded-lg bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-500 border border-amber-100 text-slate-950 font-display font-black text-[10px] sm:text-xs uppercase tracking-[0.16em] shadow-[0_0_24px_rgba(245,200,76,0.9)] flex items-center gap-1">
-                  <Crown className="w-3.5 h-3.5" /> BATTLE MVP
-                </div>
               </div>
 
-              {/* Floating Sculpted Victory Quote Plaque */}
-              <div className="rpg-ornate-card -mt-5 relative z-10 w-full max-w-xs sm:max-w-sm px-3.5 py-2 text-center backdrop-blur-md">
+              {/* Sculpted Victory Quote Plaque cleanly BELOW Character Feet */}
+              <div className="rpg-ornate-card relative z-10 w-full max-w-xs sm:max-w-sm px-3.5 py-2 ml:px-2.5 ml:py-1 text-center backdrop-blur-md">
                 <CornerFiligree color="#f5c84c" size={8} opacity={0.7} />
-                <div className="font-display font-extrabold text-sm sm:text-base text-amber-300 tracking-wider truncate">
+                <div className="font-display font-extrabold text-sm sm:text-base ml:text-xs text-amber-300 tracking-wider truncate">
                   {mvpHero.name}{' '}
-                  <span className="text-[11px] font-sans font-semibold text-slate-300">
+                  <span className="text-[11px] ml:text-[9.5px] font-sans font-semibold text-slate-300">
                     — {mvpHero.title}
                   </span>
                 </div>
@@ -651,13 +652,13 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             </motion.div>
 
             {/* RIGHT: SQUAD DAMAGE BARS + GLEAMING RPG TREASURE SPOILS */}
-            <div className="sm:col-span-8 lg:col-span-7 flex flex-col gap-3 sm:gap-4 pb-2">
+            <div className="sm:col-span-8 lg:col-span-7 flex flex-col gap-3 sm:gap-4 ml:gap-1.5 pb-2 ml:pb-0">
             {/* Compact Sculpted Squad Contribution Meter */}
-            <div className="space-y-2">
-              <div className="text-[10px] font-display font-black uppercase tracking-[0.26em] text-amber-300/95 flex items-center gap-2">
-                <GameIcon name="battle" className="w-4 h-4" /> Strike Squad Performance
+            <div className="space-y-2 ml:space-y-1">
+              <div className="text-[10px] ml:text-[9px] font-display font-black uppercase tracking-[0.26em] text-amber-300/95 flex items-center gap-2">
+                <GameIcon name="battle" className="w-4 h-4 ml:w-3.5 ml:h-3.5" /> Strike Squad Performance
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 ml:gap-1.5">
                 {heroEntries.map((entry, idx) => {
                   const h = HERO_MAP[entry.heroId];
                   if (!h) return null;
@@ -677,7 +678,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                       initial={{ opacity: 0, x: 18 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.35, delay: 0.1 + idx * 0.07 }}
-                      className="rpg-ornate-card flex items-center gap-2.5 px-2.5 py-2 backdrop-blur-sm overflow-hidden"
+                      className="rpg-ornate-card flex items-center gap-2.5 ml:gap-2 px-2.5 py-2 ml:px-2 ml:py-1 backdrop-blur-sm overflow-hidden"
                       style={{
                         borderColor:
                           levelsGained > 0
@@ -689,7 +690,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                       }}
                     >
                       <CornerFiligree color={levelsGained > 0 ? '#34d399' : accent} size={6} opacity={0.5} />
-                      <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden border border-white/25 shadow-md">
+                      <div className="relative w-11 h-11 ml:w-9 ml:h-9 shrink-0 rounded-lg overflow-hidden border border-white/25 shadow-md">
                         <ArtImage
                           kind="HERO"
                           id={entry.heroId}

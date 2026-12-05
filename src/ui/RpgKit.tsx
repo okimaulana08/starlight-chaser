@@ -299,8 +299,8 @@ export function RpgTabs<T extends string>({
               onChange(item.key);
             }}
             className={`relative z-10 ${
-              fullWidth ? 'flex-1' : 'shrink-0'
-            } px-3 sm:px-4 ml:px-2 py-1.5 ml:py-1 text-[11px] sm:text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-wider rounded-lg ml:rounded-md transition-colors flex items-center justify-center gap-1.5 ml:gap-1 ${
+              fullWidth ? 'flex-1 min-w-0' : 'shrink-0'
+            } px-3 sm:px-4 ml:px-1.5 py-1.5 ml:py-1 text-[11px] sm:text-xs ml:text-[9px] font-display font-extrabold uppercase tracking-wider ml:tracking-normal rounded-lg ml:rounded-md transition-colors flex items-center justify-center gap-1.5 ml:gap-0.5 ${
               active ? 'text-slate-950' : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -320,7 +320,7 @@ export function RpgTabs<T extends string>({
                 }}
               />
             )}
-            {item.icon && <GameIcon name={item.icon} className="w-4 h-4 ml:w-3.5 ml:h-3.5" />}
+            {item.icon && <GameIcon name={item.icon} className="w-4 h-4 ml:w-3 ml:h-3 shrink-0" />}
             <span className="truncate">{item.label}</span>
           </button>
         );
@@ -660,11 +660,11 @@ export const RpgLootTile: React.FC<RpgLootTileProps> = ({
         damping: 24,
         delay: 0.25 + index * 0.06,
       }}
-      className={`ls-victory-tile rpg-glass-sheen relative w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-xl overflow-hidden flex flex-col items-center justify-center ${
+      className={`ls-victory-tile rpg-glass-sheen relative w-[68px] h-[72px] sm:w-[78px] sm:h-[82px] rounded-xl overflow-hidden flex flex-col items-center justify-between ${
         selected ? 'ring-2 ring-amber-200' : ''
       } ${onClick ? 'cursor-pointer' : ''}`}
       style={{
-        background: `radial-gradient(circle at 50% 38%, ${color}33 0%, rgba(12, 18, 40, 0.96) 62%, rgba(5, 8, 20, 0.99) 100%)`,
+        background: `radial-gradient(circle at 50% 34%, ${color}33 0%, rgba(12, 18, 40, 0.96) 62%, rgba(5, 8, 20, 0.99) 100%)`,
         border: `1.5px solid ${selected ? '#fffbeb' : `${color}b8`}`,
         boxShadow: selected
           ? `0 0 24px ${color}88, inset 0 1px 0 rgba(255,255,255,0.4)`
@@ -674,26 +674,28 @@ export const RpgLootTile: React.FC<RpgLootTileProps> = ({
       <CornerFiligree color={selected ? '#fef08a' : color} size={8} opacity={0.75} />
       {topTag && (
         <span
-          className="absolute top-0.5 left-1.5 z-20 text-[8px] font-display font-black uppercase tracking-wider"
+          className="absolute top-0.5 left-1.5 z-20 px-1 rounded bg-slate-950/80 text-[8px] ml:text-[7px] font-display font-black uppercase tracking-wider leading-tight"
           style={{ color }}
         >
           {topTag}
         </span>
       )}
-      <div className="relative z-10 flex flex-col items-center justify-center pb-2.5">
+      <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center pt-1 px-1 [&>*]:max-h-full [&>*]:max-w-full [&>*]:object-contain">
         {children}
+      </div>
+      <div className="relative z-20 w-full shrink-0 bg-gradient-to-t from-black/95 via-black/90 to-black/50 px-1 py-0.5 text-center flex flex-col items-center justify-center gap-[1px]">
         {subLabel && (
-          <span className="text-[8px] uppercase text-slate-300/90 font-bold leading-none mt-0.5">
+          <span className="text-[7.5px] sm:text-[8px] ml:text-[7px] uppercase text-slate-300/95 font-bold leading-none truncate max-w-full">
             {subLabel}
           </span>
         )}
+        <span
+          className="text-[9px] sm:text-[10px] ml:text-[8.5px] font-mono font-black leading-tight truncate max-w-full"
+          style={{ color }}
+        >
+          {bottomLabel}
+        </span>
       </div>
-      <span
-        className="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/85 to-transparent text-[9px] sm:text-[10px] font-mono font-bold text-center leading-tight py-0.5 px-1 truncate"
-        style={{ color }}
-      >
-        {bottomLabel}
-      </span>
     </Tag>
   );
 };

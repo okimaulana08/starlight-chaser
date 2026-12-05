@@ -90,74 +90,74 @@ export const BossBanterOverlay: React.FC<BossBanterOverlayProps> = ({ banter, on
       />
 
       {/* TOP CINEMA LETTERBOX BAR + CHAPTER HEADER + SKIP */}
-      <div className="relative z-30 flex items-center justify-between gap-2 px-4 sm:px-7 py-3 bg-gradient-to-b from-black/95 via-black/75 to-transparent border-b border-amber-300/20">
+      <div className="relative z-30 shrink-0 flex items-center justify-between gap-2 px-4 sm:px-7 ml:px-4 py-3 ml:py-1.5 bg-gradient-to-b from-black/95 via-black/75 to-transparent border-b border-amber-300/20">
         <div className="flex items-center gap-2 min-w-0">
-          <Swords className="w-4 h-4 text-amber-300 shrink-0" />
-          <span className="font-display font-black text-[10px] sm:text-xs uppercase tracking-[0.26em] text-amber-200 truncate">
+          <Swords className="w-4 h-4 ml:w-3.5 ml:h-3.5 text-amber-300 shrink-0" />
+          <span className="font-display font-black text-[10px] sm:text-xs ml:text-[10px] uppercase tracking-[0.26em] text-amber-200 truncate">
             {banter.chapterLabel}
           </span>
         </div>
 
         <button
           onClick={handleSkip}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-amber-300/45 hover:border-amber-300 text-[10px] sm:text-xs font-display font-extrabold uppercase tracking-[0.18em] text-slate-200 hover:text-amber-200 shadow-lg transition shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 ml:px-2.5 ml:py-1 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-amber-300/45 hover:border-amber-300 text-[10px] sm:text-xs ml:text-[10px] font-display font-extrabold uppercase tracking-[0.18em] text-slate-200 hover:text-amber-200 shadow-lg transition shrink-0"
         >
           <span>Skip Story</span>
-          <FastForward className="w-3.5 h-3.5" />
+          <FastForward className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
         </button>
       </div>
 
-      {/* DUAL STANDING CHARACTER STAGE (Hero Left vs Boss Right) */}
-      <div className="pointer-events-none relative z-10 flex-1 flex items-end justify-between px-2 sm:px-10 md:px-16 overflow-hidden -mb-14 sm:-mb-20">
+      {/* DUAL STANDING CHARACTER STAGE (Hero Left vs Boss Right — Full Head-to-Body Framing!) */}
+      <div className="pointer-events-none relative z-10 flex-1 min-h-0 flex items-end justify-between px-3 sm:px-10 md:px-16 ml:px-8 pt-3 ml:pt-2 overflow-hidden -mb-10 sm:-mb-14 ml:-mb-3">
         {/* LEFT: Active Squad Lead Hero */}
         <motion.div
           animate={{
-            scale: heroSpeaking ? 1.04 : 0.92,
-            x: heroSpeaking ? 10 : -14,
+            scale: heroSpeaking ? 1.03 : 0.92,
+            x: heroSpeaking ? 8 : -10,
             opacity: heroSpeaking ? 1 : 0.62,
             filter: heroSpeaking
               ? `brightness(1.04) drop-shadow(0 18px 34px rgba(0,0,0,0.95)) drop-shadow(0 0 26px ${hero.themeColor}77)`
               : 'brightness(0.45) saturate(0.75) drop-shadow(0 16px 28px rgba(0,0,0,0.9))',
           }}
           transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-          className="relative h-[54dvh] sm:h-[74dvh] max-h-[620px] flex items-end justify-start"
+          className="relative h-full max-h-[620px] flex items-end justify-start origin-bottom"
         >
           <ArtImage
             kind="HERO"
             id={hero.id}
             src={hero.assets.standing}
             alt={hero.name}
-            className="h-full w-auto max-w-[48vw] object-contain object-bottom"
+            className="h-full max-h-full w-auto max-w-[44vw] object-contain object-bottom"
           />
         </motion.div>
 
         {/* RIGHT: Chapter Boss Silhouette / Cutout */}
         <motion.div
           animate={{
-            scale: !heroSpeaking ? 1.05 : 0.92,
-            x: !heroSpeaking ? -10 : 14,
+            scale: !heroSpeaking ? 1.03 : 0.92,
+            x: !heroSpeaking ? -8 : 10,
             opacity: !heroSpeaking ? 1 : 0.62,
             filter: !heroSpeaking
               ? `brightness(1.06) drop-shadow(0 18px 34px rgba(0,0,0,0.95)) drop-shadow(0 0 32px ${banter.accentColor}88)`
               : 'brightness(0.42) saturate(0.75) drop-shadow(0 16px 28px rgba(0,0,0,0.9))',
           }}
           transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-          className="relative h-[56dvh] sm:h-[76dvh] max-h-[640px] flex items-end justify-end"
+          className="relative h-full max-h-[640px] flex items-end justify-end origin-bottom"
         >
           <ArtImage
             kind="ENEMY"
             id={banter.bossName}
             src={banter.bossAsset}
             alt={banter.bossName}
-            className="h-full w-auto max-w-[50vw] object-contain object-bottom"
+            className="h-full max-h-full w-auto max-w-[46vw] object-contain object-bottom"
           />
         </motion.div>
       </div>
 
       {/* BOTTOM SCULPTED ANIME VN DIALOGUE PLAQUE */}
-      <div className="relative z-30 w-full max-w-4xl mx-auto px-3 sm:px-6 pb-4 sm:pb-7">
+      <div className="relative z-30 shrink-0 w-full max-w-4xl mx-auto px-3 sm:px-6 ml:px-4 pb-4 sm:pb-7 ml:pb-2">
         <div
-          className="relative rpg-panel px-4 sm:px-7 py-3.5 sm:py-5 border-2 shadow-[0_14px_45px_rgba(0,0,0,0.92)]"
+          className="relative rpg-panel px-4 sm:px-7 ml:px-4 py-3.5 sm:py-5 ml:py-2 border-2 shadow-[0_14px_45px_rgba(0,0,0,0.92)]"
           style={{
             borderColor: heroSpeaking ? `${hero.themeColor}aa` : `${banter.accentColor}bb`,
           }}
@@ -169,22 +169,22 @@ export const BossBanterOverlay: React.FC<BossBanterOverlayProps> = ({ banter, on
           />
 
           {/* Floating Speaker Nameplate Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 ml:mb-1">
+            <div className="flex items-center gap-2 ml:gap-1.5">
               {heroSpeaking ? (
                 <>
                   <RarityCrest tier={hero.tier} size="xs" />
                   <RoleBadge role={hero.role} variant="medallion" size="sm" />
                 </>
               ) : (
-                <span className="px-2 py-0.5 rounded bg-rose-600 border border-rose-300/70 text-[9px] font-display font-black uppercase tracking-widest text-white">
+                <span className="px-2 py-0.5 ml:px-1.5 ml:py-0 rounded bg-rose-600 border border-rose-300/70 text-[9px] ml:text-[8px] font-display font-black uppercase tracking-widest text-white">
                   BOSS
                 </span>
               )}
-              <span className="font-display font-black text-base sm:text-xl text-white tracking-wider text-glow-gold">
+              <span className="font-display font-black text-base sm:text-xl ml:text-sm text-white tracking-wider text-glow-gold leading-tight">
                 {line.speakerName}
               </span>
-              <span className="hidden sm:inline text-xs font-serif-italic italic text-cyan-200/90">
+              <span className="hidden sm:inline text-xs ml:text-[10px] font-serif-italic italic text-cyan-200/90">
                 — {line.speakerTitle}
               </span>
             </div>
@@ -212,18 +212,18 @@ export const BossBanterOverlay: React.FC<BossBanterOverlayProps> = ({ banter, on
               key={lineIdx}
               initial={{ opacity: 0.35 }}
               animate={{ opacity: 1 }}
-              className="min-h-[3.2rem] sm:min-h-[3.6rem] text-sm sm:text-lg text-slate-100 leading-relaxed font-medium"
+              className="min-h-[3.2rem] sm:min-h-[3.6rem] ml:min-h-[2.1rem] text-sm sm:text-lg ml:text-xs text-slate-100 leading-relaxed ml:leading-snug font-medium"
             >
               “{fullText.slice(0, typedChars)}”
               {isTyping && (
-                <span className="inline-block w-1.5 h-4 ml-1 bg-amber-300 animate-pulse align-middle" />
+                <span className="inline-block w-1.5 h-4 ml:h-3 ml-1 bg-amber-300 animate-pulse align-middle" />
               )}
             </motion.p>
           </AnimatePresence>
 
           {/* Footer Prompt */}
-          <div className="mt-2 flex items-center justify-end gap-1.5 text-[10px] sm:text-xs font-display font-black uppercase tracking-[0.22em] text-amber-300 animate-pulse">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="mt-2 ml:mt-1 flex items-center justify-end gap-1.5 text-[10px] sm:text-xs ml:text-[9px] font-display font-black uppercase tracking-[0.22em] text-amber-300 animate-pulse">
+            <Sparkles className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
             <span>
               {isTyping
                 ? 'Tap to Complete'

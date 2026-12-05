@@ -9,6 +9,7 @@ import type {
   LinkWindowState,
   PetCombatSnapshot,
 } from '../types/game';
+import { useSettingsStore } from './useSettingsStore';
 
 export interface AimingState {
   heroId: string;
@@ -265,9 +266,21 @@ export const useCombatStore = create<CombatStore>((set, get) => ({
     }),
 
   setSnapshot: (partial) => set((state) => ({ ...state, ...partial })),
-  toggleAutoMove: () => set((s) => ({ autoMove: !s.autoMove })),
-  toggleAutoSkill: () => set((s) => ({ autoSkill: !s.autoSkill })),
-  toggleSpeed: () => set((s) => ({ speedMultiplier: s.speedMultiplier === 1 ? 2 : 1 })),
+  toggleAutoMove: () => {
+    const next = !get().autoMove;
+    useSettingsStore.getState().setDefaultAutoMove(next);
+    set({ autoMove: next });
+  },
+  toggleAutoSkill: () => {
+    const next = !get().autoSkill;
+    useSettingsStore.getState().setDefaultAutoSkill(next);
+    set({ autoSkill: next });
+  },
+  toggleSpeed: () => {
+    const next: 1 | 2 = get().speedMultiplier === 1 ? 2 : 1;
+    useSettingsStore.getState().setDefaultBattleSpeed(next);
+    set({ speedMultiplier: next });
+  },
   togglePause: () => set((s) => ({ paused: !s.paused })),
   setAiming: (aiming) => set({ aiming }),
   setActiveCutIn: (activeCutIn) => set({ activeCutIn }),

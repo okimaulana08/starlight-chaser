@@ -898,7 +898,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
         {/* RIGHT CONSOLE: Blacksmith Anvil Forge (+15), Earned Relics & Interactive Skill Inspector */}
         <section className="relative sm:col-span-5 rpg-panel p-3 sm:p-4 ml:p-2 flex flex-col min-h-0 overflow-hidden">
           <CornerFiligree color="#f5c84c" size={9} opacity={0.5} />
-          <div className="mb-3 ml:mb-1.5">
+          <div className="mb-3 ml:mb-1 shrink-0">
             <RpgTabs
               layoutId="squad-right-tabs"
               fullWidth
@@ -914,10 +914,10 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
           </div>
 
           {rightTab === 'GEAR' && (
-            <div className="flex-1 flex flex-col gap-2.5 min-h-0">
-              {/* Smart Gear QoL Toolbar: Auto-Equip Best + Loadouts + Batch Salvage */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex-1 flex flex-col gap-2.5 ml:gap-1 min-h-0 ml:overflow-y-auto no-scrollbar">
+              {/* Smart Gear QoL Toolbar: Auto-Equip Best + Loadouts + Batch Salvage (1-Row on Mobile Landscape!) */}
+              <div className="shrink-0 flex flex-wrap ml:flex-nowrap items-center justify-between gap-1.5 ml:gap-1 ml:overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5 ml:gap-1 flex-wrap ml:flex-nowrap shrink-0">
                   <RpgButton
                     variant="cyan"
                     size="xs"
@@ -929,9 +929,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                         triggerUpgradeFx('AUTO-EQUIPPED BEST!', '#38e8ff');
                       }
                     }}
-                    className="font-display font-black uppercase tracking-wider"
+                    className="font-display font-black uppercase tracking-wider ml:tracking-normal ml:px-1.5 ml:py-0.5 ml:text-[8.5px] ml:rounded-md whitespace-nowrap"
                   >
-                    <Wand2 className="w-3.5 h-3.5" /> Auto-Equip
+                    <Wand2 className="w-3.5 h-3.5 ml:w-2.5 ml:h-2.5" /> Auto-Equip
                   </RpgButton>
 
                   <button
@@ -941,13 +941,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                       setShowLoadouts((v) => !v);
                       setShowBatchSalvage(false);
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition ${
+                    className={`px-2.5 py-1.5 ml:px-1.5 ml:py-0.5 rounded-lg ml:rounded-md border text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-wider ml:tracking-normal flex items-center gap-1.5 ml:gap-1 transition whitespace-nowrap ${
                       showLoadouts
                         ? 'bg-amber-500/20 border-amber-300 text-amber-200'
                         : 'bg-slate-950/85 border-slate-700 hover:border-amber-400/60 text-slate-300 hover:text-amber-200'
                     }`}
                   >
-                    <Bookmark className="w-3.5 h-3.5" />
+                    <Bookmark className="w-3.5 h-3.5 ml:w-2.5 ml:h-2.5" />
                     <span>Loadouts ({(gearLoadouts ?? []).length}/6)</span>
                   </button>
                 </div>
@@ -959,13 +959,13 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     setShowBatchSalvage((v) => !v);
                     setShowLoadouts(false);
                   }}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-display font-black uppercase tracking-wider flex items-center gap-1.5 transition ${
+                  className={`px-2.5 py-1.5 ml:px-1.5 ml:py-0.5 rounded-lg ml:rounded-md border text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-wider ml:tracking-normal flex items-center gap-1.5 ml:gap-1 transition whitespace-nowrap shrink-0 ${
                     showBatchSalvage
                       ? 'bg-rose-500/20 border-rose-400 text-rose-200'
                       : 'bg-slate-950/85 border-slate-700 hover:border-rose-400/60 text-slate-300 hover:text-rose-200'
                   }`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5 ml:w-2.5 ml:h-2.5" />
                   <span>Salvage ({salvageableEpicZeroCount})</span>
                 </button>
               </div>
@@ -1112,43 +1112,46 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 </div>
               )}
 
-              <div className="rounded-xl bg-slate-950/75 border border-amber-400/20 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-1.5">
-                <div>
-                  <span className="text-slate-400 uppercase font-display font-bold text-[9px] tracking-widest mr-2">
+              <div className="shrink-0 rounded-xl ml:rounded-lg bg-slate-950/75 border border-amber-400/20 px-3 py-2 ml:px-2 ml:py-1 text-[11px] ml:text-[9.5px] flex flex-wrap ml:flex-nowrap items-center justify-between gap-1.5 ml:gap-2">
+                <div className="min-w-0 truncate">
+                  <span className="text-slate-400 uppercase font-display font-bold text-[9px] ml:text-[8px] tracking-widest mr-2 ml:mr-1">
                     Active Sets:
                   </span>
                   {computed.activeSets.length === 0 ? (
-                    <span className="text-slate-400">Equip 2 or 4 matching pieces</span>
+                    <>
+                      <span className="text-slate-400 ml:hidden">Equip 2 or 4 matching pieces</span>
+                      <span className="hidden ml:inline text-slate-400">None</span>
+                    </>
                   ) : (
                     computed.activeSets.map(({ setId, count }) => (
                       <span
                         key={setId}
-                        className="mr-2 font-bold"
+                        className="mr-2 ml:mr-1 font-bold"
                         style={{ color: EQUIPMENT_SETS[setId].color }}
                       >
-                        {EQUIPMENT_SETS[setId].name} ({count}pc)
+                        {EQUIPMENT_SETS[setId].name.replace(' Set', '')} ({count}pc)
                       </span>
                     ))
                   )}
                 </div>
-                <span className="text-[10px] text-cyan-300/90 font-semibold">
+                <span className="text-[10px] ml:text-[9px] text-cyan-300/90 font-semibold shrink-0 truncate max-w-[55%]">
                   Rec: {recommendedSetLabel}
                 </span>
               </div>
 
               {equippedItemForSlot && (
                 <div
-                  className="rpg-ornate-card p-3 overflow-hidden space-y-2"
+                  className="shrink-0 rpg-ornate-card p-3 ml:p-2 overflow-hidden space-y-2 ml:space-y-1"
                   style={{
                     borderColor: `${RARITY_COLORS[equippedItemForSlot.rarity]}aa`,
                     boxShadow: `0 8px 22px rgba(0,0,0,0.6), inset 0 0 20px ${RARITY_COLORS[equippedItemForSlot.rarity]}18`,
                   }}
                 >
                   <CornerFiligree color={RARITY_COLORS[equippedItemForSlot.rarity]} size={8} opacity={0.75} />
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-2 ml:gap-1.5">
+                    <div className="flex items-start gap-2.5 ml:gap-1.5 min-w-0">
                       <div
-                        className={`relative w-12 h-12 rounded-xl bg-slate-900 border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                        className={`relative w-12 h-12 ml:w-9 ml:h-9 rounded-xl ml:rounded-lg bg-slate-900 border-2 flex items-center justify-center shrink-0 mt-0.5 ${
                           equippedItemForSlot.enhanceLevel >= 15
                             ? 'gear-aura-15'
                             : equippedItemForSlot.enhanceLevel >= 12
@@ -1168,28 +1171,28 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                         <EquipIcon
                           slot={equippedItemForSlot.slot}
                           rarity={equippedItemForSlot.rarity}
-                          className="w-10 h-10"
+                          className="w-10 h-10 ml:w-7 ml:h-7"
                         />
                         <GearAuraShine level={equippedItemForSlot.enhanceLevel} />
                         <ForgeSparkBurst burstKey={forgeBurst.key} outcome={forgeBurst.outcome} />
                       </div>
                       <div className="min-w-0">
                         <div
-                          className="text-[10px] font-display font-black uppercase tracking-widest"
+                          className="text-[10px] ml:text-[8.5px] font-display font-black uppercase tracking-widest leading-tight"
                           style={{ color: RARITY_COLORS[equippedItemForSlot.rarity] }}
                         >
                           {equippedItemForSlot.rarity} • {activeSlot}
                         </div>
-                        <div className="font-display font-bold text-sm text-white truncate">
+                        <div className="font-display font-bold text-sm ml:text-xs text-white truncate leading-tight">
                           {equippedItemForSlot.name} +{equippedItemForSlot.enhanceLevel}
                         </div>
-                        <div className="text-sm font-mono font-bold text-amber-300 mt-0.5">
+                        <div className="text-sm ml:text-xs font-mono font-bold text-amber-300 mt-0.5 ml:mt-0 leading-tight">
                           {formatStatValue(
                             equippedItemForSlot.mainStat.stat,
                             getEnhancedMainStatValue(equippedItemForSlot),
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-x-2.5 text-[11px] font-mono text-slate-300 mt-0.5">
+                        <div className="flex flex-wrap gap-x-2.5 ml:gap-x-1.5 text-[11px] ml:text-[9px] font-mono text-slate-300 mt-0.5 ml:mt-0 leading-tight">
                           {equippedItemForSlot.subStats.map((s, i) => (
                             <span key={i}>{formatStatValue(s.stat, s.value)}</span>
                           ))}
@@ -1197,8 +1200,8 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex flex-col items-end gap-1.5 ml:gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 ml:gap-1">
                         {(equippedItemForSlot.rarity === 'EPIC' ||
                           equippedItemForSlot.rarity === 'LEGENDARY') && (
                           <RpgButton
@@ -1209,9 +1212,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                               setReforgeTargetUid(equippedItemForSlot.uid);
                             }}
                             title="Reforge Substats using Astral Anvil Cores (Lock up to 1 stat)"
-                            className="font-display font-black uppercase"
+                            className="font-display font-black uppercase ml:px-2 ml:py-0.5 ml:text-[9.5px]"
                           >
-                            <RefreshCw className="w-3.5 h-3.5" />
+                            <RefreshCw className="w-3.5 h-3.5 ml:w-3 ml:h-3" />
                             <span>Reforge</span>
                           </RpgButton>
                         )}
@@ -1240,9 +1243,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                                     : `Forge to +${equippedItemForSlot.enhanceLevel + 1}`
                               }
                               onClick={() => handleEnhance(equippedItemForSlot.uid)}
-                              className="font-display font-black uppercase"
+                              className="font-display font-black uppercase ml:px-2 ml:py-0.5 ml:text-[9.5px]"
                             >
-                              <GameIcon name="forge" className="w-4 h-4" />
+                              <GameIcon name="forge" className="w-4 h-4 ml:w-3 ml:h-3" />
                               {equippedItemForSlot.enhanceLevel >= 15
                                 ? 'MAX +15'
                                 : `Forge +${equippedItemForSlot.enhanceLevel + 1}`}
@@ -1250,7 +1253,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                           );
                         })()}
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 ml:gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
@@ -1258,22 +1261,22 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                             audioManager.playSfx('button');
                           }}
                           title={equippedItemForSlot.locked ? 'Unlock Gear' : 'Lock Gear (prevents accidental salvage)'}
-                          className={`px-2 py-0.5 rounded-md border text-[10px] font-bold flex items-center gap-1 transition ${
+                          className={`px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-md border text-[10px] ml:text-[9px] font-bold flex items-center gap-1 transition ${
                             equippedItemForSlot.locked
                               ? 'bg-amber-400/20 border-amber-300/70 text-amber-200'
                               : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-amber-200'
                           }`}
                         >
                           {equippedItemForSlot.locked ? (
-                            <Lock className="w-3 h-3" />
+                            <Lock className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                           ) : (
-                            <Unlock className="w-3 h-3" />
+                            <Unlock className="w-3 h-3 ml:w-2.5 ml:h-2.5" />
                           )}
                           <span>{equippedItemForSlot.locked ? 'Locked' : 'Lock'}</span>
                         </button>
                         <button
                           onClick={() => equipGear(heroDef.id, activeSlot, null)}
-                          className="text-[10px] uppercase tracking-wider font-bold text-slate-400 hover:text-rose-300 transition"
+                          className="text-[10px] ml:text-[9px] uppercase tracking-wider font-bold text-slate-400 hover:text-rose-300 transition"
                         >
                           Unequip
                         </button>
@@ -1285,7 +1288,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   {equippedItemForSlot.enhanceLevel < 15 && (() => {
                     const cost = getEnhanceCost(equippedItemForSlot);
                     return (
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[10px] font-mono">
+                      <div className="flex flex-wrap items-center justify-between gap-2 ml:gap-1 pt-2 ml:pt-1 border-t border-white/10 text-[10px] ml:text-[9px] font-mono">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <button
                             type="button"
@@ -1371,10 +1374,10 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                 </div>
               )}
 
-              {/* Smart Gear Filter & Sort Bar */}
-              <div className="rounded-xl bg-slate-950/85 border border-white/10 p-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
-                <div className="flex items-center gap-1 flex-wrap">
-                  <Filter className="w-3 h-3 text-cyan-300 shrink-0" />
+              {/* Smart Gear Filter & Sort Bar (Ultra-Compact Single Row on Mobile Landscape!) */}
+              <div className="shrink-0 rounded-xl ml:rounded-lg bg-slate-950/85 border border-white/10 p-2 ml:p-1 flex flex-wrap ml:flex-nowrap items-center justify-between gap-1.5 ml:gap-1 text-[10px] ml:text-[9px] ml:overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1 flex-wrap ml:flex-nowrap shrink-0">
+                  <Filter className="w-3 h-3 ml:w-2.5 ml:h-2.5 text-cyan-300 shrink-0" />
                   {(
                     [
                       { k: 'ALL', l: 'All' },
@@ -1389,7 +1392,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                         setGearEquipFilter(f.k);
                         audioManager.playSfx('button');
                       }}
-                      className={`px-1.5 py-0.5 rounded-md font-display font-black uppercase border transition ${
+                      className={`px-1.5 py-0.5 ml:px-1 ml:py-0 rounded-md font-display font-black uppercase border transition whitespace-nowrap ${
                         gearEquipFilter === f.k
                           ? 'bg-cyan-400/20 border-cyan-300 text-cyan-200'
                           : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
@@ -1402,9 +1405,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     value={gearRarityFilter}
                     onChange={(e) => setGearRarityFilter(e.target.value as typeof gearRarityFilter)}
                     aria-label="Filter Gear Rarity"
-                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 ml:px-1 ml:py-0 text-[10px] ml:text-[9px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
                   >
-                    <option value="ALL">All Rarities</option>
+                    <option value="ALL">Rarity: All</option>
                     <option value="LEGENDARY">Legendary</option>
                     <option value="EPIC">Epic</option>
                     <option value="RARE">Rare</option>
@@ -1414,9 +1417,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                     value={gearSetFilter}
                     onChange={(e) => setGearSetFilter(e.target.value)}
                     aria-label="Filter Gear Set"
-                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 ml:px-1 ml:py-0 text-[10px] ml:text-[9px] font-bold text-slate-200 focus:outline-none focus:border-amber-400"
                   >
-                    <option value="ALL">All Sets</option>
+                    <option value="ALL">Sets: All</option>
                     {Object.values(EQUIPMENT_SETS).map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name.replace(' Set', '')}
@@ -1425,18 +1428,18 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   </select>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 ml:gap-1 shrink-0">
                   <select
                     value={gearSortBy}
                     onChange={(e) => setGearSortBy(e.target.value as typeof gearSortBy)}
                     aria-label="Sort Gear"
-                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-amber-200 focus:outline-none focus:border-amber-400"
+                    className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 ml:px-1 ml:py-0 text-[10px] ml:text-[9px] font-bold text-amber-200 focus:outline-none focus:border-amber-400"
                   >
                     <option value="RARITY">Sort: Rarity</option>
-                    <option value="LEVEL">Sort: Enhance +Lv</option>
-                    <option value="STAT">Sort: Main Stat</option>
+                    <option value="LEVEL">Sort: +Lv</option>
+                    <option value="STAT">Sort: Stat</option>
                   </select>
-                  <span className="font-mono text-[9px] text-slate-400">
+                  <span className="font-mono text-[9px] ml:text-[8.5px] text-slate-400 whitespace-nowrap">
                     {candidateGear.length}/{allSlotGearCount}
                   </span>
                 </div>
@@ -1554,9 +1557,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
               )}
 
               {/* Slot Inventory */}
-              <div className="space-y-1.5 overflow-y-auto pr-1 flex-1">
+              <div className="space-y-1.5 ml:space-y-1 overflow-y-auto ml:overflow-visible pr-1 ml:pr-0 flex-1 ml:flex-none">
                 {candidateGear.length === 0 && (
-                  <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-center text-xs text-slate-400">
+                  <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 ml:p-3 text-center text-xs text-slate-400">
                     No {activeSlot.toLowerCase()} matches current filters.
                   </div>
                 )}
@@ -1569,7 +1572,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                   return (
                     <div
                       key={eq.uid}
-                      className={`rounded-xl p-2.5 border transition flex items-center justify-between gap-2 ${
+                      className={`rounded-xl ml:rounded-lg p-2.5 ml:p-1.5 border transition flex items-center justify-between gap-2 ml:gap-1.5 ${
                         isEquippedHere
                           ? 'bg-emerald-950/25 border-emerald-400/60 shadow-[0_0_14px_rgba(52,211,153,0.14)]'
                           : wornByOther
@@ -1577,9 +1580,9 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                             : 'bg-slate-950/80 border-slate-700/70 hover:border-amber-400/45'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2.5 ml:gap-1.5 min-w-0">
                         <div
-                          className={`relative w-10 h-10 rounded-xl bg-slate-900 border flex items-center justify-center shrink-0 ${
+                          className={`relative w-10 h-10 ml:w-8 ml:h-8 rounded-xl ml:rounded-lg bg-slate-900 border flex items-center justify-center shrink-0 ${
                             eq.enhanceLevel >= 15
                               ? 'gear-aura-15'
                               : eq.enhanceLevel >= 12
@@ -1596,7 +1599,7 @@ export const SquadScreen: React.FC<SquadScreenProps> = ({
                             boxShadow: `inset 0 0 10px ${RARITY_COLORS[eq.rarity]}28`,
                           }}
                         >
-                          <EquipIcon slot={eq.slot} rarity={eq.rarity} className="w-8 h-8" />
+                          <EquipIcon slot={eq.slot} rarity={eq.rarity} className="w-8 h-8 ml:w-6 ml:h-6" />
                           <GearAuraShine level={eq.enhanceLevel} />
                           {wearerHero && (
                             <div
