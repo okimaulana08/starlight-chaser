@@ -103,7 +103,7 @@ const RESOURCE_SOURCE_MAP: Record<FarmableResourceKey, ResourceSourceConfig> = {
     shopTab: 'GROWTH',
     extraHints: [
       'Manual Campaign victories (100% drop on Mini-Boss & Boss stages; +2 on Hard/Hell Bosses).',
-      '4h Daily Supply Dispatch (+2 Tickets), Daily/Weekly Quests & Starlight Emporium.',
+      '4h Daily Supply Dispatch (+1 Ticket), Daily/Weekly Quests & Starlight Emporium.',
     ],
   },
   essence_SOLARIS: {

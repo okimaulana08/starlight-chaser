@@ -76,7 +76,7 @@ export class SkillExecutor {
   }
 
   public canCast(ctx: CombatContext, hero: HeroUnit, slot: 1 | 2 | 'ULT', skill: SkillDef): boolean {
-    if (!hero.alive || ctx.ultActive) return false;
+    if (!hero.alive || hero.frozenTimer > 0 || ctx.ultActive) return false;
     if (slot === 'ULT') {
       const cost = skill.gaugeCost ?? 45;
       const isLinkChain =

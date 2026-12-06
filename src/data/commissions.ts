@@ -69,7 +69,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Clear or Quick Sweep 3 Campaign, Dungeon, or Spire battles',
     target: 3,
     activityPoints: 20,
-    reward: { gold: 1800, expPotions: 3, sweepTickets: 2 },
+    reward: { gold: 1800, expPotions: 3, sweepTickets: 1 },
   },
   {
     id: 'daily_boss_break',
@@ -77,7 +77,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Trigger 2 Boss or Elite Stagger Breaks in combat',
     target: 2,
     activityPoints: 20,
-    reward: { forgeStones: 5, starCores: 1 },
+    reward: { forgeStones: 4, gold: 1200 },
   },
   {
     id: 'daily_link_burst',
@@ -85,7 +85,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Chain 2 Starlight Link Bursts (Dual Ultimate combos)',
     target: 2,
     activityPoints: 20,
-    reward: { crystals: 80, bondGifts: 1 },
+    reward: { crystals: 30, bondGifts: 1 },
   },
   {
     id: 'daily_forge_gear',
@@ -93,7 +93,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Enhance, Reforge, or Auto-Equip Gear 1 time in the Forge',
     target: 1,
     activityPoints: 15,
-    reward: { forgeStones: 4, starIronIngots: 1 },
+    reward: { forgeStones: 3, starIronIngots: 1 },
   },
   {
     id: 'daily_summon_or_supply',
@@ -101,7 +101,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Perform 1 Summon or Claim Daily Supply Dispatch',
     target: 1,
     activityPoints: 15,
-    reward: { crystals: 60, dungeonTickets: 1 },
+    reward: { crystals: 30, dungeonTickets: 1 },
   },
   {
     id: 'daily_spire_ascent',
@@ -109,7 +109,7 @@ export const DAILY_COMMISSIONS: DailyCommissionDef[] = [
     desc: 'Clear 1 Astral Spire Floor or claim Daily Spire Tribute',
     target: 1,
     activityPoints: 20,
-    reward: { crystals: 100, relicFragments: 3 },
+    reward: { crystals: 40, relicFragments: 2 },
   },
 ];
 
@@ -117,22 +117,22 @@ export const DAILY_ACTIVITY_MILESTONES: ActivityMilestoneDef[] = [
   {
     points: 25,
     label: 'Initiate Crate',
-    reward: { gold: 2500, expPotions: 4 },
+    reward: { gold: 2200, expPotions: 3 },
   },
   {
     points: 50,
     label: 'Vanguard Chest',
-    reward: { crystals: 120, forgeStones: 6, sweepTickets: 2 },
+    reward: { crystals: 50, forgeStones: 4, sweepTickets: 1 },
   },
   {
     points: 75,
     label: 'Starlight Cache',
-    reward: { crystals: 160, dungeonTickets: 1, starCores: 1 },
+    reward: { crystals: 70, dungeonTickets: 1 },
   },
   {
     points: 100,
     label: 'Celestial Grand Chest',
-    reward: { crystals: 320, relicFragments: 4, gearCrateRarity: 'EPIC' },
+    reward: { crystals: 100, starCores: 1, relicFragments: 3, forgeStones: 6, starIronIngots: 1 },
   },
 ];
 
@@ -143,7 +143,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Clear or Quick Sweep 15 battles across Campaign, Dungeons, or Spire',
     target: 15,
     activityPoints: 20,
-    reward: { gold: 12000, expPotions: 10, forgeStones: 10 },
+    reward: { gold: 10000, expPotions: 8, forgeStones: 8 },
   },
   {
     id: 'weekly_dungeon_runs',
@@ -151,7 +151,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Clear or Quick Sweep 8 Rift Farming Dungeon runs',
     target: 8,
     activityPoints: 20,
-    reward: { crystals: 120, starIronIngots: 3, dungeonTickets: 2 },
+    reward: { crystals: 50, starIronIngots: 2, dungeonTickets: 1 },
   },
   {
     id: 'weekly_spire_climbs',
@@ -159,7 +159,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Clear 5 Astral Spire floors or claim Daily Spire Tribute',
     target: 5,
     activityPoints: 20,
-    reward: { crystals: 160, starCores: 3, relicFragments: 6 },
+    reward: { crystals: 60, starCores: 2, relicFragments: 5 },
   },
   {
     id: 'weekly_forge_mastery',
@@ -167,7 +167,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Enhance, Reforge, or Auto-Equip Gear 5 times in the Forge',
     target: 5,
     activityPoints: 20,
-    reward: { forgeStones: 8, starIronIngots: 3, astralAnvilCores: 2 },
+    reward: { forgeStones: 6, starIronIngots: 2, astralAnvilCores: 1 },
   },
   {
     id: 'weekly_tactical_combos',
@@ -175,7 +175,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Trigger 8 Boss Stagger Breaks or Starlight Link Bursts in combat',
     target: 8,
     activityPoints: 20,
-    reward: { crystals: 140, bondGifts: 3, relicFragments: 5 },
+    reward: { crystals: 60, bondGifts: 2, relicFragments: 4 },
   },
   {
     id: 'weekly_summon_dispatch',
@@ -183,7 +183,7 @@ export const WEEKLY_COMMISSIONS: WeeklyCommissionDef[] = [
     desc: 'Perform Summons or Claim Supply Dispatches 5 times',
     target: 5,
     activityPoints: 20,
-    reward: { crystals: 160, starCores: 2, dungeonTickets: 2 },
+    reward: { crystals: 60, starCores: 1, dungeonTickets: 1 },
   },
 ];
 
@@ -191,26 +191,26 @@ export const WEEKLY_ACTIVITY_MILESTONES: ActivityMilestoneDef[] = [
   {
     points: 25,
     label: 'Weekly Supply Crate',
-    reward: { gold: 8000, expPotions: 12, forgeStones: 8, sweepTickets: 5 },
+    reward: { gold: 6500, expPotions: 10, forgeStones: 6, sweepTickets: 3 },
   },
   {
     points: 50,
     label: 'Rift Master Chest',
-    reward: { crystals: 240, starIronIngots: 4, dungeonTickets: 2 },
+    reward: { crystals: 100, starIronIngots: 3, dungeonTickets: 1 },
   },
   {
     points: 75,
     label: 'Astral Forge Vault',
-    reward: { crystals: 320, astralAnvilCores: 3, starCores: 4, relicFragments: 8 },
+    reward: { crystals: 150, astralAnvilCores: 2, starCores: 2, relicFragments: 6 },
   },
   {
     points: 100,
     label: 'Sovereign Weekly Chest',
     reward: {
-      crystals: 480,
-      astralAnvilCores: 5,
-      relicFragments: 12,
-      gearCrateRarity: 'LEGENDARY',
+      crystals: 200,
+      astralAnvilCores: 2,
+      relicFragments: 10,
+      gearCrateRarity: 'EPIC',
     },
   },
 ];
@@ -219,7 +219,7 @@ function getHighestThreeStarDungeonTier(state: PlayerSaveState): number {
   let best = 0;
   for (const [key, stars] of Object.entries(state.dungeonBestStars ?? {})) {
     if (stars < 3) continue;
-    const m = key.match(/_t(\d+)$/);
+    const m = key.match(/_t(\d+)$/i);
     if (m) {
       const tier = Number(m[1]);
       if (Number.isFinite(tier) && tier > best) best = tier;
@@ -236,7 +236,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 5,
     category: 'CAMPAIGN',
     getProgress: (s) => s.clearedStages.length,
-    reward: { crystals: 240, gold: 3500 },
+    reward: { crystals: 100, gold: 3000 },
   },
   {
     id: 'perm_spire_floor_5',
@@ -245,7 +245,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 5,
     category: 'SPIRE',
     getProgress: (s) => s.spireHighestFloor ?? 0,
-    reward: { crystals: 320, starCores: 2, relicFragments: 5 },
+    reward: { crystals: 120, starCores: 1, relicFragments: 4 },
   },
   {
     id: 'perm_spire_floor_15',
@@ -254,7 +254,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 15,
     category: 'SPIRE',
     getProgress: (s) => s.spireHighestFloor ?? 0,
-    reward: { crystals: 640, starCores: 4, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 220, starCores: 2, gearCrateRarity: 'EPIC' },
   },
   {
     id: 'perm_awaken_star_2',
@@ -263,7 +263,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 2,
     category: 'GROWTH',
     getProgress: (s) => Math.max(0, ...Object.values(s.roster).map((h) => h.awakening)),
-    reward: { crystals: 240, starCores: 3 },
+    reward: { crystals: 100, starCores: 1 },
   },
   {
     id: 'perm_codex_15',
@@ -272,7 +272,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 15,
     category: 'GROWTH',
     getProgress: (s) => s.unlockedCodexIds.length,
-    reward: { crystals: 320, bondGifts: 3 },
+    reward: { crystals: 140, bondGifts: 2 },
   },
   {
     id: 'perm_link_burst_10',
@@ -281,7 +281,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 10,
     category: 'CAMPAIGN',
     getProgress: (s) => s.lifetimeLinkBursts ?? 0,
-    reward: { crystals: 400, dungeonTickets: 2 },
+    reward: { crystals: 160, dungeonTickets: 1 },
   },
   {
     id: 'perm_clear_normal_ch10',
@@ -290,7 +290,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'CAMPAIGN',
     getProgress: (s) => (s.clearedStages.includes('stage_10_12') ? 1 : 0),
-    reward: { crystals: 640, starCores: 5, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 300, starCores: 3, gearCrateRarity: 'LEGENDARY' },
   },
   {
     id: 'perm_hard_world_ch1',
@@ -299,7 +299,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'CAMPAIGN',
     getProgress: (s) => (s.clearedStages.includes('hard__stage_1_12') ? 1 : 0),
-    reward: { crystals: 480, starCores: 4, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 220, starCores: 2, gearCrateRarity: 'EPIC' },
   },
   {
     id: 'perm_clear_hard_ch10',
@@ -308,7 +308,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'CAMPAIGN',
     getProgress: (s) => (s.clearedStages.includes('hard__stage_10_12') ? 1 : 0),
-    reward: { crystals: 960, starCores: 8, astralAnvilCores: 5, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 420, starCores: 4, astralAnvilCores: 3, gearCrateRarity: 'LEGENDARY' },
   },
   {
     id: 'perm_hell_world_ch1',
@@ -317,7 +317,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'CAMPAIGN',
     getProgress: (s) => (s.clearedStages.includes('hell__stage_1_12') ? 1 : 0),
-    reward: { crystals: 800, starCores: 8, relicFragments: 15, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 340, starCores: 4, relicFragments: 10, gearCrateRarity: 'EPIC' },
   },
   {
     id: 'perm_clear_hell_ch10',
@@ -326,7 +326,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'CAMPAIGN',
     getProgress: (s) => (s.clearedStages.includes('hell__stage_10_12') ? 1 : 0),
-    reward: { crystals: 1600, starCores: 12, astralAnvilCores: 10, relicFragments: 20 },
+    reward: { crystals: 650, starCores: 6, astralAnvilCores: 5, relicFragments: 15, gearCrateRarity: 'LEGENDARY' },
   },
   {
     id: 'perm_spire_floor_40',
@@ -335,7 +335,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 40,
     category: 'SPIRE',
     getProgress: (s) => s.spireHighestFloor ?? 0,
-    reward: { crystals: 480, starCores: 4, astralAnvilCores: 3 },
+    reward: { crystals: 220, starCores: 2, astralAnvilCores: 2 },
   },
   {
     id: 'perm_spire_floor_80',
@@ -344,7 +344,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 80,
     category: 'SPIRE',
     getProgress: (s) => s.spireHighestFloor ?? 0,
-    reward: { crystals: 800, starCores: 6, astralAnvilCores: 6, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 360, starCores: 3, astralAnvilCores: 3, gearCrateRarity: 'LEGENDARY' },
   },
   {
     id: 'perm_spire_floor_120',
@@ -353,7 +353,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 120,
     category: 'SPIRE',
     getProgress: (s) => s.spireHighestFloor ?? 0,
-    reward: { crystals: 1600, starCores: 12, astralAnvilCores: 12, relicFragments: 25 },
+    reward: { crystals: 650, starCores: 6, astralAnvilCores: 6, relicFragments: 18 },
   },
   {
     id: 'perm_dungeon_t6',
@@ -362,7 +362,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 6,
     category: 'DUNGEON',
     getProgress: (s) => getHighestThreeStarDungeonTier(s),
-    reward: { crystals: 400, starIronIngots: 4, dungeonTickets: 2 },
+    reward: { crystals: 180, starIronIngots: 3, dungeonTickets: 1 },
   },
   {
     id: 'perm_dungeon_t10',
@@ -371,7 +371,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 10,
     category: 'DUNGEON',
     getProgress: (s) => getHighestThreeStarDungeonTier(s),
-    reward: { crystals: 1000, astralAnvilCores: 8, relicFragments: 15, dungeonTickets: 3 },
+    reward: { crystals: 420, astralAnvilCores: 4, relicFragments: 12, dungeonTickets: 2 },
   },
   {
     id: 'perm_first_constellation_3',
@@ -380,7 +380,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 3,
     category: 'GROWTH',
     getProgress: (s) => Math.max(0, ...Object.values(s.roster).map((h) => h.constellation ?? 0)),
-    reward: { crystals: 480, starCores: 4, bondGifts: 3 },
+    reward: { crystals: 200, starCores: 2, bondGifts: 2 },
   },
   {
     id: 'perm_first_constellation_6',
@@ -389,7 +389,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 6,
     category: 'GROWTH',
     getProgress: (s) => Math.max(0, ...Object.values(s.roster).map((h) => h.constellation ?? 0)),
-    reward: { crystals: 1200, starCores: 8, astralAnvilCores: 6 },
+    reward: { crystals: 480, starCores: 4, astralAnvilCores: 3 },
   },
   {
     id: 'perm_first_transcend',
@@ -398,7 +398,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 1,
     category: 'GROWTH',
     getProgress: (s) => Object.values(s.roster).filter((h) => Boolean(h.transcended)).length,
-    reward: { crystals: 1000, starCores: 6, astralAnvilCores: 6, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 420, starCores: 3, astralAnvilCores: 3, gearCrateRarity: 'LEGENDARY' },
   },
   {
     id: 'perm_forge_max_15',
@@ -407,7 +407,7 @@ export const PERMANENT_COMMISSIONS: PermanentCommissionDef[] = [
     target: 15,
     category: 'GROWTH',
     getProgress: (s) => Math.max(0, ...s.equipmentInventory.map((e) => e.enhanceLevel ?? 0)),
-    reward: { crystals: 400, astralAnvilCores: 4, forgeStones: 10 },
+    reward: { crystals: 200, astralAnvilCores: 2, forgeStones: 8 },
   },
 ];
 

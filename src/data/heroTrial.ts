@@ -11,7 +11,7 @@ import type {
   StageDef,
 } from '../types/game';
 
-export const HERO_TRIAL_FIRST_CLEAR_CRYSTALS = 50;
+export const HERO_TRIAL_FIRST_CLEAR_CRYSTALS = 40;
 
 export function encodeHeroTrialStageId(heroId: string): string {
   return `trial__${heroId}`;
@@ -28,34 +28,34 @@ const FACTION_TRIAL_ARENA: Record<
   { arena: string; tintHex: number; motes: [number, number]; bossId: string; bossName: string; bossTitle: string }
 > = {
   SOLARIS: {
-    arena: '/assets/environments/env_solaris_plains.webp',
-    tintHex: 0x3b2a10,
+    arena: '/assets/environments/env_aurelia_floor.webp',
+    tintHex: 0xffe8a3,
     motes: [0xf5c84c, 0xfef08a],
-    bossId: 'warden_of_eclipses',
+    bossId: 'aurelian_sentinel',
     bossName: 'Sanctum Trial Warden',
     bossTitle: 'Solaris Resonance Construct',
   },
   ASTRAL: {
-    arena: '/assets/environments/env_astral_observatory.webp',
-    tintHex: 0x1a143e,
+    arena: '/assets/environments/env_region_2.webp',
+    tintHex: 0xb2ccff,
     motes: [0x38e8ff, 0xc084fc],
-    bossId: 'archon_celestia',
+    bossId: 'astral_archon',
     bossName: 'Astral Trial Archon',
     bossTitle: 'Starlight Resonance Construct',
   },
   VERDANT: {
-    arena: '/assets/environments/env_verdant_sanctuary.webp',
-    tintHex: 0x0f2d24,
+    arena: '/assets/environments/env_region_3.webp',
+    tintHex: 0xa4ebc4,
     motes: [0x34d399, 0xa7f3d0],
-    bossId: 'sylvan_colossus',
+    bossId: 'elder_briar_warden',
     bossName: 'Verdant Trial Colossus',
     bossTitle: 'World-Tree Resonance Construct',
   },
   ASHEN: {
-    arena: '/assets/environments/env_ashen_caldera.webp',
-    tintHex: 0x3a1219,
+    arena: '/assets/environments/env_region_4.webp',
+    tintHex: 0xffb99e,
     motes: [0xff4d6d, 0xf59e0b],
-    bossId: 'ignis_overlord',
+    bossId: 'molten_iron_colossus',
     bossName: 'Ashen Trial Sovereign',
     bossTitle: 'Caldera Resonance Construct',
   },
@@ -88,10 +88,10 @@ export function buildHeroTrialStageDef(heroId: string): StageDef {
     code: 'TRIAL',
     name: `${hero.name} — Hero Trial`,
     chapter: 8,
-    subtitle: `${hero.title} • Lv.80 Max Trial Showcase (${FACTIONS[hero.faction].name})`,
+    subtitle: `${hero.title} • Lv.80 3-Wave Showcase (${FACTIONS[hero.faction].name})`,
     recommendedPower: 0,
-    description: `Test ${hero.name} at Lv.80 ★6 with +12 Legendary ${EQUIPMENT_SETS[ROLE_TRIAL_SET[hero.role]].name} & Full Ultimate Cut-In! Clear once for +${HERO_TRIAL_FIRST_CLEAR_CRYSTALS} Starlight Crystals.`,
-    enemyScale: 2.35,
+    description: `Test ${hero.name} at Lv.80 ★6 with +12 Legendary ${EQUIPMENT_SETS[ROLE_TRIAL_SET[hero.role]].name} across 3 full combat waves & unleash Full Ultimate Cut-Ins! Clear once for +${HERO_TRIAL_FIRST_CLEAR_CRYSTALS} Starlight Crystals.`,
+    enemyScale: 14.5,
     isBossStage: true,
     isTrial: true,
     trialHeroId: hero.id,
@@ -102,17 +102,27 @@ export function buildHeroTrialStageDef(heroId: string): StageDef {
     ambientMoteColors: biome.motes,
     waves: [
       {
-        label: `TRIAL WAVE 1 — ${hero.name.toUpperCase()} VANGUARD TEST`,
+        label: `TRIAL WAVE 1/3 — ${hero.name.toUpperCase()} SWARM SKIRMISH`,
         spawns: [
+          { enemyId: 'solar_construct', count: 3, spread: 160 },
           { enemyId: 'void_stalker', count: 3, spread: 150 },
           { enemyId: 'rift_acolyte', count: 2, spread: 140 },
         ],
       },
       {
-        label: `TRIAL FINALE — UNLEASH ${hero.name.toUpperCase()}'S ULTIMATE`,
+        label: `TRIAL WAVE 2/3 — ELITE VANGUARD BREAK TEST`,
+        spawns: [
+          { enemyId: 'obsidian_knight', count: 2, spread: 170 },
+          { enemyId: 'astral_weaver', count: 1, spread: 140 },
+          { enemyId: 'cinder_imp', count: 2, spread: 150 },
+        ],
+      },
+      {
+        label: `TRIAL FINALE 3/3 — UNLEASH ${hero.name.toUpperCase()}'S ULTIMATE`,
         spawns: [
           { enemyId: biome.bossId, count: 1 },
-          { enemyId: 'obsidian_knight', count: 2, spread: 170 },
+          { enemyId: 'armored_golem', count: 1, spread: 175 },
+          { enemyId: 'void_wisp', count: 2, spread: 160 },
         ],
       },
     ],

@@ -661,13 +661,15 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                   className={`font-mono font-bold truncate ${isUrEvent ? 'text-fuchsia-200' : isPetBanner ? 'text-cyan-200' : 'text-amber-300'}`}
                 >
                   {isUrEvent
-                    ? `UR: ${(nextUrRate * 100).toFixed(1)}% • SSR: ${(nextSsrRate * 100).toFixed(1)}%`
+                    ? `UR: ${(nextUrRate * 100).toFixed(2)}% • SSR: ${(nextSsrRate * 100).toFixed(1)}%`
                     : `SSR Rate: ${(nextSsrRate * 100).toFixed(1)}%`}
                 </span>
                 <span
                   className={`px-2 py-0.5 ml:px-1.5 ml:py-0 rounded-full text-[10px] ml:text-[8px] font-display font-black uppercase tracking-wider border shrink-0 ${
                     isUrEvent
-                      ? 'bg-fuchsia-500/20 border-fuchsia-300/70 text-fuchsia-100'
+                      ? guaranteed
+                        ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
+                        : 'bg-fuchsia-500/20 border-fuchsia-300/70 text-fuchsia-100'
                       : isPetBanner
                         ? 'bg-cyan-500/20 border-cyan-300/70 text-cyan-100'
                         : isStandardHeroBanner
@@ -678,7 +680,11 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                   }`}
                 >
                   {isUrEvent
-                    ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? PET_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
+                    ? banner.type === 'PET'
+                      ? `❖ 100% ${PET_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} on UR`
+                      : guaranteed
+                        ? `❖ 100% ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} Guaranteed`
+                        : `❖ 50/50 ${HERO_MAP[banner.poolUR?.[0] ?? '']?.name ?? 'UR'} Rate-Up`
                     : isPetBanner
                       ? '🐾 100% Featured Pet on SSR'
                       : isStandardHeroBanner
@@ -756,7 +762,7 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
             <div className={`text-[11px] ml:text-[10px] text-slate-400 leading-relaxed ml:leading-snug ${showRatesInfo ? 'block' : 'ml:hidden'}`}>
               {isUrEvent ? (
                 <>
-                  Base: <strong className="text-fuchsia-200">UR 0.6%</strong> •{' '}
+                  Base: <strong className="text-fuchsia-200">UR {((banner.urBaseRate ?? 0.0045) * 100).toFixed(2)}%</strong> •{' '}
                   <strong className="text-amber-300">
                     {banner.featuredIds.some((id) => HERO_MAP[id]?.tier === 'SSR')
                       ? `SSR 2.5% (${banner.featuredIds
@@ -765,8 +771,11 @@ export const GachaScreen: React.FC<GachaScreenProps> = ({
                           .join('/')} 50% Up)`
                       : 'SSR 2.5% (All SSR Pool)'}
                   </strong>{' '}
-                  • <strong className="text-violet-300">SR 17.5%</strong>. SSR pulls keep UR Pity intact!
-                  10× guarantees SR+.
+                  • <strong className="text-violet-300">SR 17.5%</strong>.{' '}
+                  {banner.type === 'HERO'
+                    ? '50/50 Featured UR (losing 50/50 awards an off-banner UR & guarantees next UR Featured). '
+                    : ''}
+                  SSR pulls keep UR Pity intact! 10× guarantees SR+.
                 </>
               ) : isPetBanner ? (
                 <>

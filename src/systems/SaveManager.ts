@@ -114,6 +114,9 @@ export function extractPlayerSaveState(raw: PlayerSaveState): PlayerSaveState {
         : 'NORMAL',
     shopPurchases: raw.shopPurchases && typeof raw.shopPurchases === 'object' ? raw.shopPurchases : {},
     shopResetDay: typeof raw.shopResetDay === 'string' ? raw.shopResetDay : base.shopResetDay,
+    shopRestocksUsedToday: Number.isFinite(raw.shopRestocksUsedToday)
+      ? Math.max(0, Math.round(raw.shopRestocksUsedToday as number))
+      : 0,
     lastDailySupplyAt: Number.isFinite(raw.lastDailySupplyAt) ? raw.lastDailySupplyAt : 0,
     dungeonTickets: Number.isFinite(raw.dungeonTickets) ? Math.max(0, Math.round(raw.dungeonTickets)) : base.dungeonTickets,
     dungeonEntriesUsed: raw.dungeonEntriesUsed && typeof raw.dungeonEntriesUsed === 'object' ? raw.dungeonEntriesUsed : {},

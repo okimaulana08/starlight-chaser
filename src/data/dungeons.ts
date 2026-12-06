@@ -207,9 +207,9 @@ export const DUNGEONS: DungeonDef[] = [
     arenaTintHex: 0xffc6a8,
     ambientMoteColors: [0xf97316, 0xfde047],
     description:
-      'Choose your exact target Equipment Set and raid Ferrum’s volcanic smelters for Forge Stones, Star-Iron Ingots, Astral Anvil Cores, and up to 100% Guaranteed Legendary Multi-Drops on TX!',
+      'Choose your exact target Equipment Set and raid Ferrum’s volcanic smelters for Forge Stones, Star-Iron Ingots, Astral Anvil Cores, and escalating Epic/Legendary drops (up to 70% Legendary on TX)!',
     supportsSetSelect: true,
-    primaryRewardLabel: 'Target-Set Legendary Gear • Stones • Ingots • Anvils',
+    primaryRewardLabel: 'Target-Set Gear • Stones • Ingots • Anvils (T4+)',
     tiers: SHARED_TIERS,
   },
   {
@@ -234,7 +234,71 @@ export const DUNGEON_MAP: Record<DungeonId, DungeonDef> = Object.fromEntries(
   DUNGEONS.map((d) => [d.id, d]),
 ) as Record<DungeonId, DungeonDef>;
 
-export function isDungeonTierUnlocked(tierDef: DungeonTierDef, clearedStages: string[]): boolean {
+export interface DungeonTierLockStatus {
+  unlocked: boolean;
+  campaignMet: boolean;
+  prevTierCleared: boolean;
+  reason: string;
+}
+
+/**
+ * Strict Dual-Gate Dungeon Tier Progression:
+ * Tier 1 is always unlocked.
+ * Tier N (N >= 2) requires BOTH:
+ *   1. Campaign milestone cleared (`tierDef.unlockStageId`)
+ *   2. Previous Tier (N - 1) of THIS specific Dungeon cleared at least once (≥ 1 Star).
+ */
+export function getDungeonTierLockStatus(
+  dungeonId: DungeonId,
+  tierDef: DungeonTierDef,
+  clearedStages: string[],
+  dungeonBestStars?: Record<string, number>,
+): DungeonTierLockStatus {
+  const campaignMet = !tierDef.unlockStageId || clearedStages.includes(tierDef.unlockStageId);
+  const prevTier = tierDef.tier - 1;
+  const prevTierDef = prevTier >= 1 ? SHARED_TIERS[prevTier - 1] : null;
+  const prevTierCleared =
+    tierDef.tier <= 1 ||
+    (dungeonBestStars?.[getDungeonTierStarKey(dungeonId, prevTier)] ?? 0) >= 1;
+
+  if (campaignMet && prevTierCleared) {
+    return { unlocked: true, campaignMet: true, prevTierCleared: true, reason: 'Unlocked' };
+  }
+
+  const prevLabel = prevTierDef ? `Clear Tier ${prevTierDef.roman} of this Dungeon first` : 'Clear previous Tier first';
+  if (!campaignMet && !prevTierCleared) {
+    return {
+      unlocked: false,
+      campaignMet: false,
+      prevTierCleared: false,
+      reason: `${tierDef.unlockLabel} AND ${prevLabel}`,
+    };
+  }
+  if (!prevTierCleared) {
+    return {
+      unlocked: false,
+      campaignMet: true,
+      prevTierCleared: false,
+      reason: prevLabel,
+    };
+  }
+  return {
+    unlocked: false,
+    campaignMet: false,
+    prevTierCleared: true,
+    reason: tierDef.unlockLabel,
+  };
+}
+
+export function isDungeonTierUnlocked(
+  tierDef: DungeonTierDef,
+  clearedStages: string[],
+  dungeonId?: DungeonId,
+  dungeonBestStars?: Record<string, number>,
+): boolean {
+  if (dungeonId) {
+    return getDungeonTierLockStatus(dungeonId, tierDef, clearedStages, dungeonBestStars).unlocked;
+  }
   if (!tierDef.unlockStageId) return true;
   return clearedStages.includes(tierDef.unlockStageId);
 }
@@ -613,28 +677,28 @@ export function buildDungeonStageDef(
     bossAssetOverride = fInfo.bossAsset;
     isBossStage = true;
     const essTiers: Array<[number, number]> = [
-      [4, 6],
-      [6, 9],
-      [9, 12],
-      [12, 16],
-      [16, 21],
+      [2, 3],
+      [3, 5],
+      [5, 7],
+      [7, 10],
+      [10, 14],
+      [13, 18],
+      [17, 22],
       [21, 27],
       [26, 33],
       [32, 40],
-      [38, 48],
-      [46, 58],
     ];
     const coreTiers: Array<[number, number]> = [
+      [0, 1],
+      [1, 1],
       [1, 2],
       [2, 3],
       [3, 4],
       [4, 6],
-      [6, 8],
-      [8, 10],
-      [10, 13],
-      [12, 16],
-      [15, 20],
-      [18, 24],
+      [5, 7],
+      [7, 9],
+      [9, 12],
+      [11, 15],
     ];
     const anvilBonusTiers: Array<[number, number] | undefined> = [
       undefined,
@@ -643,10 +707,10 @@ export function buildDungeonStageDef(
       undefined,
       undefined,
       undefined,
+      undefined,
       [1, 1],
       [1, 2],
-      [2, 3],
-      [2, 4],
+      [2, 2],
     ];
     const goldTiers: Array<[number, number]> = [
       [500, 700],
@@ -666,40 +730,40 @@ export function buildDungeonStageDef(
     gold = goldTiers[t - 1];
   } else if (dungeonId === 'FORGE_FOUNDRY') {
     const stoneTiers: Array<[number, number]> = [
-      [6, 9],
-      [11, 15],
-      [16, 21],
-      [22, 28],
-      [28, 36],
+      [4, 6],
+      [7, 10],
+      [10, 14],
+      [14, 18],
+      [18, 24],
+      [24, 31],
+      [30, 38],
       [36, 46],
-      [45, 56],
-      [54, 68],
-      [64, 80],
-      [76, 95],
+      [44, 55],
+      [52, 65],
     ];
     const ironTiers: Array<[number, number]> = [
-      [1, 2],
-      [3, 5],
-      [5, 8],
-      [8, 11],
-      [11, 15],
-      [15, 20],
-      [19, 25],
-      [23, 30],
-      [28, 36],
-      [34, 44],
-    ];
-    const anvilTiers: Array<[number, number] | undefined> = [
-      undefined,
-      undefined,
+      [0, 1],
       [1, 2],
       [2, 4],
       [4, 6],
       [6, 8],
       [8, 11],
-      [10, 14],
-      [13, 17],
-      [16, 22],
+      [11, 15],
+      [14, 19],
+      [18, 23],
+      [22, 28],
+    ];
+    const anvilTiers: Array<[number, number] | undefined> = [
+      undefined,
+      undefined,
+      undefined,
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 5],
+      [4, 6],
+      [6, 8],
+      [8, 11],
     ];
     const goldTiers: Array<[number, number]> = [
       [550, 750],
@@ -714,22 +778,22 @@ export function buildDungeonStageDef(
       [20500, 25500],
     ];
     const rarityTiers: Array<Record<EquipmentRarity, number>> = [
-      { COMMON: 0, RARE: 68, EPIC: 30, LEGENDARY: 2 },
-      { COMMON: 0, RARE: 42, EPIC: 48, LEGENDARY: 10 },
-      { COMMON: 0, RARE: 18, EPIC: 56, LEGENDARY: 26 },
-      { COMMON: 0, RARE: 6, EPIC: 50, LEGENDARY: 44 },
-      { COMMON: 0, RARE: 0, EPIC: 36, LEGENDARY: 64 },
-      { COMMON: 0, RARE: 0, EPIC: 26, LEGENDARY: 74 },
-      { COMMON: 0, RARE: 0, EPIC: 18, LEGENDARY: 82 },
-      { COMMON: 0, RARE: 0, EPIC: 10, LEGENDARY: 90 },
-      { COMMON: 0, RARE: 0, EPIC: 4, LEGENDARY: 96 },
-      { COMMON: 0, RARE: 0, EPIC: 0, LEGENDARY: 100 },
+      { COMMON: 30, RARE: 64, EPIC: 6, LEGENDARY: 0 },
+      { COMMON: 12, RARE: 73, EPIC: 15, LEGENDARY: 0 },
+      { COMMON: 0, RARE: 70, EPIC: 30, LEGENDARY: 0 },
+      { COMMON: 0, RARE: 52, EPIC: 43, LEGENDARY: 5 },
+      { COMMON: 0, RARE: 34, EPIC: 54, LEGENDARY: 12 },
+      { COMMON: 0, RARE: 20, EPIC: 58, LEGENDARY: 22 },
+      { COMMON: 0, RARE: 8, EPIC: 58, LEGENDARY: 34 },
+      { COMMON: 0, RARE: 0, EPIC: 54, LEGENDARY: 46 },
+      { COMMON: 0, RARE: 0, EPIC: 42, LEGENDARY: 58 },
+      { COMMON: 0, RARE: 0, EPIC: 30, LEGENDARY: 70 },
     ];
     forgeStones = stoneTiers[t - 1];
     starIronIngots = ironTiers[t - 1];
     astralAnvilCores = anvilTiers[t - 1];
     gold = goldTiers[t - 1];
-    equipmentDrops = t >= 9 ? 4 : t >= 4 ? 3 : 2;
+    equipmentDrops = t >= 9 ? 3 : t >= 5 ? 2 : 1;
     rarityWeights = rarityTiers[t - 1];
   } else if (dungeonId === 'RELIC_ABYSS') {
     const bossTier = RELIC_BOSS_BY_TIER[t - 1] ?? RELIC_BOSS_BY_TIER[0];
@@ -750,16 +814,16 @@ export function buildDungeonStageDef(
       [54, 68],
     ];
     const coreTiers: Array<[number, number]> = [
+      [0, 1],
+      [1, 1],
+      [1, 2],
       [1, 2],
       [2, 3],
       [3, 4],
       [4, 5],
       [5, 7],
-      [7, 9],
-      [9, 11],
-      [11, 14],
-      [13, 17],
-      [16, 21],
+      [6, 8],
+      [8, 10],
     ];
     const chanceTiers = [0.14, 0.2, 0.26, 0.33, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82];
     const goldTiers: Array<[number, number]> = [

@@ -6,6 +6,7 @@ import type {
   Role,
   SkillModBranch,
   SkillSlotKey,
+  Tier,
 } from '../types/game';
 
 export const MAX_SKILL_LEVEL = 10;
@@ -13,10 +14,28 @@ export const SKILL_MOD_UNLOCK_LEVEL = 5;
 
 export interface SkillUpgradeCost {
   nextLevel: number;
+  requiredAwakening: number;
   gold: number;
   essenceQty: number;
   forgeStones: number;
   starCores: number;
+  astralAnvilCores: number;
+}
+
+/**
+ * Awakening Star Cap for Skill Mastery Level:
+ * ★0 -> Lv.3 | ★1 -> Lv.4 | ★2 -> Lv.5 (Evolution Mods!) | ★3 -> Lv.6 | ★4 -> Lv.7 | ★5 -> Lv.8 | ★6 -> Lv.10
+ */
+export function getMaxSkillLevelForAwakening(awakening: number): number {
+  const star = Math.max(0, Math.min(6, Math.floor(awakening)));
+  if (star >= 6) return MAX_SKILL_LEVEL;
+  return 3 + star;
+}
+
+export function getRequiredAwakeningForSkillLevel(targetLevel: number): number {
+  if (targetLevel <= 3) return 0;
+  if (targetLevel >= 9) return 6;
+  return targetLevel - 3;
 }
 
 export interface SkillModOption {
@@ -80,16 +99,24 @@ export function getSkillLevelCdTrim(level: number): number {
   return Math.floor((lv - 1) / 2) * 0.1;
 }
 
-export function getSkillUpgradeCost(currentLevel: number, slot: SkillSlotKey): SkillUpgradeCost | null {
+export function getSkillUpgradeCost(
+  currentLevel: number,
+  slot: SkillSlotKey,
+  tier: Tier = 'SSR',
+): SkillUpgradeCost | null {
   if (currentLevel >= MAX_SKILL_LEVEL) return null;
   const next = currentLevel + 1;
-  const ultMult = slot === 'ult' ? 1.3 : 1.0;
+  const ultMult = slot === 'ult' ? 1.35 : 1.0;
+  const tierMult = tier === 'UR' ? 1.55 : tier === 'SSR' ? 1.25 : tier === 'SR' ? 1.0 : 0.8;
+  const m = ultMult * tierMult;
   return {
     nextLevel: next,
-    gold: Math.round((900 + next * next * 240) * ultMult),
-    essenceQty: Math.max(1, Math.round((next >= 5 ? next - 2 : Math.ceil(next / 2)) * ultMult)),
-    forgeStones: Math.max(2, Math.round(next * 2 * ultMult)),
-    starCores: next >= 6 ? Math.max(1, Math.floor((next - 4) * ultMult)) : 0,
+    requiredAwakening: getRequiredAwakeningForSkillLevel(next),
+    gold: Math.round(((2200 + next * next * 620) * m) / 50) * 50,
+    essenceQty: Math.max(2, Math.round((next >= 6 ? next * 1.4 : next * 0.9) * m)),
+    forgeStones: Math.max(4, Math.round((2 + next * 3.2) * m)),
+    starCores: next >= 5 ? Math.max(1, Math.round((next - 3.5) * 1.15 * m)) : 0,
+    astralAnvilCores: next >= 8 ? Math.max(1, Math.round((next - 7) * 1.2 * m)) : 0,
   };
 }
 

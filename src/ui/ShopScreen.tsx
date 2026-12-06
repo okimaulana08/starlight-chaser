@@ -12,6 +12,7 @@ import {
 import { RELICS, RELIC_MAP } from '../data/relics';
 import { audioManager } from '../engine/AudioManager';
 import {
+  MAX_DAILY_SHOP_RESTOCKS,
   MAX_RELIC_RANK,
   SHOP_RESTOCK_GOLD_COST,
   usePlayerStore,
@@ -53,6 +54,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
     relicRanks,
     shopPurchases,
     shopResetDay,
+    shopRestocksUsedToday,
     buyShopItem,
     buyHeroShards,
     restockShop,
@@ -68,6 +70,10 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
   })();
 
   const activePurchases = shopResetDay === todayKey ? shopPurchases : {};
+  const restocksLeftToday = Math.max(
+    0,
+    MAX_DAILY_SHOP_RESTOCKS - (shopResetDay === todayKey ? (shopRestocksUsedToday ?? 0) : 0),
+  );
 
   const tabOffers = useMemo(
     () => SHOP_OFFERS.filter((o) => o.category === tab),
@@ -167,11 +173,24 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({ initialTab = 'GROWTH', o
               notify(res.message, res.ok);
               audioManager.playSfx(res.ok ? 'forge' : 'button');
             }}
-            className="rpg-panel-subtle hover:border-amber-300 px-2.5 py-1 ml:px-2 ml:py-0.5 text-amber-200 font-display font-bold uppercase text-[10px] ml:text-[9px] flex items-center gap-1 shrink-0 transition"
-            title={`Refresh daily purchase stock (${SHOP_RESTOCK_GOLD_COST.toLocaleString()} Gold)`}
+            disabled={restocksLeftToday <= 0}
+            className={`rpg-panel-subtle px-2.5 py-1 ml:px-2 ml:py-0.5 font-display font-bold uppercase text-[10px] ml:text-[9px] flex items-center gap-1 shrink-0 transition ${
+              restocksLeftToday > 0
+                ? 'hover:border-amber-300 text-amber-200'
+                : 'opacity-50 text-slate-500 cursor-not-allowed'
+            }`}
+            title={
+              restocksLeftToday > 0
+                ? `Refresh daily purchase stock (${SHOP_RESTOCK_GOLD_COST.toLocaleString()} Gold • ${restocksLeftToday}/${MAX_DAILY_SHOP_RESTOCKS} left today)`
+                : `Daily restock limit reached (${MAX_DAILY_SHOP_RESTOCKS}/day)`
+            }
           >
             <RefreshCw className="w-3 h-3 text-amber-300" />
-            <span>Restock ({SHOP_RESTOCK_GOLD_COST.toLocaleString()}g)</span>
+            <span>
+              {restocksLeftToday > 0
+                ? `Restock (${SHOP_RESTOCK_GOLD_COST.toLocaleString()}g • ${restocksLeftToday}/${MAX_DAILY_SHOP_RESTOCKS})`
+                : 'Restocked (0/1)'}
+            </span>
           </button>
         </div>
       </div>

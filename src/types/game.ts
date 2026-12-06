@@ -754,6 +754,7 @@ export interface PlayerSaveState {
   selectedDifficulty?: CampaignDifficulty;
   shopPurchases: Record<string, number>;
   shopResetDay: string;
+  shopRestocksUsedToday?: number;
   lastDailySupplyAt: number;
   dungeonTickets: number;
   dungeonEntriesUsed: Record<string, number>;

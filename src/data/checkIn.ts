@@ -17,9 +17,9 @@ export const STARFALL_CHECKIN_DAYS: CheckInDayDef[] = [
     subtitle: 'Commander Welcome Supply',
     accentColor: '#38e8ff',
     reward: {
-      crystals: 240,
-      gold: 4000,
-      expPotions: 6,
+      crystals: 100,
+      gold: 3000,
+      expPotions: 5,
     },
   },
   {
@@ -28,9 +28,9 @@ export const STARFALL_CHECKIN_DAYS: CheckInDayDef[] = [
     subtitle: 'Blacksmith Enhancement Pack',
     accentColor: '#a78bfa',
     reward: {
-      forgeStones: 8,
-      starIronIngots: 3,
-      gold: 5000,
+      forgeStones: 6,
+      starIronIngots: 2,
+      gold: 4000,
     },
   },
   {
@@ -39,9 +39,9 @@ export const STARFALL_CHECKIN_DAYS: CheckInDayDef[] = [
     subtitle: 'Dungeon & Awakening Kit',
     accentColor: '#34d399',
     reward: {
-      crystals: 320,
-      dungeonTickets: 2,
-      starCores: 2,
+      crystals: 140,
+      dungeonTickets: 1,
+      starCores: 1,
     },
   },
   {
@@ -49,10 +49,10 @@ export const STARFALL_CHECKIN_DAYS: CheckInDayDef[] = [
     title: 'Four-Pillar Tribute',
     subtitle: 'All-Faction Awakening Essences',
     accentColor: '#f5c84c',
-    allFactionEssences: 4,
+    allFactionEssences: 2,
     reward: {
-      gold: 8000,
-      bondGifts: 4,
+      gold: 6000,
+      bondGifts: 3,
     },
   },
   {
@@ -61,33 +61,33 @@ export const STARFALL_CHECKIN_DAYS: CheckInDayDef[] = [
     subtitle: 'Relic Refinement & Reforge',
     accentColor: '#fb923c',
     reward: {
-      crystals: 400,
-      relicFragments: 10,
-      astralAnvilCores: 2,
+      crystals: 160,
+      relicFragments: 8,
+      astralAnvilCores: 1,
     },
   },
   {
     day: 6,
     title: 'Astral Forgemaster',
-    subtitle: 'Endgame Gear & Cores',
+    subtitle: 'Endgame Materials & Cores',
     accentColor: '#e879f9',
     reward: {
-      astralAnvilCores: 4,
-      starCores: 4,
-      gearCrateRarity: 'EPIC',
+      astralAnvilCores: 1,
+      starCores: 2,
+      forgeStones: 10,
     },
   },
   {
     day: 7,
     title: 'Grand Starfall Jackpot',
-    subtitle: '10× Summon Crystals + Legendary Relic Crate',
+    subtitle: 'Weekly Crystal Stipend + Epic Relic Crate',
     highlight: true,
     accentColor: '#fde047',
     reward: {
-      crystals: 1600,
-      starCores: 4,
-      astralAnvilCores: 4,
-      gearCrateRarity: 'LEGENDARY',
+      crystals: 560,
+      starCores: 2,
+      astralAnvilCores: 2,
+      gearCrateRarity: 'EPIC',
     },
   },
 ];

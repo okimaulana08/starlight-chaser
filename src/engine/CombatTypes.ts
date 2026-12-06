@@ -102,6 +102,10 @@ export interface HeroUnit {
   critDmgBuffValue: number;
   hotTimer: number;
   hotTickAmount: number;
+  // World Boss Signature Debuffs on Heroes
+  scorchedTimer: number; // Helios-Prime / Ignis-Valkyr: -40% Healing Received
+  corrodedTimer: number; // Nihilus-Rex: -30% DEF & +20% DMG Taken
+  frozenTimer: number; // Ignis-Valkyr Glacial Crown: Immobilized & silenced
   // Internal cooldowns
   veridionRebirthCharges: number; // Veridion UR Seed of Rebirth charges (1 classic, 2 Transcended)
   cinderEchoCd: number; // Ignara UR Eternal Embers 3.5s internal CD
@@ -236,11 +240,19 @@ export interface EnemyUnit {
     | 'ARENA_TANK_SLAM'
     | 'ARENA_SKILL_STRIKE'
     | 'ARENA_LEADER_BURST'
+    | 'RAID_HELIOS_SUPERNOVA'
+    | 'RAID_HELIOS_PRISM_SWEEP'
+    | 'RAID_NIHILUS_SINGULARITY'
+    | 'RAID_NIHILUS_RIFT_CLAWS'
+    | 'RAID_IGNIS_CATACLYSM'
     | null;
   castTargetX: number;
   castTargetY: number;
   castAngle: number;
   aiCooldown: number;
+  raidSpecialCd?: number;
+  raidCrownMode?: 'MAGMA' | 'GLACIAL' | 'TEMPEST';
+  tempestHasteTimer?: number;
   phase2Triggered: boolean;
   isBroken: boolean;
   brokenTimer: number;

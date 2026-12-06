@@ -221,7 +221,7 @@ export function createStarterEquipment(): EquipmentInstance[] {
       equippedHeroId: 'clara',
     },
     {
-      ...generateEquipment({ slot: 'EMBLEM', setId: 'ASTRAL_SURGE', rarity: 'EPIC', enhanceLevel: 2 }),
+      ...generateEquipment({ slot: 'EMBLEM', setId: 'ASTRAL_SURGE', rarity: 'RARE', enhanceLevel: 2 }),
       uid: 'starter_eq_4',
       name: 'Astral Surge Crest',
       equippedHeroId: 'nyx',

@@ -672,6 +672,9 @@ export class CombatEngine {
         critDmgBuffValue: 0,
         hotTimer: 0,
         hotTickAmount: 0,
+        scorchedTimer: 0,
+        corrodedTimer: 0,
+        frozenTimer: 0,
         veridionRebirthCharges:
           heroId === 'veridion' ? (def.transcendence?.enabled && owned.transcended ? 2 : 1) : 0,
         cinderEchoCd: 0,
@@ -1232,16 +1235,16 @@ export class CombatEngine {
           scaledAtk = Math.max(160, Math.round(def.atk * p * (1 + 0.105 * p) * 1.66 * atkMod));
           scaledDef = Math.max(115, Math.round(def.def * Math.pow(p, 0.85) * 2.38));
         } else if (stage.isWorldBoss) {
-          // World Boss Raid: preserve multi-bar 90s score-attack pacing (each bar escalates +18% HP / +12% ATK / +8% DEF)
-          scaledHp = Math.max(50000, Math.round(def.hp * stageScale * hpMod));
-          scaledAtk = Math.max(60, Math.round(def.atk * 1.98 * Math.pow(stageScale, 1.06) * atkMod));
-          scaledDef = Math.max(65, Math.round(def.def * Math.pow(stageScale, 0.78) * 1.3));
+          // World Boss Raid (Rebalanced Prestige Challenge): genuine Tank/Healer/Dodge & DEF-shred stakes!
+          scaledHp = Math.max(180000, Math.round(def.hp * stageScale * 1.15 * hpMod));
+          scaledAtk = Math.max(450, Math.round(def.atk * 2.45 * Math.pow(stageScale, 1.02) * atkMod));
+          scaledDef = Math.max(280, Math.round(def.def * Math.pow(stageScale, 0.85) * 1.55));
         } else if (stage.isTrial) {
-          // Hero Trial Stage: punchy Lv.80 showcase tuned for dramatic Ultimate highlights
-          const trialHpMult = def.isBoss ? 1.15 : def.isMiniBoss ? 2.4 : 2.6;
-          scaledHp = Math.max(1200, Math.round(def.hp * stageScale * trialHpMult * hpMod));
-          scaledAtk = Math.max(48, Math.round(def.atk * 1.75 * Math.pow(stageScale, 1.0) * atkMod));
-          scaledDef = Math.max(50, Math.round(def.def * Math.pow(stageScale, 0.72) * 1.15));
+          // Hero Trial Stage (3-Wave Lv.80 UR Showcase): chunky HP to survive full rotations & 2× Ultimates (~35-50s), moderate ATK so squad stays safe!
+          const trialHpMult = def.isBoss ? 2.45 : def.isMiniBoss ? 4.2 : 4.5;
+          scaledHp = Math.max(4500, Math.round(def.hp * stageScale * trialHpMult * hpMod));
+          scaledAtk = Math.max(60, Math.round(def.atk * 1.05 * Math.pow(stageScale, 0.85) * atkMod));
+          scaledDef = Math.max(80, Math.round(def.def * Math.pow(stageScale, 0.72) * 1.15));
         } else {
           // Campaign, Rift Dungeons, Astral Spire & Starlight Labyrinth:
           // Trash waves ~4-6s, Elites/Mini-Bosses ~8-14s, Region Bosses ~20-42s with genuine Phase 2 & telegraph stakes!
@@ -1312,6 +1315,9 @@ export class CombatEngine {
             : isArenaRival
               ? 2.4 + (unitSpawnIndex % 4) * 1.15
               : 4.0,
+          raidSpecialCd: def.id.startsWith('raid_') ? 7.5 : undefined,
+          raidCrownMode: def.id === 'raid_ignis_valkyr' ? 'MAGMA' : undefined,
+          tempestHasteTimer: 0,
           phase2Triggered: false,
           isBroken: false,
           brokenTimer: 0,
@@ -1528,14 +1534,31 @@ export class CombatEngine {
       isTrueDamage: opts.isTrueDamage,
     });
 
-    // Boss Phase 2 Hit-Count Shield reduces damage by 70% until shattered
+    // Boss Phase 2 / Helios Solar Barrier Hit-Count Shield reduces damage by 68% until shattered
     let finalDmg = roll.damage;
     if (enemy.hitShield > 0) {
       enemy.hitShield = Math.max(0, enemy.hitShield - (opts.hitShieldHits ?? 1));
       finalDmg = Math.max(1, Math.round(finalDmg * 0.32));
       if (enemy.hitShield === 0) {
-        this.triggerEnemyBreak(enemy, 4.0, 'SHIELD SHATTERED! +50% DMG');
-        this.ctx.notifyBanner('HIT-COUNT SHIELD SHATTERED! Boss is BROKEN (+50% DMG)!');
+        if (enemy.isCasting && enemy.castAction === 'RAID_HELIOS_SUPERNOVA') {
+          enemy.isCasting = false;
+          enemy.castAction = null;
+          this.ctx.telegraphs = this.ctx.telegraphs.filter((t) => {
+            if (t.enemyUid === enemy.uid) {
+              destroyTelegraphVisuals(t);
+              return false;
+            }
+            return true;
+          });
+          this.ctx.addUltGauge(10, 1);
+          this.triggerEnemyBreak(enemy, 5.5, '☀ SOLAR BARRIER SHATTERED! +10 ULT ☀');
+          this.ctx.notifyBanner(
+            '☀ HELIOS SOLAR BARRIER SHATTERED! Supernova INTERRUPTED — Boss BROKEN (5.5s) & +10 Ult Gauge!',
+          );
+        } else {
+          this.triggerEnemyBreak(enemy, 4.0, 'SHIELD SHATTERED! +50% DMG');
+          this.ctx.notifyBanner('HIT-COUNT SHIELD SHATTERED! Boss is BROKEN (+50% DMG)!');
+        }
       }
     }
 
@@ -1674,19 +1697,28 @@ export class CombatEngine {
       if (activeStage.isWorldBoss && enemy.def.isBoss) {
         // World Boss Raid Infinite-Bar Overdrive: Shatter current HP bar, escalate HP/ATK/DEF & reward burst energy!
         this.raidBarsCleared += 1;
-        enemy.maxHp = Math.round(enemy.maxHp * 1.18);
+        enemy.maxHp = Math.round(enemy.maxHp * 1.22);
         enemy.hp = enemy.maxHp;
-        enemy.atk = Math.round(enemy.atk * 1.12);
-        enemy.defStat = Math.round(enemy.defStat * 1.08);
+        enemy.atk = Math.round(enemy.atk * 1.16);
+        enemy.defStat = Math.round(enemy.defStat * 1.12);
         enemy.breakGauge = enemy.maxBreakGauge;
         enemy.isBroken = false;
         enemy.brokenTimer = 0;
-        this.ctx.addUltGauge(12, 1);
-        this.ctx.addSp(1.2);
+        this.ctx.addUltGauge(6, 1);
+        this.ctx.addSp(0.6);
+        if (enemy.def.id === 'raid_ignis_valkyr') {
+          const order: Array<'MAGMA' | 'GLACIAL' | 'TEMPEST'> = ['MAGMA', 'GLACIAL', 'TEMPEST'];
+          const curIdx = order.indexOf(enemy.raidCrownMode ?? 'MAGMA');
+          enemy.raidCrownMode = order[(curIdx + 1) % order.length];
+        }
         this.pool.spawnRingWave(enemy.x, enemy.y, 280, 0xfde047, 0.52);
         this.pool.spawnFloatingText(enemy.x, enemy.y - 95, `BAR ×${this.raidBarsCleared} SHATTERED!`, 0xfde047, true);
+        const crownNote =
+          enemy.def.id === 'raid_ignis_valkyr' && enemy.raidCrownMode
+            ? ` • Crown Shift: ${enemy.raidCrownMode}!`
+            : '';
         this.ctx.notifyBanner(
-          `★ RAID BAR ×${this.raidBarsCleared} CLEARED! Boss Overdrive (+12% ATK / +8% DEF) • +12 Ult & +1.2 SP ★`,
+          `★ RAID BAR ×${this.raidBarsCleared} CLEARED! Overdrive (+16% ATK / +12% DEF) • +6 Ult & +0.6 SP${crownNote} ★`,
         );
         audioManager.playSfx('ssr_reveal', 0.24);
       } else if (activeStage.isSandbox) {
@@ -1725,7 +1757,10 @@ export class CombatEngine {
       return;
     }
 
-    let dmg = rawDamage * (1000 / (1000 + hero.stats.def));
+    const effectiveHeroDef =
+      hero.corrodedTimer > 0 ? hero.stats.def * 0.7 : hero.stats.def;
+    let dmg = rawDamage * (1000 / (1000 + effectiveHeroDef));
+    if (hero.corrodedTimer > 0) dmg *= 1.2;
     if (hero.dmgReduceTimer > 0) dmg *= 1 - hero.dmgReduceValue;
     if (hero.stats.dmgTakenMod > 0) dmg *= 1 + hero.stats.dmgTakenMod;
     if (hero.heroId === 'titus' && isRanged) dmg *= 0.75; // Refracting Guard
@@ -1972,14 +2007,22 @@ export class CombatEngine {
     isActiveSkill = false,
   ): void {
     if (!target.alive || amount <= 0) return;
+    // Helios-Prime / Ignis-Valkyr Scorched Debuff: -40% incoming healing!
+    const effectiveAmount =
+      target.scorchedTimer > 0 ? Math.max(1, Math.round(amount * 0.6)) : amount;
     const missing = target.maxHp - target.hp;
-    const healed = Math.min(missing, amount);
-    const overheal = Math.max(0, amount - missing);
+    const healed = Math.min(missing, effectiveAmount);
+    const overheal = Math.max(0, effectiveAmount - missing);
     target.hp += healed;
     healer.totalHealing += healed;
 
     if (healed > 0) {
-      this.pool.spawnFloatingText(target.x, target.y - 36, `+${healed}`, 0x34d399);
+      this.pool.spawnFloatingText(
+        target.x,
+        target.y - 36,
+        target.scorchedTimer > 0 ? `+${healed} (Scorched)` : `+${healed}`,
+        target.scorchedTimer > 0 ? 0xfbbf24 : 0x34d399,
+      );
     }
 
     // Relic: Tear of the World Tree -> Overheal converts to Shield (up to 10% target Max HP)
@@ -2016,7 +2059,7 @@ export class CombatEngine {
       target.dmgReduceValue = Math.max(target.dmgReduceValue, 0.1);
     }
 
-    // Verdant Grace 4pc: Healing grants +10% DMG Reduction for 4s
+    // Verdant Grace 4pc: Healing cleanses 1 World Boss debuff & grants +10% DMG Reduction for 4s (8s CD)
     if (
       healer.verdantSetCd <= 0 &&
       healer.stats.activeSets.some((s) => s.setId === 'VERDANT_GRACE' && s.count >= 4)
@@ -2024,6 +2067,16 @@ export class CombatEngine {
       healer.verdantSetCd = 8.0;
       target.dmgReduceTimer = Math.max(target.dmgReduceTimer, 4.0);
       target.dmgReduceValue = Math.max(target.dmgReduceValue, 0.1);
+      if (target.frozenTimer > 0) {
+        target.frozenTimer = 0;
+        this.pool.spawnFloatingText(target.x, target.y - 68, '✦ THAWED', 0x34d399);
+      } else if (target.corrodedTimer > 0) {
+        target.corrodedTimer = 0;
+        this.pool.spawnFloatingText(target.x, target.y - 68, '✦ CLEANSED', 0x34d399);
+      } else if (target.scorchedTimer > 0) {
+        target.scorchedTimer = 0;
+        this.pool.spawnFloatingText(target.x, target.y - 68, '✦ CLEANSED', 0x34d399);
+      }
     }
   }
 
@@ -4172,7 +4225,7 @@ export class CombatEngine {
 
     const totalDamageAll = reportHeroes.reduce((s, r) => s + r.damageDealt, 0);
     const raidDamageScore = stage.isWorldBoss
-      ? Math.round(totalDamageAll * (stage.raidScoreMultiplier ?? 1) + this.raidBarsCleared * 35000)
+      ? Math.round(totalDamageAll * (stage.raidScoreMultiplier ?? 1) + this.raidBarsCleared * 25000)
       : undefined;
     const raidRankLabel =
       stage.isWorldBoss && raidDamageScore !== undefined
@@ -4259,7 +4312,7 @@ export class CombatEngine {
           : isFirstClear
             ? stage.firstClearCrystals
             : victory
-              ? (stage.repeatCrystals ?? 40)
+              ? (stage.repeatCrystals ?? 0)
               : 0,
       expPotionsEarned: victory && !isZeroLootMode ? randBetween(stage.rewards.expPotions) : 0,
       forgeStonesEarned: victory && !isZeroLootMode ? randBetween(stage.rewards.forgeStones) : 0,
@@ -4502,6 +4555,36 @@ export class CombatEngine {
           color: h.def.themeColor,
         });
       }
+      if (h.scorchedTimer > 0) {
+        activeStatuses.push({
+          id: 'debuff_scorched',
+          label: 'Scorched (-40% Heal)',
+          desc: 'World Boss solar heat reduces incoming healing by 40%.',
+          remainingSec: Number(h.scorchedTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#f97316',
+        });
+      }
+      if (h.corrodedTimer > 0) {
+        activeStatuses.push({
+          id: 'debuff_corroded',
+          label: 'Corroded (-30% DEF)',
+          desc: 'Void Corrosion reduces DEF by 30% and increases damage taken by +20%.',
+          remainingSec: Number(h.corrodedTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#c084fc',
+        });
+      }
+      if (h.frozenTimer > 0) {
+        activeStatuses.push({
+          id: 'debuff_frozen',
+          label: 'FROZEN',
+          desc: 'Encased in glacial permafrost — unable to move or cast skills.',
+          remainingSec: Number(h.frozenTimer.toFixed(1)),
+          kind: 'DEBUFF',
+          color: '#38bdf8',
+        });
+      }
 
       return {
         heroId: h.heroId,
@@ -4558,6 +4641,35 @@ export class CombatEngine {
           desc: 'Boss Phase 2 overdrive — elevated ATK and faster skill casts.',
           kind: 'BUFF',
           color: '#f43f5e',
+        });
+      }
+      if (bossUnit.raidCrownMode) {
+        bossStatuses.push({
+          id: 'boss_crown',
+          label: `${bossUnit.raidCrownMode} CROWN`,
+          desc:
+            bossUnit.raidCrownMode === 'MAGMA'
+              ? 'Next Cataclysm: 7 Tracking Meteors + Scorched.'
+              : bossUnit.raidCrownMode === 'GLACIAL'
+                ? 'Next Cataclysm: Freezes 2 furthest heroes + Frost Ring Nova.'
+                : 'Next Cataclysm: Chain Lightning (punishes grouping) + Boss +30% AtkSpd.',
+          kind: 'BUFF',
+          color:
+            bossUnit.raidCrownMode === 'MAGMA'
+              ? '#fb923c'
+              : bossUnit.raidCrownMode === 'GLACIAL'
+                ? '#38bdf8'
+                : '#c084fc',
+        });
+      }
+      if ((bossUnit.tempestHasteTimer ?? 0) > 0) {
+        bossStatuses.push({
+          id: 'boss_tempest_haste',
+          label: 'Tempest Haste (+30% SPD)',
+          desc: 'Empowered by Tempest Crown: +30% Attack Speed.',
+          remainingSec: Number((bossUnit.tempestHasteTimer ?? 0).toFixed(1)),
+          kind: 'BUFF',
+          color: '#a855f7',
         });
       }
       if (bossUnit.hitShield > 0) {
@@ -4727,7 +4839,7 @@ export class CombatEngine {
     this.raidTotalScore = activeStage.isWorldBoss
       ? Math.round(
           liveTotalDamage * (activeStage.raidScoreMultiplier ?? 1) +
-            this.raidBarsCleared * 35000,
+            this.raidBarsCleared * 25000,
         )
       : 0;
     const raidRank = getRaidRankForScore(this.raidTotalScore);

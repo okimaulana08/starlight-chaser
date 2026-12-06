@@ -19,8 +19,8 @@ import {
   DUNGEON_MAP,
   buildDungeonStageDef,
   encodeDungeonStageId,
+  getDungeonTierLockStatus,
   getDungeonTierStarKey,
-  isDungeonTierUnlocked,
 } from '../data/dungeons';
 import {
   EQUIPMENT_SET_LIST,
@@ -122,7 +122,8 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
 
   const dungeon = DUNGEON_MAP[selectedDungeonId] ?? DUNGEONS[0];
   const tierDef = dungeon.tiers[selectedTier - 1] ?? dungeon.tiers[0];
-  const tierUnlocked = isDungeonTierUnlocked(tierDef, clearedStages);
+  const tierLock = getDungeonTierLockStatus(selectedDungeonId, tierDef, clearedStages, dungeonBestStars);
+  const tierUnlocked = tierLock.unlocked;
   const starKey = getDungeonTierStarKey(selectedDungeonId, selectedTier);
   const bestStars = dungeonBestStars?.[starKey] ?? 0;
   const entryInfo = getDungeonEntriesLeft(selectedDungeonId);
@@ -179,18 +180,18 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
   const handleSelectDungeon = (id: DungeonId) => {
     audioManager.playSfx('button');
     setSelectedDungeonId(id);
-    // Auto-pick highest unlocked tier for smooth farming UX!
+    // Auto-pick highest unlocked tier (strictly requiring both Campaign & previous Tier clear!)
     const d = DUNGEON_MAP[id];
     let highest: DungeonTierNumber = 1;
     for (const t of d.tiers) {
-      if (isDungeonTierUnlocked(t, clearedStages)) highest = t.tier;
+      if (getDungeonTierLockStatus(id, t, clearedStages, dungeonBestStars).unlocked) highest = t.tier;
     }
     setSelectedTier(highest);
   };
 
   const handleDeploy = (autoRepeatRuns?: number) => {
     if (!tierUnlocked) {
-      notify(`Locked — ${tierDef.unlockLabel}`);
+      notify(`Locked — ${tierLock.reason}`);
       audioManager.playSfx('button');
       return;
     }
@@ -520,7 +521,8 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                   </div>
                   <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                     {dungeon.tiers.map((t) => {
-                      const unlocked = isDungeonTierUnlocked(t, clearedStages);
+                      const lockInfo = getDungeonTierLockStatus(dungeon.id, t, clearedStages, dungeonBestStars);
+                      const unlocked = lockInfo.unlocked;
                       const active = selectedTier === t.tier;
                       const stars = dungeonBestStars?.[getDungeonTierStarKey(dungeon.id, t.tier)] ?? 0;
                       const isHellTier = t.worldDifficultyTag === 'HELL';
@@ -602,7 +604,7 @@ export const DungeonScreen: React.FC<DungeonScreenProps> = ({
                   {!tierUnlocked && (
                     <div className="px-3 py-1.5 rounded-xl bg-rose-950/45 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2">
                       <Lock className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                      <span>Unlock Requirement: <strong>{tierDef.unlockLabel}</strong></span>
+                      <span>Unlock Requirement: <strong>{tierLock.reason}</strong></span>
                     </div>
                   )}
                 </div>

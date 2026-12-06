@@ -46,7 +46,7 @@ export const CAMPAIGN_DIFFICULTIES: CampaignDifficultyConfig[] = [
     rewardHighlight: 'Standard Campaign Progression • Lv.1–80',
     enemyAtkSpeedMult: 1.0,
     bossBreakMult: 1.0,
-    repeatCrystals: 40,
+    repeatCrystals: 0,
   },
   {
     id: 'HARD',
@@ -62,7 +62,7 @@ export const CAMPAIGN_DIFFICULTIES: CampaignDifficultyConfig[] = [
     rewardHighlight: '2× Gold • 1.9× EXP • No Common Gear • Guaranteed Anvil & Star Cores',
     enemyAtkSpeedMult: 1.1,
     bossBreakMult: 1.2,
-    repeatCrystals: 60,
+    repeatCrystals: 0,
     worldModifier: {
       id: 'HARD_RIFT_SURGE',
       name: 'Rift Surge',
@@ -84,7 +84,7 @@ export const CAMPAIGN_DIFFICULTIES: CampaignDifficultyConfig[] = [
     rewardHighlight: '3.2× Gold • 2.8× EXP • Epic & Legendary Only (×2–3 Drops) • Transcendence Mats',
     enemyAtkSpeedMult: 1.18,
     bossBreakMult: 1.35,
-    repeatCrystals: 85,
+    repeatCrystals: 0,
     worldModifier: {
       id: 'HELL_ABYSSAL_FRENZY',
       name: 'Abyssal Frenzy',
@@ -435,51 +435,51 @@ function buildRarityWeights(chapter: number, stageNum: number): Record<Equipment
   const isMini = stageNum === 4 || stageNum === 8;
 
   if (stageNum === 12) {
-    // Rebalanced Boss Stages: rewarding jump over normal stages without flooding early Epic/Legendary
+    // Rebalanced Boss Stages: Rare/Epic backbone in early chapters, Legendary rare prestige Ch.4+
     const bossTable: Array<Record<EquipmentRarity, number>> = [
-      { COMMON: 10, RARE: 72, EPIC: 18, LEGENDARY: 0 }, // Ch.1 Boss (1-12)
-      { COMMON: 0, RARE: 68, EPIC: 30, LEGENDARY: 2 },  // Ch.2 Boss (2-12)
-      { COMMON: 0, RARE: 52, EPIC: 43, LEGENDARY: 5 },  // Ch.3 Boss (3-12)
-      { COMMON: 0, RARE: 38, EPIC: 52, LEGENDARY: 10 }, // Ch.4 Boss (4-12)
-      { COMMON: 0, RARE: 30, EPIC: 54, LEGENDARY: 16 }, // Ch.5 Boss (5-12)
-      { COMMON: 0, RARE: 24, EPIC: 54, LEGENDARY: 22 }, // Ch.6 Boss (6-12)
-      { COMMON: 0, RARE: 16, EPIC: 54, LEGENDARY: 30 }, // Ch.7 Boss (7-12)
-      { COMMON: 0, RARE: 12, EPIC: 52, LEGENDARY: 36 }, // Ch.8 Boss (8-12)
-      { COMMON: 0, RARE: 6, EPIC: 52, LEGENDARY: 42 },  // Ch.9 Boss (9-12)
-      { COMMON: 0, RARE: 0, EPIC: 52, LEGENDARY: 48 },  // Ch.10 Boss (10-12)
+      { COMMON: 24, RARE: 68, EPIC: 8, LEGENDARY: 0 },  // Ch.1 Boss (1-12)
+      { COMMON: 10, RARE: 75, EPIC: 15, LEGENDARY: 0 }, // Ch.2 Boss (2-12)
+      { COMMON: 0, RARE: 76, EPIC: 24, LEGENDARY: 0 },  // Ch.3 Boss (3-12)
+      { COMMON: 0, RARE: 66, EPIC: 32, LEGENDARY: 2 },  // Ch.4 Boss (4-12)
+      { COMMON: 0, RARE: 57, EPIC: 38, LEGENDARY: 5 },  // Ch.5 Boss (5-12)
+      { COMMON: 0, RARE: 47, EPIC: 44, LEGENDARY: 9 },  // Ch.6 Boss (6-12)
+      { COMMON: 0, RARE: 38, EPIC: 48, LEGENDARY: 14 }, // Ch.7 Boss (7-12)
+      { COMMON: 0, RARE: 31, EPIC: 50, LEGENDARY: 19 }, // Ch.8 Boss (8-12)
+      { COMMON: 0, RARE: 24, EPIC: 52, LEGENDARY: 24 }, // Ch.9 Boss (9-12)
+      { COMMON: 0, RARE: 20, EPIC: 52, LEGENDARY: 28 }, // Ch.10 Boss (10-12)
     ];
     return { ...bossTable[idx] };
   }
 
   if (isMini) {
-    // Rebalanced Mini-Boss Stages (x-4, x-8): guaranteed 1 drop with smooth midpoint rarity bump
+    // Rebalanced Mini-Boss Stages (x-4, x-8): Common/Rare early, Epic climbs Ch.4+, Legendary rare Ch.5+
     const miniBossTable: Array<Record<EquipmentRarity, number>> = [
-      { COMMON: 42, RARE: 52, EPIC: 6, LEGENDARY: 0 },  // Ch.1 Mini-Boss
-      { COMMON: 20, RARE: 66, EPIC: 14, LEGENDARY: 0 }, // Ch.2 Mini-Boss
-      { COMMON: 10, RARE: 66, EPIC: 23, LEGENDARY: 1 }, // Ch.3 Mini-Boss
-      { COMMON: 4, RARE: 60, EPIC: 33, LEGENDARY: 3 },  // Ch.4 Mini-Boss
-      { COMMON: 0, RARE: 52, EPIC: 41, LEGENDARY: 7 },  // Ch.5 Mini-Boss
-      { COMMON: 0, RARE: 44, EPIC: 45, LEGENDARY: 11 }, // Ch.6 Mini-Boss
-      { COMMON: 0, RARE: 34, EPIC: 49, LEGENDARY: 17 }, // Ch.7 Mini-Boss
-      { COMMON: 0, RARE: 26, EPIC: 51, LEGENDARY: 23 }, // Ch.8 Mini-Boss
-      { COMMON: 0, RARE: 18, EPIC: 52, LEGENDARY: 30 }, // Ch.9 Mini-Boss
-      { COMMON: 0, RARE: 12, EPIC: 52, LEGENDARY: 36 }, // Ch.10 Mini-Boss
+      { COMMON: 55, RARE: 42, EPIC: 3, LEGENDARY: 0 },  // Ch.1 Mini-Boss
+      { COMMON: 35, RARE: 58, EPIC: 7, LEGENDARY: 0 },  // Ch.2 Mini-Boss
+      { COMMON: 20, RARE: 68, EPIC: 12, LEGENDARY: 0 }, // Ch.3 Mini-Boss
+      { COMMON: 10, RARE: 70, EPIC: 20, LEGENDARY: 0 }, // Ch.4 Mini-Boss
+      { COMMON: 0, RARE: 70, EPIC: 28, LEGENDARY: 2 },  // Ch.5 Mini-Boss
+      { COMMON: 0, RARE: 62, EPIC: 34, LEGENDARY: 4 },  // Ch.6 Mini-Boss
+      { COMMON: 0, RARE: 55, EPIC: 38, LEGENDARY: 7 },  // Ch.7 Mini-Boss
+      { COMMON: 0, RARE: 47, EPIC: 42, LEGENDARY: 11 }, // Ch.8 Mini-Boss
+      { COMMON: 0, RARE: 40, EPIC: 45, LEGENDARY: 15 }, // Ch.9 Mini-Boss
+      { COMMON: 0, RARE: 32, EPIC: 48, LEGENDARY: 20 }, // Ch.10 Mini-Boss
     ];
     return { ...miniBossTable[idx] };
   }
 
-  // Rebalanced Normal Stages: Common/Rare backbone in Ch.1-3, Epic climbs cleanly Ch.4+, Legendary Endgame Ch.6+
+  // Rebalanced Normal Stages: Common/Rare backbone in Ch.1-3, Epic climbs cleanly Ch.4+, Legendary rare Ch.6+
   const normalTable: Array<Record<EquipmentRarity, number>> = [
-    { COMMON: 68, RARE: 30, EPIC: 2, LEGENDARY: 0 },  // Ch.1
-    { COMMON: 42, RARE: 52, EPIC: 6, LEGENDARY: 0 },  // Ch.2
-    { COMMON: 25, RARE: 62, EPIC: 13, LEGENDARY: 0 }, // Ch.3
-    { COMMON: 12, RARE: 65, EPIC: 22, LEGENDARY: 1 }, // Ch.4
-    { COMMON: 5, RARE: 62, EPIC: 30, LEGENDARY: 3 },  // Ch.5
-    { COMMON: 0, RARE: 56, EPIC: 38, LEGENDARY: 6 },  // Ch.6
-    { COMMON: 0, RARE: 46, EPIC: 44, LEGENDARY: 10 }, // Ch.7
-    { COMMON: 0, RARE: 37, EPIC: 48, LEGENDARY: 15 }, // Ch.8
-    { COMMON: 0, RARE: 28, EPIC: 50, LEGENDARY: 22 }, // Ch.9
-    { COMMON: 0, RARE: 22, EPIC: 50, LEGENDARY: 28 }, // Ch.10
+    { COMMON: 76, RARE: 24, EPIC: 0, LEGENDARY: 0 },  // Ch.1
+    { COMMON: 56, RARE: 44, EPIC: 0, LEGENDARY: 0 },  // Ch.2
+    { COMMON: 38, RARE: 57, EPIC: 5, LEGENDARY: 0 },  // Ch.3
+    { COMMON: 24, RARE: 66, EPIC: 10, LEGENDARY: 0 }, // Ch.4
+    { COMMON: 14, RARE: 70, EPIC: 16, LEGENDARY: 0 }, // Ch.5
+    { COMMON: 6, RARE: 69, EPIC: 24, LEGENDARY: 1 },  // Ch.6
+    { COMMON: 0, RARE: 67, EPIC: 30, LEGENDARY: 3 },  // Ch.7
+    { COMMON: 0, RARE: 59, EPIC: 35, LEGENDARY: 6 },  // Ch.8
+    { COMMON: 0, RARE: 50, EPIC: 40, LEGENDARY: 10 }, // Ch.9
+    { COMMON: 0, RARE: 42, EPIC: 44, LEGENDARY: 14 }, // Ch.10
   ];
   return { ...normalTable[idx] };
 }
@@ -551,56 +551,50 @@ function buildAllStages(): StageDef[] {
 
       const stonesMin = Math.max(
         1,
-        Math.floor(1.5 + (globalIdx - 1) * 0.095) +
-          (isBossStage ? 3 + Math.floor(region.chapter / 3) : isMiniBoss ? 1 + Math.floor(region.chapter / 4) : 0),
+        Math.floor(1.0 + (globalIdx - 1) * 0.068) +
+          (isBossStage ? 2 + Math.floor(region.chapter / 4) : isMiniBoss ? 1 : 0),
       );
       const stonesMax = stonesMin + (isBossStage ? 2 : 1);
 
       const essenceMin = Math.max(
         1,
-        Math.floor((region.chapter + 1) / 3) +
-          (isBossStage ? 3 + Math.floor(region.chapter / 3) : isMiniBoss ? 1 + Math.floor(region.chapter / 4) : 0),
+        Math.floor((region.chapter + 2) / 5) +
+          (isBossStage ? 1 + Math.floor(region.chapter / 4) : isMiniBoss ? (region.chapter >= 4 ? 1 : 0) : 0),
       );
-      const essenceMax = essenceMin + (isBossStage ? 2 : isMiniBoss ? 1 : region.chapter >= 2 ? 1 : 0);
+      const essenceMax = essenceMin + (isBossStage ? 2 : isMiniBoss ? 1 : region.chapter >= 6 ? 1 : 0);
 
       const starIronIngots: [number, number] | undefined =
-        region.chapter >= 2 || isMiniBoss || isBossStage
+        region.chapter >= 3 || (region.chapter >= 2 && (isMiniBoss || isBossStage)) || (region.chapter === 1 && isBossStage)
           ? (() => {
               const iMin = Math.max(
                 1,
-                Math.floor((region.chapter - 1) * 0.5) + (isBossStage ? 2 : isMiniBoss ? 1 : 0),
+                Math.floor((region.chapter - 2) * 0.35) + (isBossStage ? 1 : 0),
               );
-              return [iMin, iMin + (isBossStage ? 2 : 1)] as [number, number];
+              return [iMin, iMin + (isBossStage ? 1 : 0)] as [number, number];
             })()
           : undefined;
 
       const astralAnvilCores: [number, number] | undefined =
-        region.chapter >= 4 || (region.chapter === 3 && (isMiniBoss || isBossStage)) || (region.chapter === 2 && isBossStage)
+        (region.chapter >= 6 && isBossStage) || (region.chapter >= 8 && isMiniBoss)
           ? (() => {
-              const aMin = isBossStage
-                ? Math.max(1, Math.floor((region.chapter + 1) / 3))
-                : isMiniBoss
-                  ? Math.max(1, Math.floor(region.chapter / 4))
-                  : 1;
-              const aMax = isBossStage
-                ? aMin + 2
-                : isMiniBoss
-                  ? aMin + 1
-                  : Math.max(1, Math.floor(region.chapter / 5) + 1);
+              const aMin = isBossStage ? (region.chapter >= 8 ? 1 : 1) : 0;
+              const aMax = isBossStage ? (region.chapter >= 8 ? 2 : 1) : 1;
               return [aMin, aMax] as [number, number];
             })()
           : undefined;
 
       const starCores: [number, number] | undefined = isBossStage
-        ? (() => {
-            const cMin = 2 + Math.floor(region.chapter / 3);
-            return [cMin, cMin + 2] as [number, number];
-          })()
-        : isMiniBoss
-          ? (() => {
-              const cMin = 1 + Math.floor(region.chapter / 4);
-              return [cMin, cMin + 1] as [number, number];
-            })()
+        ? region.chapter <= 1
+          ? [0, 1]
+          : region.chapter <= 4
+            ? [1, 1]
+            : region.chapter <= 7
+              ? [1, 2]
+              : [2, 3]
+        : isMiniBoss && region.chapter >= 5
+          ? region.chapter <= 7
+            ? [0, 1]
+            : [1, 1]
           : undefined;
 
       const relicFragments: [number, number] | undefined = isBossStage
@@ -628,13 +622,9 @@ function buildAllStages(): StageDef[] {
           ? 0.09
           : 0;
 
-      const equipmentDrops = isBossStage
-        ? region.chapter <= 3
-          ? 1
-          : 2
-        : 1;
-      const equipmentDropChance = isBossStage || isMiniBoss ? 1.0 : 0.6;
-      const bonusEquipmentDropChance = isMiniBoss && region.chapter >= 6 ? 0.35 : undefined;
+      const equipmentDrops = 1;
+      const equipmentDropChance = isBossStage ? 1.0 : isMiniBoss ? 0.85 : 0.45;
+      const bonusEquipmentDropChance = isBossStage && region.chapter >= 8 ? 0.35 : undefined;
 
       list.push({
         id: `stage_${region.chapter}_${s}`,
@@ -657,10 +647,10 @@ function buildAllStages(): StageDef[] {
         ambientMoteColors: region.ambientMoteColors,
         waves: buildWavesForStage(region, s),
         firstClearCrystals: isBossStage
-          ? 600 + region.chapter * 100
+          ? 220 + region.chapter * 30
           : isMiniBoss
-            ? 220 + region.chapter * 35
-            : 100 + region.chapter * 15,
+            ? 100 + region.chapter * 12
+            : 40 + region.chapter * 5,
         rewards: {
           gold: [baseGold, Math.round(baseGold * 1.28)],
           expPotions: [expMin, expMax],
@@ -671,7 +661,7 @@ function buildAllStages(): StageDef[] {
           relicFragments,
           primaryEssence: biomeDrop.primaryEssence,
           primaryEssenceQty: [essenceMin, essenceMax],
-          bonusRandomEssenceChance: isBossStage ? 0.85 : isMiniBoss ? 0.55 : 0.2,
+          bonusRandomEssenceChance: isBossStage ? 0.45 : isMiniBoss ? 0.25 : 0.08,
           guaranteedFirstClearRelicId,
           relicDropPool,
           relicDropChance,
@@ -692,7 +682,7 @@ export const STAGES: StageDef[] = buildAllStages().map((s) => ({
   ...s,
   baseStageId: s.id,
   difficulty: 'NORMAL' as CampaignDifficulty,
-  repeatCrystals: 40,
+  repeatCrystals: 0,
 }));
 
 export const STAGE_MAP: Record<string, StageDef> = Object.fromEntries(
@@ -718,21 +708,21 @@ function buildEndgameRarityWeights(
 ): Record<EquipmentRarity, number> {
   const t = Math.max(0, Math.min(1, (chapter - 1) / 9));
   if (difficulty === 'HARD') {
-    const rareBase = Math.max(0, Math.round((isBossStage ? 8 : isMiniBoss ? 14 : 24) * (1 - t)));
+    const rareBase = Math.max(6, Math.round((isBossStage ? 22 : isMiniBoss ? 32 : 42) * (1 - t * 0.7)));
     const legBase = Math.min(
-      80,
-      Math.round((isBossStage ? 36 : isMiniBoss ? 26 : 18) + t * (isBossStage ? 42 : isMiniBoss ? 40 : 40)),
+      46,
+      Math.round((isBossStage ? 20 : isMiniBoss ? 14 : 10) + t * (isBossStage ? 24 : isMiniBoss ? 22 : 18)),
     );
-    const epic = Math.max(10, 100 - rareBase - legBase);
+    const epic = Math.max(20, 100 - rareBase - legBase);
     return { COMMON: 0, RARE: rareBase, EPIC: epic, LEGENDARY: legBase };
   }
 
-  // HELL (WL 3): Epic & Legendary ONLY — true endgame Transcendence farming!
+  // HELL (WL 3): Epic & Legendary endgame farming (Legendary 34%..64%, prestigious!)
   const legBase = Math.min(
-    94,
-    Math.round((isBossStage ? 70 : isMiniBoss ? 62 : 52) + t * (isBossStage ? 24 : isMiniBoss ? 26 : 30)),
+    64,
+    Math.round((isBossStage ? 44 : isMiniBoss ? 38 : 32) + t * (isBossStage ? 20 : isMiniBoss ? 20 : 22)),
   );
-  const epic = Math.max(6, 100 - legBase);
+  const epic = Math.max(36, 100 - legBase);
   return { COMMON: 0, RARE: 0, EPIC: epic, LEGENDARY: legBase };
 }
 
@@ -828,11 +818,11 @@ export function buildStageForDifficulty(
   const isHell = difficulty === 'HELL';
   const goldMult = isHell ? 3.2 : 2.0;
   const expPotMult = isHell ? 2.4 : 1.6;
-  const stoneMult = isHell ? 2.6 : 1.75;
-  const ironMult = isHell ? 2.8 : 1.8;
-  const anvilMult = isHell ? 2.8 : 1.85;
-  const essMult = isHell ? 2.6 : 1.75;
-  const firstCrystalMult = isHell ? 2.2 : 1.5;
+  const stoneMult = isHell ? 2.1 : 1.5;
+  const ironMult = isHell ? 2.2 : 1.55;
+  const anvilMult = isHell ? 2.1 : 1.5;
+  const essMult = isHell ? 2.1 : 1.5;
+  const firstCrystalMult = isHell ? 1.7 : 1.35;
 
   const built: StageDef = {
     ...baseStage,
@@ -853,25 +843,44 @@ export function buildStageForDifficulty(
       ...baseStage.rewards,
       gold: scaleRange(baseStage.rewards.gold, goldMult, [1500, 2000]),
       expPotions: scaleRange(baseStage.rewards.expPotions, expPotMult, isHell ? [4, 6] : [2, 4]),
-      forgeStones: scaleRange(baseStage.rewards.forgeStones, stoneMult, isHell ? [6, 9] : [4, 6]),
+      forgeStones: scaleRange(baseStage.rewards.forgeStones, stoneMult, isHell ? [4, 7] : [3, 5]),
       starIronIngots: scaleRange(
         baseStage.rewards.starIronIngots,
         ironMult,
-        isHell ? [4, 6] : [2, 3],
+        isHell ? [2, 4] : [1, 2],
       ),
-      astralAnvilCores: scaleRange(
-        baseStage.rewards.astralAnvilCores,
-        anvilMult,
-        isHell ? (isBoss ? [5, 8] : [2, 4]) : isBoss ? [3, 5] : [1, 2],
-      ),
-      starCores: scaleRange(
-        baseStage.rewards.starCores,
-        isHell ? 2.6 : 1.75,
+      astralAnvilCores: isBoss || isMini
+        ? scaleRange(
+            baseStage.rewards.astralAnvilCores,
+            anvilMult,
+            isHell ? (isBoss ? [3, 5] : [1, 2]) : isBoss ? [1, 3] : [0, 1],
+          )
+        : isHell
+          ? [0, 1]
+          : undefined,
+      starCores: isBoss || isMini
+        ? scaleRange(
+            baseStage.rewards.starCores,
+            isHell ? 2.0 : 1.5,
+            isHell
+              ? isBoss
+                ? [4, 6]
+                : [2, 3]
+              : isBoss
+                ? [2, 4]
+                : [1, 2],
+          )
+        : isHell
+          ? [0, 1]
+          : undefined,
+      relicFragments: scaleRange(
+        baseStage.rewards.relicFragments,
+        isHell ? 2.2 : 1.55,
         isHell
           ? isBoss
             ? [8, 12]
             : isMini
-              ? [4, 7]
+              ? [4, 6]
               : [2, 3]
           : isBoss
             ? [5, 8]
@@ -879,47 +888,30 @@ export function buildStageForDifficulty(
               ? [2, 4]
               : [1, 2],
       ),
-      relicFragments: scaleRange(
-        baseStage.rewards.relicFragments,
-        isHell ? 2.4 : 1.65,
-        isHell
-          ? isBoss
-            ? [10, 15]
-            : isMini
-              ? [5, 8]
-              : [2, 4]
-          : isBoss
-            ? [6, 10]
-            : isMini
-              ? [3, 5]
-              : [1, 2],
-      ),
       primaryEssenceQty: scaleRange(
         baseStage.rewards.primaryEssenceQty,
         essMult,
-        isHell ? [4, 6] : [2, 4],
+        isHell ? [3, 4] : [2, 3],
       ),
-      bonusRandomEssenceChance: isHell ? 0.95 : isBoss ? 0.95 : isMini ? 0.75 : 0.45,
+      bonusRandomEssenceChance: isHell ? 0.65 : isBoss ? 0.65 : isMini ? 0.4 : 0.2,
       relicDropChance: baseStage.rewards.relicDropPool
         ? Math.min(
-            isHell ? 0.6 : 0.45,
-            Number(((baseStage.rewards.relicDropChance ?? 0.12) * (isHell ? 2.0 : 1.45)).toFixed(2)),
+            isHell ? 0.5 : 0.38,
+            Number(((baseStage.rewards.relicDropChance ?? 0.12) * (isHell ? 1.8 : 1.35)).toFixed(2)),
           )
         : 0,
       equipmentDrops: isHell
         ? isBoss
-          ? 3
-          : 2
-        : isBoss || isMini
           ? 2
-          : 1,
-      equipmentDropChance: isHell ? 1.0 : isBoss || isMini ? 1.0 : 0.85,
+          : 1
+        : 1,
+      equipmentDropChance: isHell ? 1.0 : isBoss || isMini ? 1.0 : 0.65,
       bonusEquipmentDropChance: isHell
         ? isMini
-          ? 0.6
+          ? 0.45
           : undefined
         : isBoss
-          ? 0.5
+          ? 0.45
           : undefined,
       rarityWeights: buildEndgameRarityWeights(baseStage.chapter, isMini, isBoss, difficulty),
     },

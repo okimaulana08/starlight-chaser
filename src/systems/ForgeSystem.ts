@@ -19,30 +19,41 @@ export interface SalvageYield {
 }
 
 /**
- * Balanced 3-Tier Blacksmith Enhancement Cost:
- * - +1..+5: Gold + Forge Stones (100% guaranteed)
- * - +6..+10: + Star-Iron Ingots (100% up to +9, 85% at +10)
- * - +11..+15: + Astral Anvil Cores (85% at +11..+12, 70% at +13..+15)
- * Failed attempts NEVER downgrade or break gear; they grant +15% cumulative Blessing Pity!
+ * Rebalanced 3-Tier Blacksmith Enhancement Cost & Prestige Forging Odds:
+ * - +1..+6: Gold + Forge Stones (100% guaranteed)
+ * - +7..+9: + Star-Iron Ingots (Epic 85% / Legendary 75% / Rare 100%)
+ * - +10..+12: + Astral Anvil Cores (+11+) (Epic 65% / Legendary 55% / Rare 85%)
+ * - +13..+15: Endgame Masterwork (Epic 45% / Legendary 35% / Rare 70%)
+ * Failed attempts NEVER downgrade or break gear; they grant +10% cumulative Blessing Pity!
  */
 export function getEnhanceCost(item: EquipmentInstance): EnhanceCost {
   const rarityMult: Record<EquipmentRarity, number> = {
     COMMON: 0.7,
     RARE: 1.0,
-    EPIC: 1.35,
-    LEGENDARY: 1.75,
+    EPIC: 1.7,
+    LEGENDARY: 2.65,
   };
   const nextLvl = item.enhanceLevel + 1;
   const rm = rarityMult[item.rarity];
 
-  const gold = Math.round((165 * nextLvl + nextLvl * nextLvl * 22) * rm);
-  const forgeStones = Math.max(1, Math.ceil((0.8 + nextLvl * 0.6) * rm));
+  const gold = Math.round(((240 * nextLvl + nextLvl * nextLvl * 48) * rm) / 10) * 10;
+  const forgeStones = Math.max(1, Math.ceil((1.0 + nextLvl * 0.85) * rm));
   const starIronIngots =
-    nextLvl >= 6 ? Math.max(1, Math.ceil((nextLvl - 5) * 0.5 * rm)) : 0;
+    nextLvl >= 6 ? Math.max(1, Math.ceil((nextLvl - 5) * 0.72 * rm)) : 0;
   const astralAnvilCores =
-    nextLvl >= 11 ? Math.max(1, Math.ceil((nextLvl - 10) * 0.45 * rm)) : 0;
+    nextLvl >= 11 ? Math.max(1, Math.ceil((nextLvl - 10) * 0.85 * rm)) : 0;
 
-  const baseSuccessRate = nextLvl <= 9 ? 1.0 : nextLvl <= 12 ? 0.85 : 0.7;
+  let baseSuccessRate = 1.0;
+  if (nextLvl >= 7 && nextLvl <= 9) {
+    baseSuccessRate =
+      item.rarity === 'LEGENDARY' ? 0.75 : item.rarity === 'EPIC' ? 0.85 : 1.0;
+  } else if (nextLvl >= 10 && nextLvl <= 12) {
+    baseSuccessRate =
+      item.rarity === 'LEGENDARY' ? 0.55 : item.rarity === 'EPIC' ? 0.65 : 0.85;
+  } else if (nextLvl >= 13) {
+    baseSuccessRate =
+      item.rarity === 'LEGENDARY' ? 0.35 : item.rarity === 'EPIC' ? 0.45 : 0.7;
+  }
   const pityBonus = item.forgePity ?? 0;
   const effectiveSuccessRate = Math.min(1.0, Number((baseSuccessRate + pityBonus).toFixed(2)));
 
@@ -59,26 +70,25 @@ export function getEnhanceCost(item: EquipmentInstance): EnhanceCost {
 export function getSalvageYield(item: EquipmentInstance): SalvageYield {
   const baseStones =
     item.rarity === 'LEGENDARY'
-      ? 7
+      ? 5
       : item.rarity === 'EPIC'
-        ? 4
+        ? 3
         : item.rarity === 'RARE'
           ? 2
           : 1;
   const starIronIngots =
     item.rarity === 'LEGENDARY'
-      ? 2 + Math.floor(item.enhanceLevel / 4)
-      : item.rarity === 'EPIC'
-        ? 1 + Math.floor(item.enhanceLevel / 6)
+      ? 1 + Math.floor(item.enhanceLevel / 4)
+      : item.rarity === 'EPIC' && item.enhanceLevel >= 4
+        ? 1 + Math.floor((item.enhanceLevel - 4) / 5)
         : item.enhanceLevel >= 6
           ? 1
           : 0;
+  // Anvil Cores only recover from enhanced +11+ Legendary gear (prevents free Anvil farming from +0 salvage!)
   const astralAnvilCores =
-    item.rarity === 'LEGENDARY' && item.enhanceLevel >= 6
-      ? 1 + Math.floor((item.enhanceLevel - 6) / 5)
-      : item.rarity === 'LEGENDARY'
-        ? 1
-        : 0;
+    item.rarity === 'LEGENDARY' && item.enhanceLevel >= 11
+      ? 1 + Math.floor((item.enhanceLevel - 11) / 2)
+      : 0;
 
   return {
     gold: 160 * (item.enhanceLevel + 1) * (item.rarity === 'LEGENDARY' ? 2 : 1),
@@ -112,7 +122,7 @@ export function enhanceEquipmentItem(item: EquipmentInstance): {
   const succeeded = cost.effectiveSuccessRate >= 1.0 || Math.random() < cost.effectiveSuccessRate;
 
   if (!succeeded) {
-    const nextPity = Math.min(1.0, Number(((item.forgePity ?? 0) + 0.15).toFixed(2)));
+    const nextPity = Math.min(1.0, Number(((item.forgePity ?? 0) + 0.1).toFixed(2)));
     return {
       updated: {
         ...item,

@@ -1725,10 +1725,11 @@ export const WorldMapOverlay: React.FC<WorldMapOverlayProps> = ({
                       <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1">
                         <GameIcon name="crystal" className="w-4 h-4 sm:w-5 sm:h-5 ml:w-3.5 ml:h-3.5 shrink-0" />
                         <div className="font-mono font-bold text-cyan-300">
-                          +
                           {clearedStages.includes(activeStage.id)
-                            ? (activeStage.repeatCrystals ?? 40)
-                            : activeStage.firstClearCrystals}
+                            ? (activeStage.repeatCrystals ?? 0) > 0
+                              ? `+${activeStage.repeatCrystals}`
+                              : '1st Clear ✓'
+                            : `+${activeStage.firstClearCrystals}`}
                         </div>
                       </div>
                       <div className="rounded-lg bg-slate-950/90 border border-slate-800 px-2 py-1 ml:px-1.5 ml:py-0.5 flex items-center gap-1.5 ml:gap-1">

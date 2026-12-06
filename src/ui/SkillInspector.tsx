@@ -25,6 +25,7 @@ import {
   SKILL_MOD_UNLOCK_LEVEL,
   getHeroSkillLevels,
   getHeroSkillMods,
+  getMaxSkillLevelForAwakening,
   getSkillEvolutionMods,
   getSkillLevelCdTrim,
   getSkillLevelScaleMult,
@@ -216,6 +217,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
   const gold = usePlayerStore((s) => s.gold);
   const forgeStones = usePlayerStore((s) => s.forgeStones);
   const starCores = usePlayerStore((s) => s.starCores);
+  const astralAnvilCores = usePlayerStore((s) => s.astralAnvilCores);
   const factionEssences = usePlayerStore((s) => s.factionEssences);
   const upgradeHeroSkill = usePlayerStore((s) => s.upgradeHeroSkill);
   const setHeroSkillMod = usePlayerStore((s) => s.setHeroSkillMod);
@@ -223,6 +225,7 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
   const skillLevels = getHeroSkillLevels(owned);
   const skillMods = getHeroSkillMods(owned);
   const ownedEssence = factionEssences[hero.faction] ?? 0;
+  const awakenSkillCap = getMaxSkillLevelForAwakening(owned.awakening);
 
   const pushToast = (ok: boolean, text: string) => {
     setSkillToast({ ok, text });
@@ -297,14 +300,17 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
       ? getSkillLevelCdTrim(activeMasteryLv)
       : 0;
   const upgradeCost = activeMasterySlot
-    ? getSkillUpgradeCost(activeMasteryLv, activeMasterySlot)
+    ? getSkillUpgradeCost(activeMasteryLv, activeMasterySlot, hero.tier)
     : null;
+  const blockedByAwakening = Boolean(upgradeCost && upgradeCost.nextLevel > awakenSkillCap);
   const canAffordUpgrade =
     Boolean(upgradeCost) &&
+    !blockedByAwakening &&
     gold >= (upgradeCost?.gold ?? 0) &&
     ownedEssence >= (upgradeCost?.essenceQty ?? 0) &&
     forgeStones >= (upgradeCost?.forgeStones ?? 0) &&
-    starCores >= (upgradeCost?.starCores ?? 0);
+    starCores >= (upgradeCost?.starCores ?? 0) &&
+    astralAnvilCores >= (upgradeCost?.astralAnvilCores ?? 0);
 
   const modSlot: 's1' | 's2' | 'ult' | null =
     activeMasterySlot === 's1' || activeMasterySlot === 's2' || activeMasterySlot === 'ult'
@@ -570,7 +576,12 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                 <div className="flex items-center gap-1.5">
                   <ArrowUpCircle className="w-3.5 h-3.5 text-cyan-300" />
                   <span className="text-[10px] ml:text-[9.5px] font-display font-black uppercase tracking-wider text-cyan-200">
-                    Skill Mastery Lv.{activeMasteryLv} / {MAX_SKILL_LEVEL}
+                    Skill Mastery Lv.{activeMasteryLv} / {awakenSkillCap}
+                    {awakenSkillCap < MAX_SKILL_LEVEL && (
+                      <span className="text-slate-400 font-mono text-[8.5px] ml-1">
+                        (Max {MAX_SKILL_LEVEL} @★6)
+                      </span>
+                    )}
                   </span>
                 </div>
                 <span className="text-[10px] ml:text-[9.5px] font-mono font-bold text-emerald-300">
@@ -596,6 +607,11 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                         {starCores}/{upgradeCost.starCores} <span className="ml:hidden">Cores</span><span className="hidden ml:inline">Cor</span>
                       </span>
                     )}
+                    {upgradeCost.astralAnvilCores > 0 && (
+                      <span className={astralAnvilCores >= upgradeCost.astralAnvilCores ? 'text-amber-200' : 'text-rose-400'}>
+                        {astralAnvilCores}/{upgradeCost.astralAnvilCores} <span className="ml:hidden">Anvils</span><span className="hidden ml:inline">Anv</span>
+                      </span>
+                    )}
                   </div>
                   <button
                     disabled={!canAffordUpgrade}
@@ -606,10 +622,14 @@ export const SkillInspector: React.FC<SkillInspectorProps> = ({ hero, owned }) =
                     className={`shrink-0 whitespace-nowrap px-3 py-1 ml:px-2 ml:py-0.5 rounded-lg text-[10px] ml:text-[9px] font-display font-black uppercase tracking-wider ml:tracking-normal border transition ${
                       canAffordUpgrade
                         ? 'bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 border-cyan-200 shadow-[0_0_14px_rgba(56,232,255,0.4)] hover:brightness-110'
-                        : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
+                        : blockedByAwakening
+                          ? 'bg-amber-950/50 border-amber-500/45 text-amber-300/80 cursor-not-allowed'
+                          : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'
                     }`}
                   >
-                    Upgrade → Lv.{upgradeCost.nextLevel}
+                    {blockedByAwakening
+                      ? `Need ★${upgradeCost.requiredAwakening}`
+                      : `Upgrade → Lv.${upgradeCost.nextLevel}`}
                   </button>
                 </div>
               ) : (

@@ -1,14 +1,15 @@
-import { HERO_MAP } from '../data/heroes';
+import { HEROES, HERO_MAP } from '../data/heroes';
 import { PET_MAP } from '../data/pets';
 import { RELIC_MAP } from '../data/relics';
 import type { BannerDef, GachaPullResult, Tier } from '../types/game';
 
 /**
- * Exact Soft/Hard Pity formula from GDD Section 4.4 + Limited UR Event & Pet Sanctuary Banners:
- * - UR Event Banner: base 0.6% UR, soft pity at 70 (+3.2% per pull), hard pity at 100 (100% UR).
+ * Rebalanced Soft/Hard Pity formula (Option B Prestige UR Pacing):
+ * - UR Event Banner: base 0.45% UR, soft pity at 75 (+3.8% per pull), hard pity at 100 (100% UR),
+ *   with 50/50 Featured UR Rate-Up (losing 50/50 awards an off-banner UR & guarantees next UR is 100% Featured!).
  * - Hero Banner: base 2.5% SSR, soft pity at 60 (+4.5% per pull), hard pity at 80.
  * - Relic Banner: base 2.5% SSR, soft pity at 45 (+5.5% per pull), hard pity at 60.
- * - Pet Banner: base 4.0% SSR, 22% SR, 74% R; soft pity at 30 (+6.4% per pull), hard pity at 45.
+ * - Pet Banner: base 1.2% UR / 4.5% SSR, soft pity at 35 (+6.4% per pull), hard pity at 50.
  */
 export function isURBanner(banner: BannerDef): boolean {
   return Boolean(banner.poolUR && banner.poolUR.length > 0);
@@ -16,11 +17,12 @@ export function isURBanner(banner: BannerDef): boolean {
 
 export function getURProbability(pityCount: number, banner: BannerDef): number {
   if (!isURBanner(banner)) return 0;
-  const base = banner.urBaseRate ?? 0.006;
+  const base = banner.urBaseRate ?? 0.0045;
   const nextPullNumber = pityCount + 1;
   if (nextPullNumber >= banner.hardPity) return 1.0;
   if (nextPullNumber < banner.softPity) return base;
-  return Math.min(1.0, base + 0.032 * (nextPullNumber - (banner.softPity - 1)));
+  const slope = banner.type === 'PET' ? 0.064 : 0.038;
+  return Math.min(1.0, base + slope * (nextPullNumber - (banner.softPity - 1)));
 }
 
 export function getSSRProbability(pityCount: number, banner: BannerDef): number {
@@ -93,9 +95,25 @@ export function executeGachaPulls(
     if (tier === 'UR' && banner.poolUR && banner.poolUR.length > 0) {
       pity = 0;
       const featuredURs = banner.featuredIds.filter((id) => banner.poolUR!.includes(id));
-      pickedId = featuredURs.length > 0 ? pickRandom(featuredURs) : pickRandom(banner.poolUR);
-      isFeatured = true;
-      guaranteed = false;
+      if (banner.type === 'HERO' && featuredURs.length > 0) {
+        const allOtherURs = HEROES.filter(
+          (h) => h.tier === 'UR' && !featuredURs.includes(h.id),
+        ).map((h) => h.id);
+        const winFeatured = guaranteed || allOtherURs.length === 0 || Math.random() < 0.5;
+        if (winFeatured) {
+          pickedId = pickRandom(featuredURs);
+          isFeatured = true;
+          guaranteed = false;
+        } else {
+          pickedId = pickRandom(allOtherURs);
+          isFeatured = false;
+          guaranteed = true;
+        }
+      } else {
+        pickedId = featuredURs.length > 0 ? pickRandom(featuredURs) : pickRandom(banner.poolUR);
+        isFeatured = true;
+        guaranteed = false;
+      }
     } else if (tier === 'SSR') {
       if (!hasURPool) {
         pity = 0;

@@ -327,17 +327,17 @@ export const WEEKLY_LABYRINTH_MILESTONES: LabyrinthWeeklyMilestone[] = [
   {
     clears: 1,
     label: 'First Expedition Clear',
-    reward: { crystals: 320, astralAnvilCores: 3, starCores: 3, relicFragments: 8 },
+    reward: { crystals: 140, astralAnvilCores: 1, starCores: 2, relicFragments: 6 },
   },
   {
     clears: 2,
     label: 'Labyrinth Pathfinder',
-    reward: { crystals: 400, astralAnvilCores: 4, starIronIngots: 5, dungeonTickets: 2 },
+    reward: { crystals: 180, astralAnvilCores: 2, starIronIngots: 4, dungeonTickets: 1 },
   },
   {
     clears: 3,
     label: 'Sovereign of the Rift',
-    reward: { crystals: 640, astralAnvilCores: 6, starCores: 6, gearCrateRarity: 'LEGENDARY' },
+    reward: { crystals: 280, astralAnvilCores: 3, starCores: 3, gearCrateRarity: 'EPIC' },
   },
 ];
 
@@ -489,21 +489,21 @@ export function buildLabyrinthStageDef(
     firstClearCrystals: 0,
     repeatCrystals: 0,
     rewards: {
-      gold: type === 'BOSS' ? [18000, 26000] : type === 'ELITE' ? [7500, 11000] : [3500, 5500],
-      expPotions: type === 'BOSS' ? [10, 14] : type === 'ELITE' ? [4, 7] : [2, 4],
-      forgeStones: type === 'BOSS' ? [12, 18] : type === 'ELITE' ? [5, 8] : [3, 5],
-      starIronIngots: type === 'BOSS' ? [4, 6] : type === 'ELITE' ? [2, 3] : [0, 1],
-      astralAnvilCores: type === 'BOSS' ? [3, 5] : type === 'ELITE' ? [1, 2] : [0, 0],
-      starCores: type === 'BOSS' ? [3, 5] : type === 'ELITE' ? [1, 2] : [0, 1],
-      relicFragments: type === 'BOSS' ? [10, 14] : type === 'ELITE' ? [4, 6] : [1, 3],
+      gold: type === 'BOSS' ? [16000, 22000] : type === 'ELITE' ? [6500, 9500] : [3000, 4800],
+      expPotions: type === 'BOSS' ? [8, 12] : type === 'ELITE' ? [4, 6] : [2, 3],
+      forgeStones: type === 'BOSS' ? [8, 12] : type === 'ELITE' ? [4, 6] : [2, 4],
+      starIronIngots: type === 'BOSS' ? [2, 4] : type === 'ELITE' ? [1, 2] : [0, 0],
+      astralAnvilCores: type === 'BOSS' ? [1, 2] : type === 'ELITE' ? [0, 1] : [0, 0],
+      starCores: type === 'BOSS' ? [2, 3] : type === 'ELITE' ? [0, 1] : [0, 0],
+      relicFragments: type === 'BOSS' ? [8, 12] : type === 'ELITE' ? [3, 5] : [1, 2],
       primaryEssence: 'ASTRAL',
-      primaryEssenceQty: type === 'BOSS' ? [5, 8] : type === 'ELITE' ? [2, 4] : [1, 2],
+      primaryEssenceQty: type === 'BOSS' ? [3, 5] : type === 'ELITE' ? [1, 3] : [1, 1],
       targetSetIds: ['ASTRAL_SURGE', 'CHRONO', 'ASHEN_FURY', 'VANGUARD'],
-      equipmentDrops: type === 'BOSS' ? 2 : type === 'ELITE' ? 1 : 0,
+      equipmentDrops: type === 'BOSS' ? 1 : type === 'ELITE' ? 1 : 0,
       rarityWeights:
         type === 'BOSS'
-          ? { COMMON: 0, RARE: 0, EPIC: 50, LEGENDARY: 50 }
-          : { COMMON: 0, RARE: 35, EPIC: 50, LEGENDARY: 15 },
+          ? { COMMON: 0, RARE: 15, EPIC: 65, LEGENDARY: 20 }
+          : { COMMON: 0, RARE: 55, EPIC: 42, LEGENDARY: 3 },
     },
   };
 }

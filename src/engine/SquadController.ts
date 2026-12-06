@@ -212,6 +212,16 @@ export class SquadController {
       hero.zeroChronometerCd = Math.max(0, hero.zeroChronometerCd - dt);
       hero.aegisSetCd = Math.max(0, hero.aegisSetCd - dt);
       hero.verdantSetCd = Math.max(0, hero.verdantSetCd - dt);
+      hero.scorchedTimer = Math.max(0, hero.scorchedTimer - dt);
+      hero.corrodedTimer = Math.max(0, hero.corrodedTimer - dt);
+      hero.frozenTimer = Math.max(0, hero.frozenTimer - dt);
+
+      // Frozen heroes (e.g. Ignis-Valkyr Glacial Crown) cannot move or basic-attack until thawed!
+      if (hero.frozenTimer > 0) {
+        hero.vx *= Math.exp(-10 * dt);
+        hero.vy *= Math.exp(-10 * dt);
+        continue;
+      }
 
       // HoT regeneration (e.g. Lyra S1)
       if (hero.hotTimer > 0) {

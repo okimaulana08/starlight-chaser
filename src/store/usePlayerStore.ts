@@ -59,6 +59,7 @@ import {
   SKILL_MOD_UNLOCK_LEVEL,
   getHeroSkillLevels,
   getHeroSkillMods,
+  getMaxSkillLevelForAwakening,
   getSkillEvolutionMods,
   getSkillUpgradeCost,
 } from '../data/skillMastery';
@@ -142,18 +143,19 @@ export interface CodexMilestone {
 }
 
 export const CODEX_MILESTONES: CodexMilestone[] = [
-  { threshold: 5, crystals: 320, label: 'Starlight Initiate (+1% ATK / +1% HP)' },
-  { threshold: 10, crystals: 480, label: 'Lore Chronicler (+2% ATK / +2% HP)' },
-  { threshold: 15, crystals: 800, label: 'Pillar Archivist (+3% ATK / +3% HP)' },
-  { threshold: 20, crystals: 1200, label: 'Shattered Sky Master (+4% ATK / +4% HP)' },
-  { threshold: 30, crystals: 1600, label: 'Aetheria Grand Sage (+6% ATK / +6% HP)' },
-  { threshold: 40, crystals: 2400, label: 'Complete Starfall Archive (+8% ATK / +8% HP)' },
+  { threshold: 5, crystals: 120, label: 'Starlight Initiate (+1% ATK / +1% HP)' },
+  { threshold: 10, crystals: 180, label: 'Lore Chronicler (+2% ATK / +2% HP)' },
+  { threshold: 15, crystals: 280, label: 'Pillar Archivist (+3% ATK / +3% HP)' },
+  { threshold: 20, crystals: 420, label: 'Shattered Sky Master (+4% ATK / +4% HP)' },
+  { threshold: 30, crystals: 600, label: 'Aetheria Grand Sage (+6% ATK / +6% HP)' },
+  { threshold: 40, crystals: 900, label: 'Complete Starfall Archive (+8% ATK / +8% HP)' },
 ];
 
 export const DAILY_SUPPLY_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 hours
 export const DAILY_CAMPAIGN_FREE_SWEEPS = 8;
 export const STARTER_SWEEP_TICKETS = 5;
-export const SHOP_RESTOCK_GOLD_COST = 6000;
+export const SHOP_RESTOCK_GOLD_COST = 18000;
+export const MAX_DAILY_SHOP_RESTOCKS = 1;
 export const MAX_RELIC_RANK = 5;
 
 function getTodayKey(): string {
@@ -218,7 +220,7 @@ export function buildDefaultSaveState(): PlayerSaveState {
     commanderName: 'Chaser Commander',
     favoriteHeroId: 'vaelen',
     gold: 3500,
-    starlightCrystals: 3200, // 20x starter gacha pulls
+    starlightCrystals: 1600, // 10x starter gacha pulls
     starDust: 30,
     starlightTokens: 0,
     expPotions: 8,
@@ -265,6 +267,7 @@ export function buildDefaultSaveState(): PlayerSaveState {
     selectedDifficulty: 'NORMAL',
     shopPurchases: {},
     shopResetDay: getTodayKey(),
+    shopRestocksUsedToday: 0,
     lastDailySupplyAt: 0,
     dungeonTickets: 2,
     dungeonEntriesUsed: {},
@@ -1016,7 +1019,7 @@ export const usePlayerStore = create<PlayerStore>()(
 
         for (let r = 0; r < runs; r++) {
           goldEarned += randBetween(stage.rewards.gold);
-          crystalsEarned += stage.repeatCrystals ?? 40; // Scaled repeat crystals per clear (40 Normal / 60 Hard / 85 Hell)
+          crystalsEarned += stage.repeatCrystals ?? 0; // Crystals are First-Clear only (no infinite repeat farming)
           expPotionsEarned += randBetween(stage.rewards.expPotions);
           forgeStonesEarned += randBetween(stage.rewards.forgeStones);
           if (stage.rewards.starIronIngots) starIronIngotsEarned += randBetween(stage.rewards.starIronIngots);
@@ -1569,8 +1572,15 @@ export const usePlayerStore = create<PlayerStore>()(
         if (curLv >= MAX_SKILL_LEVEL) {
           return { ok: false, message: `Skill is already Max Lv.${MAX_SKILL_LEVEL}!` };
         }
-        const cost = getSkillUpgradeCost(curLv, slot);
+        const awakenCap = getMaxSkillLevelForAwakening(hero.awakening);
+        const cost = getSkillUpgradeCost(curLv, slot, def.tier);
         if (!cost) return { ok: false, message: 'Skill at maximum level.' };
+        if (cost.nextLevel > awakenCap) {
+          return {
+            ok: false,
+            message: `Awaken ${def.name} to ★${cost.requiredAwakening} first to unlock Skill Lv.${cost.nextLevel}!`,
+          };
+        }
         const ownedEssence = state.factionEssences[def.faction] ?? 0;
         if (state.gold < cost.gold) {
           return { ok: false, message: `Need ${cost.gold.toLocaleString()} Gold.` };
@@ -1591,6 +1601,12 @@ export const usePlayerStore = create<PlayerStore>()(
           return {
             ok: false,
             message: `Need ${cost.starCores} Starlight Cores (Have ${state.starCores}).`,
+          };
+        }
+        if (state.astralAnvilCores < cost.astralAnvilCores) {
+          return {
+            ok: false,
+            message: `Need ${cost.astralAnvilCores} Astral Anvil Cores (Have ${state.astralAnvilCores}).`,
           };
         }
 
@@ -1617,6 +1633,7 @@ export const usePlayerStore = create<PlayerStore>()(
           gold: state.gold - cost.gold,
           forgeStones: state.forgeStones - cost.forgeStones,
           starCores: state.starCores - cost.starCores,
+          astralAnvilCores: state.astralAnvilCores - cost.astralAnvilCores,
           factionEssences: {
             ...state.factionEssences,
             [def.faction]: ownedEssence - cost.essenceQty,
@@ -2619,9 +2636,9 @@ export const usePlayerStore = create<PlayerStore>()(
           const rarity =
             offer.reward.minRarity === 'LEGENDARY'
               ? 'LEGENDARY'
-              : Math.random() < 0.25
-                ? 'LEGENDARY'
-                : 'EPIC';
+              : Math.random() < 0.55
+                ? 'EPIC'
+                : 'RARE';
           const gear = generateEquipment({ rarity });
           droppedGear = gear;
           patch.equipmentInventory = [gear, ...state.equipmentInventory];
@@ -2674,15 +2691,28 @@ export const usePlayerStore = create<PlayerStore>()(
 
       restockShop: () => {
         const state = get();
+        const today = getTodayKey();
+        const usedToday =
+          state.shopResetDay === today ? (state.shopRestocksUsedToday ?? 0) : 0;
+        if (usedToday >= MAX_DAILY_SHOP_RESTOCKS) {
+          return {
+            ok: false,
+            message: `Daily Restock limit reached (${MAX_DAILY_SHOP_RESTOCKS}/${MAX_DAILY_SHOP_RESTOCKS}). Return tomorrow!`,
+          };
+        }
         if (state.gold < SHOP_RESTOCK_GOLD_COST) {
           return { ok: false, message: `Need ${SHOP_RESTOCK_GOLD_COST.toLocaleString()} Gold to restock.` };
         }
         set({
           gold: state.gold - SHOP_RESTOCK_GOLD_COST,
           shopPurchases: {},
-          shopResetDay: getTodayKey(),
+          shopResetDay: today,
+          shopRestocksUsedToday: usedToday + 1,
         });
-        return { ok: true, message: 'Emporium stock refreshed!' };
+        return {
+          ok: true,
+          message: `Emporium stock refreshed! (${usedToday + 1}/${MAX_DAILY_SHOP_RESTOCKS} daily restock used)`,
+        };
       },
 
       pullBanner: (banner, count) => {
@@ -3315,12 +3345,11 @@ export const usePlayerStore = create<PlayerStore>()(
         }
         set({
           gold: state.gold + 1800,
-          starlightCrystals: state.starlightCrystals + 160,
-          expPotions: state.expPotions + 4,
-          forgeStones: state.forgeStones + 5,
-          starCores: state.starCores + 1,
+          starlightCrystals: state.starlightCrystals + 40,
+          expPotions: state.expPotions + 3,
+          forgeStones: state.forgeStones + 4,
           dungeonTickets: (state.dungeonTickets ?? 0) + 1,
-          sweepTickets: (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + 2,
+          sweepTickets: (state.sweepTickets ?? STARTER_SWEEP_TICKETS) + 1,
           factionEssences: {
             SOLARIS: state.factionEssences.SOLARIS + 1,
             ASTRAL: state.factionEssences.ASTRAL + 1,
@@ -3334,7 +3363,7 @@ export const usePlayerStore = create<PlayerStore>()(
         return {
           ok: true,
           message:
-            'Claimed Supply! +1,800g • +160 Crystals • +4 EXP • +5 Stones • +1 Core • +1 Rift Ticket • +2 Sweep Tickets',
+            'Claimed Supply! +1,800g • +40 Crystals • +3 EXP • +4 Stones • +1 All Essences • +1 Rift Ticket • +1 Sweep Ticket',
         };
       },
 
@@ -3350,12 +3379,12 @@ export const usePlayerStore = create<PlayerStore>()(
         }
         const rewards = {
           gold: Math.round(1400 + highest * 460 + (highest > 40 ? (highest - 40) * 280 : 0)),
-          crystals: Math.min(480, 60 + Math.floor(highest / 5) * 18),
+          crystals: Math.min(200, 25 + Math.floor(highest / 8) * 12),
           expPotions: 2 + Math.floor(highest / 6),
-          forgeStones: 3 + Math.floor(highest / 4),
-          starCores: Math.max(1, Math.floor(highest / 10) + 1),
-          relicFragments: 2 + Math.floor(highest / 5),
-          astralAnvilCores: highest >= 40 ? 1 + Math.floor((highest - 40) / 20) : 0,
+          forgeStones: 3 + Math.floor(highest / 5),
+          starCores: highest >= 15 ? Math.max(1, Math.floor(highest / 25)) : 0,
+          relicFragments: 2 + Math.floor(highest / 6),
+          astralAnvilCores: highest >= 50 ? 1 + Math.floor((highest - 50) / 30) : 0,
         };
         set({
           gold: state.gold + rewards.gold,

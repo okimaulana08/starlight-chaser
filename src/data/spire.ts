@@ -302,38 +302,34 @@ export function getSpireFloorInfo(floorRaw: number): SpireFloorInfo {
     enemyScale = Number((56.0 + t * 50.0 + (isBossFloor ? 1.8 : 0)).toFixed(2));
   }
 
-  // First-Clear Starlight Crystals:
-  // - Regular floors (non-multiple of 5): 50 base, +5 every 10 floors (F1–10: 50, F11–20: 55, ..., F111–120: 105)
+  // First-Clear Starlight Crystals (Rebalanced Progression Economy):
+  // - Regular floors (non-multiple of 5): 20 base, +5 every 20 floors (F1–20: 20, F21–40: 25, ..., F101–120: 45)
   // - Every 5th / 10th Boss Floor: major Crystal Milestone!
   let firstClearCrystals: number;
   if (floor === SPIRE_MAX_FLOOR) {
-    firstClearCrystals = 1200;
+    firstClearCrystals = 500;
   } else if (isMajorBossFloor) {
-    firstClearCrystals = floor >= 90 ? 650 : floor >= 50 ? 480 : 320;
+    firstClearCrystals = floor >= 90 ? 280 : floor >= 50 ? 210 : 140;
   } else if (isBossFloor) {
-    firstClearCrystals = floor >= 85 ? 300 : floor >= 45 ? 220 : 150;
+    firstClearCrystals = floor >= 85 ? 130 : floor >= 45 ? 95 : 65;
   } else {
-    firstClearCrystals = 50 + Math.floor((floor - 1) / 10) * 5;
+    firstClearCrystals = 20 + Math.floor((floor - 1) / 20) * 5;
   }
 
   const baseGold = Math.round(1200 + floor * 380 + (floor > 40 ? (floor - 40) * 260 : 0) + (floor > 80 ? (floor - 80) * 420 : 0));
   const expPotions = 3 + Math.floor(floor / 6) + (isBossFloor ? 2 : 0);
   const starCores = isMajorBossFloor
-    ? 3 + Math.floor(floor / 15)
+    ? 2 + Math.floor(floor / 35)
     : isBossFloor
-      ? 2 + Math.floor(floor / 25)
-      : floor % 2 === 0
-        ? 1 + Math.floor(floor / 45)
-        : 0;
+      ? 1 + Math.floor(floor / 55)
+      : 0;
   const astralAnvilCores =
-    floor >= 40
+    floor >= 45
       ? isMajorBossFloor
-        ? 2 + Math.floor((floor - 40) / 25)
+        ? 1 + Math.floor((floor - 40) / 35)
         : isBossFloor
-          ? 1 + Math.floor((floor - 40) / 35)
-          : floor % 4 === 0
-            ? 1
-            : 0
+          ? 1
+          : 0
       : 0;
 
   const stratumPrefix =
@@ -422,15 +418,15 @@ export function buildSpireStageDef(floorRaw: number): StageDef {
       ];
 
   const rarityWeights: Record<EquipmentRarity, number> =
-    f >= 85
-      ? { COMMON: 0, RARE: 0, EPIC: 20, LEGENDARY: 80 }
-      : f >= 55
-        ? { COMMON: 0, RARE: 0, EPIC: 42, LEGENDARY: 58 }
-        : f >= 30
-          ? { COMMON: 0, RARE: 15, EPIC: 50, LEGENDARY: 35 }
-          : f >= 15
-            ? { COMMON: 0, RARE: 35, EPIC: 48, LEGENDARY: 17 }
-            : { COMMON: 20, RARE: 55, EPIC: 22, LEGENDARY: 3 };
+    f >= 96
+      ? { COMMON: 0, RARE: 0, EPIC: 44, LEGENDARY: 56 }
+      : f >= 71
+        ? { COMMON: 0, RARE: 10, EPIC: 54, LEGENDARY: 36 }
+        : f >= 41
+          ? { COMMON: 0, RARE: 30, EPIC: 54, LEGENDARY: 16 }
+          : f >= 21
+            ? { COMMON: 0, RARE: 64, EPIC: 32, LEGENDARY: 4 }
+            : { COMMON: 30, RARE: 62, EPIC: 8, LEGENDARY: 0 };
 
   return {
     id: encodeSpireStageId(f),
@@ -462,20 +458,20 @@ export function buildSpireStageDef(floorRaw: number): StageDef {
     rewards: {
       gold: info.goldRange,
       expPotions: [info.expPotions, info.expPotions + 2],
-      forgeStones: [info.forgeStones, info.forgeStones + 3],
-      starIronIngots: f >= 6 ? [1 + Math.floor(f / 14), 2 + Math.floor(f / 11)] : undefined,
+      forgeStones: [Math.max(2, Math.round(info.forgeStones * 0.7)), Math.max(4, Math.round((info.forgeStones + 2) * 0.7))],
+      starIronIngots: f >= 12 ? [1 + Math.floor(f / 22), 1 + Math.floor(f / 16)] : undefined,
       astralAnvilCores:
         info.astralAnvilCores > 0
-          ? [info.astralAnvilCores, info.astralAnvilCores + (info.isMajorBossFloor ? 1 : 0)]
+          ? [info.astralAnvilCores, info.astralAnvilCores]
           : undefined,
       starCores: info.starCores > 0 ? [info.starCores, info.starCores] : undefined,
       relicFragments: [info.relicFragments, info.relicFragments + 2],
       bondGiftsRange: info.isMajorBossFloor ? [2, 3] : info.isBossFloor ? [1, 2] : [0, 1],
       primaryEssence: info.primaryFaction,
-      primaryEssenceQty: [2 + Math.floor(f / 12), 4 + Math.floor(f / 10)],
-      bonusRandomEssenceChance: 0.45,
+      primaryEssenceQty: [1 + Math.floor(f / 20), 2 + Math.floor(f / 16)],
+      bonusRandomEssenceChance: 0.25,
       targetSetIds: ALL_SETS,
-      equipmentDrops: info.isMajorBossFloor ? 3 : info.isBossFloor ? 2 : 1,
+      equipmentDrops: info.isMajorBossFloor ? 2 : 1,
       rarityWeights,
     },
   };

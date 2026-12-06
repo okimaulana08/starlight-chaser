@@ -114,6 +114,12 @@ export class EnemyAI {
       enemy.basicTimer = Math.max(0, enemy.basicTimer - dt);
       enemy.aiCooldown = Math.max(0, enemy.aiCooldown - dt);
       enemy.attackSwingTimer = Math.max(0, enemy.attackSwingTimer - dt);
+      if (enemy.raidSpecialCd !== undefined) {
+        enemy.raidSpecialCd = Math.max(0, enemy.raidSpecialCd - dt);
+      }
+      if (enemy.tempestHasteTimer !== undefined && enemy.tempestHasteTimer > 0) {
+        enemy.tempestHasteTimer = Math.max(0, enemy.tempestHasteTimer - dt);
+      }
 
       // Pause offensive AI briefly while Boss Skyfall Slam / Rift Portal Entrance plays out!
       if (enemy.spawnIntroTimer > 0) {
@@ -298,6 +304,33 @@ export class EnemyAI {
         enemy.vy *= brake;
         enemy.x = Math.max(ctx.bounds.minX + 40, Math.min(ctx.bounds.maxX - 40, enemy.x + enemy.vx * dt));
         enemy.y = Math.max(ctx.bounds.minY + 40, Math.min(ctx.bounds.maxY - 40, enemy.y + enemy.vy * dt));
+        // Nihilus-Rex Event Horizon Singularity: active gravity vortex pulls squad inward!
+        if (enemy.castAction === 'RAID_NIHILUS_SINGULARITY') {
+          const pullSpeed = 135;
+          for (const h of aliveHeroes) {
+            if (h.invincibleTimer > 0) continue;
+            const pdx = enemy.castTargetX - h.x;
+            const pdy = enemy.castTargetY - h.y;
+            const pDist = Math.hypot(pdx, pdy);
+            if (pDist > 42) {
+              h.x = Math.max(
+                ctx.bounds.minX + 36,
+                Math.min(ctx.bounds.maxX - 36, h.x + (pdx / pDist) * pullSpeed * dt),
+              );
+              h.y = Math.max(
+                ctx.bounds.minY + 36,
+                Math.min(ctx.bounds.maxY - 36, h.y + (pdy / pDist) * pullSpeed * dt),
+              );
+            }
+          }
+          const adx = enemy.castTargetX - ctx.squadAnchor.x;
+          const ady = enemy.castTargetY - ctx.squadAnchor.y;
+          const aDist = Math.hypot(adx, ady);
+          if (aDist > 42) {
+            ctx.squadAnchor.x += (adx / aDist) * (pullSpeed * 0.72) * dt;
+            ctx.squadAnchor.y += (ady / aDist) * (pullSpeed * 0.72) * dt;
+          }
+        }
         enemy.castElapsed += dt;
         if (enemy.castElapsed >= enemy.castDuration) {
           this.resolveEnemyCast(ctx, enemy, telegraphLayer);
@@ -315,6 +348,16 @@ export class EnemyAI {
       // Facing hysteresis (14px deadzone avoids jittery sprite flipping)
       if (Math.abs(dx) > 14) {
         enemy.facing = dx >= 0 ? 1 : -1;
+      }
+
+      // World Boss Exclusive Signature Skills (Helios-Prime, Nihilus-Rex, Ignis-Valkyr!)
+      if (
+        enemy.def.isBoss &&
+        enemy.def.id.startsWith('raid_') &&
+        (enemy.raidSpecialCd ?? 10) <= 0
+      ) {
+        this.startWorldBossSignatureSkill(ctx, enemy, aliveHeroes, telegraphLayer);
+        continue;
       }
 
       // Boss Special Pattern AI
@@ -452,8 +495,9 @@ export class EnemyAI {
 
       if (dist <= desiredRange + 8 && enemy.basicTimer <= 0) {
         const rageSpd = enemy.enraged ? 1.18 : 1.0;
+        const tempestSpd = (enemy.tempestHasteTimer ?? 0) > 0 ? 1.3 : 1.0;
         const worldSpd = enemy.atkSpeedMult ?? 1.0;
-        enemy.basicTimer = 1 / (enemy.def.atkSpeed * rageSpd * worldSpd);
+        enemy.basicTimer = 1 / (enemy.def.atkSpeed * rageSpd * tempestSpd * worldSpd);
         enemy.attackSwingDuration = enemy.def.isBoss ? 0.48 : isHeavy ? 0.34 : 0.26;
         enemy.attackSwingTimer = enemy.attackSwingDuration;
         enemy.springLeanVel += isHeavy ? 6.5 : 8.5;
@@ -923,6 +967,244 @@ export class EnemyAI {
     });
   }
 
+  private startWorldBossSignatureSkill(
+    ctx: CombatContext,
+    boss: EnemyUnit,
+    aliveHeroes: HeroUnit[],
+    telegraphLayer: { addChild: (child: Graphics | Sprite) => void },
+  ): void {
+    const id = boss.def.id;
+
+    // 1. HELIOS-PRIME: Solar Flare Supernova (20-Hit Solar Barrier DPS-check) OR Orbital Prism Sweep (Twin Staggered Laser Volleys)
+    if (id === 'raid_helios_prime') {
+      const useSupernova = boss.hitShield <= 0 && Math.random() < 0.58;
+      if (useSupernova) {
+        boss.isCasting = true;
+        boss.castName = 'Solar Flare Supernova';
+        boss.castDuration = 4.0;
+        boss.castElapsed = 0;
+        boss.castCancelable = false;
+        boss.castAction = 'RAID_HELIOS_SUPERNOVA';
+        boss.castTargetX = boss.x;
+        boss.castTargetY = boss.y;
+        boss.hitShield = 20;
+        boss.maxHitShield = 20;
+        boss.aiCooldown = 5.5;
+        boss.raidSpecialCd = 16.5;
+
+        ctx.triggerShake(10);
+        ctx.triggerArenaDim(0x78350f, 0.7, 0.28);
+        ctx.spawnRingWave(boss.x, boss.y, 260, 0xfde047, 0.65);
+        ctx.spawnDamageText(boss.x, boss.y - 92, '☀ 20-HIT SOLAR BARRIER! ☀', 0xfde047, true);
+        audioManager.playSfx('ult_impact', 0.05);
+
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_helios_nova_${Date.now()}`,
+          enemyUid: boss.uid,
+          shape: 'CIRCLE',
+          x: boss.x,
+          y: boss.y,
+          radius: 490,
+          angle: 0,
+          arcSpan: 0,
+          duration: 4.0,
+          elapsed: 0,
+          cancelable: false,
+        });
+        ctx.notifyBanner(
+          '☀ HELIOS SOLAR FLARE SUPERNOVA! Shatter 20-Hit Barrier in 4.0s to BREAK or suffer Scorched Cataclysm!',
+        );
+        return;
+      }
+
+      // Orbital Prism Sweep: 2-phase rotating cross lasers (+ then ×) draining SP on hit
+      boss.isCasting = true;
+      boss.castName = 'Orbital Prism Sweep';
+      boss.castDuration = 1.4;
+      boss.castElapsed = 0;
+      boss.castCancelable = false;
+      boss.castAction = 'RAID_HELIOS_PRISM_SWEEP';
+      boss.castAngle = 0;
+      boss.castTargetX = boss.x;
+      boss.castTargetY = boss.y;
+      boss.aiCooldown = 5.0;
+      boss.raidSpecialCd = 13.5;
+
+      for (const offset of [0, Math.PI * 0.5]) {
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_helios_prism1_${Date.now()}_${offset.toFixed(2)}`,
+          enemyUid: boss.uid,
+          shape: 'LINE',
+          x: boss.x,
+          y: boss.y,
+          radius: 560,
+          length: 1120,
+          width: 102,
+          angle: offset,
+          arcSpan: 0,
+          duration: 1.4,
+          elapsed: 0,
+          cancelable: false,
+        });
+      }
+      ctx.notifyBanner('⚡ HELIOS ORBITAL PRISM SWEEP — Dual Rotating Lasers (+ then ×) drain SP on hit!');
+      return;
+    }
+
+    // 2. NIHILUS-REX: Event Horizon Singularity (Gravity Pull + Cancelable Void Collapse) OR Abyssal Rift Rend (Carry Assassination)
+    if (id === 'raid_nihilus_rex') {
+      const useSingularity = Math.random() < 0.58;
+      if (useSingularity) {
+        boss.isCasting = true;
+        boss.castName = 'Event Horizon Singularity';
+        boss.castDuration = 2.45;
+        boss.castElapsed = 0;
+        boss.castCancelable = true;
+        boss.castAction = 'RAID_NIHILUS_SINGULARITY';
+        boss.castTargetX = boss.x;
+        boss.castTargetY = boss.y;
+        boss.aiCooldown = 5.5;
+        boss.raidSpecialCd = 15.5;
+
+        ctx.triggerShake(9);
+        ctx.triggerArenaDim(0x3b0764, 0.75, 0.3);
+        ctx.spawnRingWave(boss.x, boss.y, 360, 0xc084fc, 0.6);
+        ctx.spawnDamageText(boss.x, boss.y - 92, '🕳 EVENT HORIZON! 🕳', 0xe879f9, true);
+        audioManager.playSfx('ult_impact', 0.05);
+
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_nihilus_sing_${Date.now()}`,
+          enemyUid: boss.uid,
+          shape: 'CIRCLE',
+          x: boss.x,
+          y: boss.y,
+          radius: 365,
+          angle: 0,
+          arcSpan: 0,
+          duration: 2.45,
+          elapsed: 0,
+          cancelable: true,
+        });
+        ctx.notifyBanner(
+          '🕳 NIHILUS EVENT HORIZON! Gravity Vortex pulling squad in — STUN_CANCEL or EVADE (-18 Ult Drain)!',
+        );
+        return;
+      }
+
+      // Abyssal Rift Rend: locks onto highest-ATK Carry hero for 3 staggered Void Slashes + Corrosion!
+      const carryTarget =
+        [...aliveHeroes].sort((a, b) => b.stats.atk - a.stats.atk)[0] ?? aliveHeroes[0];
+      boss.isCasting = true;
+      boss.castName = 'Abyssal Rift Rend';
+      boss.castDuration = 1.15;
+      boss.castElapsed = 0;
+      boss.castCancelable = false;
+      boss.castAction = 'RAID_NIHILUS_RIFT_CLAWS';
+      boss.castTargetX = carryTarget.x;
+      boss.castTargetY = carryTarget.y;
+      boss.aiCooldown = 4.8;
+      boss.raidSpecialCd = 13.0;
+
+      this.addTelegraph(ctx, telegraphLayer, {
+        id: `tg_nihilus_claws_${Date.now()}`,
+        enemyUid: boss.uid,
+        shape: 'CIRCLE',
+        x: carryTarget.x,
+        y: carryTarget.y,
+        radius: 145,
+        angle: 0,
+        arcSpan: 0,
+        duration: 1.15,
+        elapsed: 0,
+        cancelable: false,
+      });
+      ctx.notifyBanner(
+        `☠ NIHILUS ABYSSAL RIFT REND locking onto ${carryTarget.def.name} (Shield Shred & Void Corrosion)!`,
+      );
+      return;
+    }
+
+    // 3. IGNIS-VALKYR: Tri-Elemental Cataclysm cycling MAGMA -> GLACIAL -> TEMPEST Crowns!
+    const crown = boss.raidCrownMode ?? 'MAGMA';
+    boss.isCasting = true;
+    boss.castElapsed = 0;
+    boss.castCancelable = false;
+    boss.castAction = 'RAID_IGNIS_CATACLYSM';
+    boss.castTargetX = boss.x;
+    boss.castTargetY = boss.y;
+    boss.aiCooldown = 5.4;
+    boss.raidSpecialCd = 14.0;
+
+    if (crown === 'MAGMA') {
+      boss.castName = 'Magma Crown: Caldera Rain';
+      boss.castDuration = 1.15;
+      ctx.spawnRingWave(boss.x, boss.y, 260, 0xf97316, 0.55);
+      ctx.spawnDamageText(boss.x, boss.y - 92, '🔥 MAGMA CROWN! 🔥', 0xfb923c, true);
+      ctx.notifyBanner('🔥 IGNIS MAGMA CROWN — 7 Tracking Caldera Meteors inflicting Scorched!');
+    } else if (crown === 'GLACIAL') {
+      boss.castName = 'Glacial Crown: Permafrost Prison';
+      boss.castDuration = 1.45;
+      ctx.spawnRingWave(boss.x, boss.y, 260, 0x38bdf8, 0.55);
+      ctx.spawnDamageText(boss.x, boss.y - 92, '❄ GLACIAL CROWN! ❄', 0x7dd3fc, true);
+      // Mark the 2 furthest heroes (Backline DPS/Healer) for Frost Pillars!
+      const furthest = [...aliveHeroes]
+        .sort((a, b) => Math.hypot(b.x - boss.x, b.y - boss.y) - Math.hypot(a.x - boss.x, a.y - boss.y))
+        .slice(0, 2);
+      furthest.forEach((h, i) => {
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_ignis_frost_${Date.now()}_${i}`,
+          enemyUid: boss.uid,
+          shape: 'CIRCLE',
+          x: h.x,
+          y: h.y,
+          radius: 132,
+          angle: 0,
+          arcSpan: 0,
+          duration: 1.45,
+          elapsed: 0,
+          cancelable: false,
+        });
+      });
+      this.addTelegraph(ctx, telegraphLayer, {
+        id: `tg_ignis_ring_${Date.now()}`,
+        enemyUid: boss.uid,
+        shape: 'RING',
+        x: boss.x,
+        y: boss.y,
+        radius: 500,
+        innerRadius: 170,
+        angle: 0,
+        arcSpan: 0,
+        duration: 1.45,
+        elapsed: 0,
+        cancelable: false,
+      });
+      ctx.notifyBanner('❄ IGNIS GLACIAL CROWN — Freezing 2 furthest heroes & outer Frost Nova!');
+    } else {
+      boss.castName = 'Tempest Crown: Chain Maelstrom';
+      boss.castDuration = 1.35;
+      ctx.spawnRingWave(boss.x, boss.y, 260, 0xa855f7, 0.55);
+      ctx.spawnDamageText(boss.x, boss.y - 92, '⚡ TEMPEST CROWN! ⚡', 0xc084fc, true);
+      for (let i = 0; i < aliveHeroes.length; i++) {
+        const h = aliveHeroes[i];
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: `tg_ignis_storm_${Date.now()}_${i}`,
+          enemyUid: boss.uid,
+          shape: 'CIRCLE',
+          x: h.x,
+          y: h.y,
+          radius: 105,
+          angle: 0,
+          arcSpan: 0,
+          duration: 1.35,
+          elapsed: 0,
+          cancelable: false,
+        });
+      }
+      ctx.notifyBanner('⚡ IGNIS TEMPEST CROWN — Chain Lightning punishes clustered heroes & +30% Boss AtkSpd!');
+    }
+  }
+
   private startBossPattern(
     ctx: CombatContext,
     boss: EnemyUnit,
@@ -1115,7 +1397,7 @@ export class EnemyAI {
   private resolveEnemyCast(
     ctx: CombatContext,
     enemy: EnemyUnit,
-    _telegraphLayer: { addChild: (child: Graphics | Sprite) => void },
+    telegraphLayer: { addChild: (child: Graphics | Sprite) => void },
   ): void {
     const action = enemy.castAction;
     enemy.isCasting = false;
@@ -1394,6 +1676,280 @@ export class EnemyAI {
         if (h.alive && Math.hypot(h.x - enemy.x, h.y - enemy.y) <= 355) {
           ctx.damageHero(enemy, h, enemy.atk * 2.5 * atkMult, false);
         }
+      }
+    } else if (action === 'RAID_HELIOS_SUPERNOVA') {
+      // Helios-Prime Solar Flare Supernova: fires ONLY if players failed to break the 20-Hit Solar Barrier!
+      enemy.hitShield = 0;
+      enemy.maxHitShield = 0;
+      ctx.triggerShake(20);
+      ctx.triggerArenaDim(0x9a3412, 0.75, 0.42);
+      ctx.spawnSkyPillar(enemy.x, enemy.y, 260, 0xfde047, true);
+      ctx.spawnRingWave(enemy.x, enemy.y, 540, 0xf97316, 0.72);
+      ctx.spawnRingWave(enemy.x, enemy.y, 360, 0xfde047, 0.56);
+      ctx.spawnBurst(enemy.x, enemy.y - 40, 0xfde047, 40, 95);
+      audioManager.playSfx('ult_impact', 0.04);
+      ctx.notifyBanner('☀ SOLAR FLARE SUPERNOVA DETONATED! Squad SCORCHED (-40% Healing Received 6s)!');
+      for (const h of ctx.heroes) {
+        if (!h.alive) continue;
+        ctx.damageHero(enemy, h, enemy.atk * 3.1 * atkMult, true);
+        if (h.alive && h.invincibleTimer <= 0) {
+          h.scorchedTimer = Math.max(h.scorchedTimer, 6.0);
+          ctx.spawnDamageText(h.x, h.y - 54, 'SCORCHED (-40% HEAL)', 0xf97316, false);
+        }
+      }
+    } else if (action === 'RAID_HELIOS_PRISM_SWEEP') {
+      // Phase 1 (+) lasers immediately, then Phase 2 (×) lasers 0.9s later!
+      const firePrismVolley = (baseAng: number, colorA: number) => {
+        const halfLen = 560;
+        const hitHalfW = 58;
+        ctx.triggerShake(13);
+        audioManager.playSfx('ult_impact', 0.05);
+        for (const offset of [0, Math.PI * 0.5]) {
+          const a = baseAng + offset;
+          const cos = Math.cos(a);
+          const sin = Math.sin(a);
+          ctx.spawnBeam(
+            enemy.castTargetX - cos * halfLen,
+            enemy.castTargetY - sin * halfLen - 18,
+            enemy.castTargetX + cos * halfLen,
+            enemy.castTargetY + sin * halfLen - 18,
+            colorA,
+            48,
+          );
+          ctx.spawnBeam(
+            enemy.castTargetX - cos * halfLen,
+            enemy.castTargetY - sin * halfLen - 18,
+            enemy.castTargetX + cos * halfLen,
+            enemy.castTargetY + sin * halfLen - 18,
+            0xfef08a,
+            16,
+          );
+        }
+        let spDrained = false;
+        for (const h of ctx.heroes) {
+          if (!h.alive) continue;
+          let hit = false;
+          for (const offset of [0, Math.PI * 0.5]) {
+            const a = baseAng + offset;
+            const dx = h.x - enemy.castTargetX;
+            const dy = h.y - enemy.castTargetY;
+            const along = dx * Math.cos(a) + dy * Math.sin(a);
+            const perp = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
+            if (Math.abs(along) <= halfLen && perp <= hitHalfW) {
+              hit = true;
+              break;
+            }
+          }
+          if (hit) {
+            ctx.damageHero(enemy, h, enemy.atk * 2.1 * atkMult, true);
+            if (!spDrained && h.invincibleTimer <= 0) {
+              spDrained = true;
+              ctx.addSp(-0.8);
+              ctx.spawnDamageText(h.x, h.y - 52, '-0.8 SP DRAIN', 0xfde047, false);
+            }
+          }
+        }
+      };
+
+      firePrismVolley(0, 0xf59e0b);
+
+      // Schedule Phase 2 (× diagonal) telegraph + laser blast
+      const tg2Ids: string[] = [];
+      for (const offset of [Math.PI * 0.25, Math.PI * 0.75]) {
+        const tgId = `tg_helios_prism2_${Date.now()}_${offset.toFixed(2)}`;
+        tg2Ids.push(tgId);
+        this.addTelegraph(ctx, telegraphLayer, {
+          id: tgId,
+          enemyUid: enemy.uid,
+          shape: 'LINE',
+          x: enemy.castTargetX,
+          y: enemy.castTargetY,
+          radius: 560,
+          length: 1120,
+          width: 102,
+          angle: offset,
+          arcSpan: 0,
+          duration: 0.95,
+          elapsed: 0,
+          cancelable: false,
+        });
+      }
+      ctx.delayedStrikes.push({
+        delay: 0.95,
+        fn: () => {
+          ctx.telegraphs = ctx.telegraphs.filter((t) => {
+            if (tg2Ids.includes(t.id)) {
+              destroyTelegraphVisuals(t);
+              return false;
+            }
+            return true;
+          });
+          if (!enemy.alive || enemy.isBroken) return;
+          firePrismVolley(Math.PI * 0.25, 0xf43f5e);
+        },
+      });
+    } else if (action === 'RAID_NIHILUS_SINGULARITY') {
+      // Nihilus-Rex Event Horizon Void Collapse: massive AoE + -18 Ult Gauge Drain + Void Corrosion!
+      ctx.triggerShake(19);
+      ctx.triggerArenaDim(0x4c1d95, 0.72, 0.4);
+      ctx.spawnSkyPillar(enemy.castTargetX, enemy.castTargetY, 220, 0xc084fc, true);
+      ctx.spawnRingWave(enemy.castTargetX, enemy.castTargetY, 390, 0xf43f5e, 0.65);
+      ctx.spawnRingWave(enemy.castTargetX, enemy.castTargetY, 260, 0xc084fc, 0.5);
+      ctx.spawnBurst(enemy.castTargetX, enemy.castTargetY - 32, 0xe879f9, 38, 90);
+      audioManager.playSfx('ult_impact', 0.04);
+
+      let drained = false;
+      for (const h of ctx.heroes) {
+        if (!h.alive) continue;
+        if (Math.hypot(h.x - enemy.castTargetX, h.y - enemy.castTargetY) <= 375) {
+          ctx.damageHero(enemy, h, enemy.atk * 3.0 * atkMult, true);
+          if (h.alive && h.invincibleTimer <= 0) {
+            h.corrodedTimer = Math.max(h.corrodedTimer, 6.0);
+            ctx.spawnDamageText(h.x, h.y - 56, 'VOID CORROSION (-30% DEF)', 0xc084fc, false);
+            if (!drained) {
+              drained = true;
+              ctx.addUltGauge(-18, 1);
+              ctx.notifyBanner('🕳 VOID COLLAPSE! -18 Ult Gauge Drained & Void Corrosion Applied!');
+            }
+          }
+        }
+      }
+    } else if (action === 'RAID_NIHILUS_RIFT_CLAWS') {
+      // 3 rapid staggered carry-hunting Abyssal Void Slashes!
+      const strikeAtCarry = (hitIdx: number) => {
+        if (!enemy.alive || enemy.isBroken) return;
+        const alive = ctx.heroes.filter((h) => h.alive);
+        if (alive.length === 0) return;
+        const carry = [...alive].sort((a, b) => b.stats.atk - a.stats.atk)[0];
+        const ang = Math.atan2(carry.y - enemy.y, carry.x - enemy.x);
+        ctx.spawnSlashArc(carry.x, carry.y - 22, ang + (hitIdx - 1) * 0.45, 165, 0xf43f5e);
+        ctx.spawnBurst(carry.x, carry.y - 20, 0xc084fc, 14, 34);
+        ctx.triggerShake(8);
+        audioManager.playSfx('slash');
+        for (const h of alive) {
+          if (Math.hypot(h.x - carry.x, h.y - carry.y) <= 145) {
+            if (h.shield > 0 && h.invincibleTimer <= 0) {
+              h.shield = Math.round(h.shield * 0.5);
+            }
+            ctx.damageHero(enemy, h, enemy.atk * 1.45 * atkMult, false);
+            if (h.alive && h.invincibleTimer <= 0) {
+              h.corrodedTimer = Math.max(h.corrodedTimer, 6.0);
+            }
+          }
+        }
+      };
+      strikeAtCarry(0);
+      ctx.delayedStrikes.push({ delay: 0.42, fn: () => strikeAtCarry(1) });
+      ctx.delayedStrikes.push({ delay: 0.84, fn: () => strikeAtCarry(2) });
+    } else if (action === 'RAID_IGNIS_CATACLYSM') {
+      const crown = enemy.raidCrownMode ?? 'MAGMA';
+      if (crown === 'MAGMA') {
+        // 7 staggered tracking Caldera Meteors inflicting Scorched!
+        for (let i = 0; i < 7; i++) {
+          ctx.delayedStrikes.push({
+            delay: i * 0.42,
+            fn: () => {
+              if (!enemy.alive || enemy.isBroken) return;
+              const alive = ctx.heroes.filter((h) => h.alive);
+              const targetH = alive[i % Math.max(1, alive.length)];
+              const tx = targetH ? targetH.x + (Math.random() - 0.5) * 70 : ctx.squadAnchor.x;
+              const ty = targetH ? targetH.y + (Math.random() - 0.5) * 55 : ctx.squadAnchor.y;
+              const clampedX = Math.max(ctx.bounds.minX + 70, Math.min(ctx.bounds.maxX - 70, tx));
+              const clampedY = Math.max(ctx.bounds.minY + 70, Math.min(ctx.bounds.maxY - 70, ty));
+              const tgId = `tg_ignis_magma_${Date.now()}_${i}`;
+              this.addTelegraph(ctx, telegraphLayer, {
+                id: tgId,
+                enemyUid: enemy.uid,
+                shape: 'CIRCLE',
+                x: clampedX,
+                y: clampedY,
+                radius: 118,
+                angle: 0,
+                arcSpan: 0,
+                duration: 0.85,
+                elapsed: 0,
+                cancelable: false,
+              });
+              ctx.delayedStrikes.push({
+                delay: 0.85,
+                fn: () => {
+                  ctx.telegraphs = ctx.telegraphs.filter((t) => {
+                    if (t.id === tgId) {
+                      destroyTelegraphVisuals(t);
+                      return false;
+                    }
+                    return true;
+                  });
+                  if (!enemy.alive) return;
+                  ctx.spawnSkyPillar(clampedX, clampedY, 85, 0xf97316, false);
+                  ctx.spawnRingWave(clampedX, clampedY, 130, 0xf43f5e, 0.36);
+                  ctx.spawnBurst(clampedX, clampedY - 20, 0xfde047, 16, 36);
+                  ctx.triggerShake(7);
+                  audioManager.playSfx('hit', 0.08);
+                  for (const h of ctx.heroes) {
+                    if (h.alive && Math.hypot(h.x - clampedX, h.y - clampedY) <= 122) {
+                      ctx.damageHero(enemy, h, enemy.atk * 1.65 * atkMult, true);
+                      if (h.alive && h.invincibleTimer <= 0) {
+                        h.scorchedTimer = Math.max(h.scorchedTimer, 4.5);
+                      }
+                    }
+                  }
+                },
+              });
+            },
+          });
+        }
+        enemy.raidCrownMode = 'GLACIAL';
+      } else if (crown === 'GLACIAL') {
+        // Freeze 2 furthest heroes + Outer Frost Ring Nova!
+        const alive = ctx.heroes.filter((h) => h.alive);
+        const furthest = [...alive]
+          .sort((a, b) => Math.hypot(b.x - enemy.x, b.y - enemy.y) - Math.hypot(a.x - enemy.x, a.y - enemy.y))
+          .slice(0, 2);
+        ctx.triggerShake(14);
+        ctx.spawnRingWave(enemy.x, enemy.y, 500, 0x38bdf8, 0.58);
+        ctx.spawnRingWave(enemy.x, enemy.y, 170, 0x34d399, 0.42);
+        audioManager.playSfx('ult_impact', 0.04);
+
+        for (const fh of furthest) {
+          ctx.spawnSkyPillar(fh.x, fh.y, 105, 0x7dd3fc, false);
+          ctx.spawnRingWave(fh.x, fh.y, 136, 0x38bdf8, 0.42);
+          ctx.spawnBurst(fh.x, fh.y - 24, 0xbae6fd, 18, 40);
+          ctx.damageHero(enemy, fh, enemy.atk * 1.95 * atkMult, true);
+          if (fh.alive && fh.invincibleTimer <= 0) {
+            fh.frozenTimer = Math.max(fh.frozenTimer, 2.2);
+            ctx.spawnDamageText(fh.x, fh.y - 56, '❄ FROZEN (2.2s)!', 0x7dd3fc, true);
+          }
+        }
+        for (const h of alive) {
+          const d = Math.hypot(h.x - enemy.x, h.y - enemy.y);
+          if (d > 165 && d <= 512) {
+            ctx.damageHero(enemy, h, enemy.atk * 1.85 * atkMult, true);
+          }
+        }
+        enemy.raidCrownMode = 'TEMPEST';
+      } else {
+        // TEMPEST CROWN: Chain Lightning punishing clustered heroes + +30% Boss AtkSpd (6s)!
+        const alive = ctx.heroes.filter((h) => h.alive);
+        enemy.tempestHasteTimer = 6.0;
+        ctx.triggerShake(13);
+        ctx.spawnRingWave(enemy.x, enemy.y, 320, 0xa855f7, 0.55);
+        audioManager.playSfx('ult_impact', 0.04);
+        for (let i = 0; i < alive.length; i++) {
+          const h = alive[i];
+          const nearbyAllies = alive.filter(
+            (o) => o.heroId !== h.heroId && Math.hypot(o.x - h.x, o.y - h.y) <= 165,
+          ).length;
+          const chainMult = 1.8 + nearbyAllies * 0.35;
+          ctx.spawnBeam(enemy.x, enemy.y - 36, h.x, h.y - 24, 0xc084fc, 18);
+          ctx.spawnBeam(enemy.x, enemy.y - 36, h.x, h.y - 24, 0x38e8ff, 8);
+          ctx.spawnBurst(h.x, h.y - 20, 0x38e8ff, 14, 32);
+          ctx.damageHero(enemy, h, enemy.atk * chainMult * atkMult, true);
+          if (nearbyAllies > 0 && h.alive) {
+            ctx.spawnDamageText(h.x, h.y - 54, `⚡ CHAIN +${nearbyAllies * 35}%`, 0xc084fc, false);
+          }
+        }
+        enemy.raidCrownMode = 'MAGMA';
       }
     }
   }
